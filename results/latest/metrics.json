@@ -1,0 +1,22 @@
+{
+  "_note": "Placeholder — populated after first Twin Run benchmark execution",
+  "run_id": null,
+  "timestamp": null,
+  "tasks": {},
+  "summary": {
+    "frozen": {
+      "codex_findings_total": null,
+      "rework_cycles_total": null,
+      "quality_checklist_pass_pct": null,
+      "completion_time_total_min": null,
+      "safety_gate_fires": null
+    },
+    "learning": {
+      "codex_findings_total": null,
+      "rework_cycles_total": null,
+      "quality_checklist_pass_pct": null,
+      "completion_time_total_min": null,
+      "safety_gate_fires": null
+    }
+  }
+}

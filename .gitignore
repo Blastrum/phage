@@ -1,0 +1,35 @@
+# TwoPass .gitignore
+
+# Raw benchmark run data (tracked snapshots go in results/latest/)
+results/runs/*
+!results/runs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Environment and secrets
+.env
+.env.local
+*.key
+*.pem
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node (if used in benchmark tasks)
+node_modules/
+
+# TwoPass runtime state
+.twopass-state/
