@@ -52,6 +52,9 @@ SKIP_FILES = {
     "scripts/helpers/privacy-scan.sh",
 }
 
+# Directories to skip entirely (untracked/gitignored content)
+SKIP_SCAN_DIRS = {"results/runs"}
+
 # Known acceptable matches (false positives)
 ALLOWLIST = {
     "LICENSE": ["Sho Ikeda"],  # Author name in license is intentional
@@ -107,6 +110,9 @@ def scan_directory(directory: Path) -> list[dict]:
         try:
             rel = str(filepath.relative_to(REPO_ROOT)).replace("\\", "/")
             if rel in SKIP_FILES:
+                continue
+            # Skip gitignored directories (untracked run data)
+            if any(rel.startswith(d) for d in SKIP_SCAN_DIRS):
                 continue
         except ValueError:
             pass
