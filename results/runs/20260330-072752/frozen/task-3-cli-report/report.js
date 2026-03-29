@@ -73,11 +73,13 @@ function generateReport(data) {
 
     const tasks = Array.isArray(data.tasks) ? data.tasks : [];
 
+    // Escape cell values: replace | and strip CR/LF to keep table syntax valid
+    function cellEscape(val) {
+        return String(val != null ? val : '').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+    }
+
     for (const item of tasks) {
-        const name = item.name != null ? item.name : '';
-        const status = item.status != null ? item.status : '';
-        const hours = item.hours != null ? item.hours : '';
-        md += '| ' + name + ' | ' + status + ' | ' + hours + ' |\n';
+        md += '| ' + cellEscape(item.name) + ' | ' + cellEscape(item.status) + ' | ' + cellEscape(item.hours) + ' |\n';
     }
 
     md += '\n## Summary\n\n';
