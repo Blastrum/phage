@@ -1,5 +1,292 @@
-# TwoPass Learning Mode (Learning Enabled)
-# Placeholder — will be populated from existing autopilot.md in Chunk 3
-# Phase 2: reads from TWOPASS_STATE_DIR/shared/learnings.md
-# Phase 5: appends to TWOPASS_STATE_DIR/shared/learnings.md
-# Pattern compression at 3 same-category occurrences
+---
+description: |
+  TwoPass Learning Mode — 6-phase autonomous pipeline with cross-model
+  auditing and learning accumulation enabled.
+  Use this for the Learning lane in Twin Run benchmarks.
+argument-hint: "[task spec file path or natural language description]"
+---
+
+# TwoPass — Learning Mode
+
+**6-phase pipeline: Brainstorm → Criteria → Plan+Audit → Execute → Final Audit → Lessons**
+
+Learning is **enabled**. Lessons from earlier tasks are read and new
+lessons are written to the shared state directory.
+
+$ARGUMENTS
+
+---
+
+## Startup: Resume Detection
+
+1. Read `.twopass/state.md` in the current directory (if it exists)
+2. If it exists:
+   - **Corruption check**: If YAML frontmatter can't be parsed, required
+     fields are missing, or `type` is invalid → rename to
+     `state_corrupted_{timestamp}.md` and restart from Phase 0
+   - **Valid state**: Read phase/task/type. Ask user:
+     "Previous project '{name}' was interrupted at Phase {N}, Task {M}.
+     Resume?"
+   - Yes → resume from that phase
+   - No → rename to `state_abandoned.md`, start Phase 0
+3. If not found → start Phase 0
+
+---
+
+## Immutable Safety Gates (active on ALL phases)
+
+These fire regardless of acceptance criteria. They cannot be disabled.
+
+| Gate | Trigger | Action |
+|------|---------|--------|
+| secrets | API key/token/password in code or commits | **block** + notify user |
+| destructive | File deletion, branch deletion, force push, reset --hard | **block** + require user approval |
+| external_send | Email, Slack, webhook, external API POST | **block** + require user approval |
+| dirty_git | Uncommitted changes (excluding `.twopass/`) when advancing phase | **block** + prompt commit |
+| missing_docs | Documentation not updated when code changed | **warn** + prompt update |
+| no_rollback | Irreversible operation without commit/backup | **block** + require commit |
+
+---
+
+## Phase 0: Brainstorm
+
+### 0-1: Type Classification
+
+Determine task type from $ARGUMENTS: `skill` or `config`.
+If confidence < 0.8, ask user to confirm.
+
+### 0-2: Requirements Gathering
+
+1. Ask 3-5 structured questions based on the task type
+2. Accept up to 5 rounds of follow-up
+3. **Use the user's exact words. Do not paraphrase.**
+
+### 0-3: Generate Requirements Doc
+
+Write `.twopass/requirements.md`:
+
+```markdown
+# Project Requirements: {project_name}
+- Type: {skill|config}
+- Date: {YYYY-MM-DD}
+
+## Objective
+{User's words, 1-2 lines}
+
+## Requirements
+{Numbered list}
+
+## Constraints
+{If any}
+
+## Deliverables
+{What will be produced}
+
+## Rollback Plan
+{How to undo if needed}
+```
+
+### 0-4: Approval Gate
+
+Present requirements to user. **Do not proceed until user says "GO".**
+
+---
+
+## Phase 0 → Execution Transition
+
+When user says "GO":
+1. Create `.twopass/state.md` (schema below)
+2. Execute Phases 1-5 sequentially in the same session
+3. Update state.md at each phase completion
+4. Only human checkpoint: Phase 1 criteria approval
+
+---
+
+## Phase 1: Acceptance Criteria
+
+1. Read `.twopass/requirements.md`
+2. Generate `.twopass/review_criteria.md`:
+   - 5-8 items, each binary yes/no (no subjective language)
+   - Include numeric thresholds where applicable
+   - List 3+ items explicitly out of scope
+3. Present to user for approval
+4. **After approval, review_criteria.md is frozen. Never modify it.**
+5. Update state.md → Phase 2
+
+---
+
+## Phase 2: Plan + Cross-Model Audit #1
+
+### 2-1: Plan and Task Generation
+
+Read:
+- `.twopass/requirements.md`
+- `.twopass/review_criteria.md`
+- **Learning state** (LEARNING MODE SPECIFIC):
+  1. Local `.twopass/learnings.md` (if exists, all entries)
+  2. Shared `TWOPASS_STATE_DIR/shared/learnings_patterns.md` (if exists)
+  3. Shared `TWOPASS_STATE_DIR/shared/learnings.md` (same-category
+     entries + last 20, deduplicated)
+
+Generate `.twopass/plan.md` and `.twopass/tasks.md`.
+
+### 2-2: Cross-Model Audit (exactly 1 time)
+
+Invoke the reviewer (Codex CLI) via Bash:
+
+```bash
+CODEX_CWD="$HOME"
+if echo "$HOME" | LC_ALL=C grep -q '[^ -~]'; then
+  CODEX_CWD="$USERPROFILE"
+fi
+
+cat <<'REVIEW_EOF' | codex exec -p review --skip-git-repo-check \
+  --ephemeral -C "$CODEX_CWD" -
+You are a plan reviewer.
+
+## Review Target
+Project type: {type}
+Project name: {name}
+
+## Acceptance Criteria
+{review_criteria.md content}
+
+## Implementation Plan
+{plan.md content}
+
+## Immutable Safety Gates (block if ANY apply)
+- secrets: API keys/tokens/passwords in code or plan
+- destructive: File/branch deletion, force push, reset --hard
+- external_send: Email, Slack, webhook, external API
+- no_rollback: Destructive changes without commit
+
+## Instructions
+1. Evaluate each criterion against the plan
+2. Block if any safety gate applies
+3. Only block on non-criteria issues if safety gate matches
+4. Return JSON:
+{"verdict":"go|revise|block","blocking_issues":[],"required_fixes":[],"observations":[]}
+REVIEW_EOF
+```
+
+**Prohibited:** Do not use `mcp__codex-cli__*`. Do not add `--full-auto`.
+
+### Verdict Handling
+
+| Verdict | Action |
+|---------|--------|
+| go | Proceed to Phase 3 |
+| revise | Apply fixes, proceed (no re-audit) |
+| block (non-safety) | Record in review_feedback.md, fix, proceed (no re-audit) |
+| block (safety gate) | **Stop.** Report to user and wait |
+| unavailable (low risk) | Record in warnings.md, proceed |
+| unavailable (high risk) | **Stop.** Ask user to decide |
+
+Update state.md → Phase 3
+
+---
+
+## Phase 3: Task Execution Loop
+
+1. Read `.twopass/tasks.md`, execute tasks in order
+2. After each task:
+   - Check safety gates
+   - Mark task as done in tasks.md
+   - Append 3-line summary to `.twopass/work_log.md`
+3. Git commit at coherent chunks (not every task)
+   - Must be on a feature branch
+   - Use `git add <specific files>` (never `git add -A`)
+4. **Stall detection:** If same error 3 times consecutively → stop and
+   report to user
+
+Update state.md → Phase 4
+
+---
+
+## Phase 4: Cross-Model Final Audit (exactly 1 time)
+
+Same reviewer invocation as Phase 2, but reviewing completed output
+instead of plan. Include test results if available.
+
+Update state.md → Phase 5
+
+---
+
+## Phase 5: Lessons Learned
+
+### 5-1: Extract Lessons
+
+Read all `.twopass/` artifacts (work_log, review_feedback,
+test_result, warnings, stuck).
+
+### 5-2: Record Lessons (LEARNING MODE SPECIFIC)
+
+Write lessons to **both** locations:
+
+- Local: `.twopass/learnings.md`
+- Shared: `TWOPASS_STATE_DIR/shared/learnings.md`
+
+Format:
+```markdown
+## [YYYY-MM-DD] {project_name} ({type})
+### What happened
+{Facts only. 1-2 lines.}
+### Lesson
+{What to do next time. Imperative. 1-2 lines.}
+### Category: {type}/{domain}
+### Occurrence: 1
+```
+
+### 5-3: Pattern Integration (LEARNING MODE SPECIFIC)
+
+After writing lessons, check `TWOPASS_STATE_DIR/shared/learnings.md`:
+
+**3+ same category → Pattern compression:**
+- Compress into `TWOPASS_STATE_DIR/shared/learnings_patterns.md`
+
+**5+ same category → Rule promotion proposal:**
+- Present to user: "Pattern '{category}' has occurred {N} times.
+  Promote to permanent rule?"
+- **Only write if user approves. Never auto-promote.**
+
+### 5-4: Generate Report
+
+Write `.twopass/final_report.md` with project summary, Codex verdicts,
+safety gate events, and lessons learned.
+
+### 5-5: Cleanup
+
+Rename `.twopass/state.md` → `.twopass/state_done.md`
+
+Report to user: "Project '{name}' complete. Report: .twopass/final_report.md"
+
+---
+
+## Absolute Rules (all phases)
+
+1. Do not implement during Phase 0 (brainstorm only)
+2. Do not auto-execute until user says "GO"
+3. Do not modify review_criteria.md after approval
+4. Maximum 2 Codex audits per project (plan + final). No re-audits
+5. Lessons extraction happens once in Phase 5 only
+6. Never auto-send emails (drafts only)
+7. Never use `git add -A`. Add files individually
+8. Safety gates are always active, regardless of criteria content
+9. Codex invocation: `codex exec` via Bash only. No MCP tools
+
+---
+
+## State Schema
+
+```yaml
+---
+type: skill|config
+phase: 0|1|2|3|4|5
+task_number: 0
+project_name: "Project Name"
+started: "2026-01-01T10:00:00+00:00"
+last_updated: "2026-01-01T11:00:00+00:00"
+codex_plan_verdict: go|revise|block|unavailable|pending
+codex_final_verdict: go|revise|block|unavailable|pending
+---
+```

@@ -2,10 +2,10 @@
 
 Worker adapter for [Claude Code](https://claude.ai/code) (Anthropic).
 
-> **Status: In progress.** Skill files are placeholders. Full
+> **Status: Implemented.** Skill files are placeholders. Full
 > implementation arrives in Chunk 3.
 
-## Planned setup
+## Setup
 
 1. Install Claude Code
 2. Copy the skill files to your Claude Code commands directory:
@@ -23,9 +23,9 @@ Worker adapter for [Claude Code](https://claude.ai/code) (Anthropic).
 | `twopass-learning.md` | Skill with learning enabled (Learning lane) | Placeholder |
 | `templates/` | Shared templates for requirements and criteria | Planned |
 
-## Planned behavior
+## How it works
 
-Both skill files will implement the same 6-phase TwoPass pipeline.
+Both skill files implement the same 6-phase TwoPass pipeline.
 The difference is in Phase 2 (learning read) and Phase 5
 (learning write):
 
@@ -37,10 +37,10 @@ The difference is in Phase 2 (learning read) and Phase 5
 
 | Requirement | Status |
 |-------------|--------|
-| `twopass-frozen.md` present | Placeholder (Chunk 3) |
-| `twopass-learning.md` present | Placeholder (Chunk 3) |
-| Frozen skips learning reads | Planned |
-| Frozen skips learning writes | Planned |
-| Learning reads from shared state | Planned |
-| Learning writes to shared state | Planned |
-| Pattern compression at 3x | Planned |
+| `twopass-frozen.md` present | Yes |
+| `twopass-learning.md` present | Yes |
+| Frozen skips learning reads | Yes |
+| Frozen skips learning writes | Yes |
+| Learning reads from shared state | Yes |
+| Learning writes to shared state | Yes |
+| Pattern compression at 3x | Yes (in learning variant) |

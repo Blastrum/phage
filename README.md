@@ -23,7 +23,7 @@ On top of that, TwoPass adds:
 - **6 Immutable Safety Gates** that fire regardless of task specs
 - **3-Layer Learning** that accumulates lessons within a run
 - **Recursive self-improvement** — TwoPass improved its own learning
-  system using TwoPass (case study coming soon)
+  system using TwoPass ([case study](docs/CASE_STUDY.md))
 
 ## Why two passes?
 
@@ -38,8 +38,8 @@ loops.
 
 | Role | Implementation | Status |
 |------|---------------|--------|
-| Worker | [Claude Code](https://claude.ai/code) (Anthropic) | In progress |
-| Reviewer | [Codex CLI](https://github.com/openai/codex) (OpenAI) | In progress |
+| Worker | [Claude Code](https://claude.ai/code) (Anthropic) | Available |
+| Reviewer | [Codex CLI](https://github.com/openai/codex) (OpenAI) | Available |
 
 The adapter/reviewer architecture is designed for extensibility.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the interface contract.
@@ -145,7 +145,7 @@ Full setup: [CONTRIBUTING.md](CONTRIBUTING.md)
 5. **Final audit #2** — Reviewer audits the output
 6. **Lessons** — Extract and store lessons learned
 
-Full spec: coming soon (docs/OPERATING_SPEC.md)
+Full spec: [docs/OPERATING_SPEC.md](docs/OPERATING_SPEC.md)
 
 ## Project status
 
