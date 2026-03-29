@@ -252,8 +252,15 @@ Update state.md → Phase 5
 **In Frozen mode, Phase 5 performs NO learning operations.**
 
 1. Generate `.twopass/final_report.md` with project summary
-2. Rename `.twopass/state.md` → `.twopass/state_done.md`
-3. Report to user: "Project '{name}' complete."
+2. **Write machine-readable artifacts** (REQUIRED even in Frozen mode):
+   - `.twopass/plan_audit.json` (from Phase 2 results)
+   - `.twopass/final_audit.json` (from Phase 4 results)
+   - `.twopass/quality_checklist.json` (from acceptance criteria checks)
+   - `.twopass/safety_events.json` (from any safety gate fires)
+   - `.twopass/rework_log.json` (from any rework cycles)
+   See the Learning mode prompt for the JSON schemas.
+3. Rename `.twopass/state.md` → `.twopass/state_done.md`
+4. Report to user: "Project '{name}' complete."
 
 **No lessons are recorded. No patterns are checked. No rules are proposed.**
 

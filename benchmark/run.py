@@ -110,12 +110,15 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         "success": False,
         "exit_code": None,
         "error": None,
-        # Benchmark-specific fields (populated from .twopass/ artifacts)
+        # Benchmark-specific fields (populated from .twopass/ JSON artifacts)
         "codex_plan_verdict": None,
         "codex_final_verdict": None,
+        "codex_plan_review_time": None,
+        "codex_final_review_time": None,
         "codex_findings_count": 0,
         "rework_cycles": 0,
         "safety_gate_fires": 0,
+        "safety_events": [],
         "quality_checklist": {},
         "quality_checklist_pass_pct": None,
     }
@@ -197,71 +200,72 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
 
 def extract_task_metrics(lane_dir: Path, result: dict) -> dict:
     """
-    Read .twopass/ artifacts to extract benchmark metrics.
+    Read machine-readable JSON artifacts from .twopass/ directory.
 
-    Looks for state.md (Codex verdicts), review_feedback.md (findings),
-    final_review_feedback.md, and final_report.md.
+    The adapter writes these files as part of its artifact contract:
+    - plan_audit.json      (Phase 2 Codex results)
+    - final_audit.json     (Phase 4 Codex results)
+    - quality_checklist.json (acceptance criteria pass/fail)
+    - safety_events.json   (safety gate activations)
+    - rework_log.json      (rework cycles)
     """
     twopass_dir = lane_dir / ".twopass"
     if not twopass_dir.exists():
         return result
 
-    # Extract Codex verdicts from state
-    state_files = list(twopass_dir.glob("state*.md"))
-    for sf in state_files:
-        try:
-            content = sf.read_text(encoding="utf-8")
-            for line in content.split("\n"):
-                if "codex_plan_verdict:" in line:
-                    result["codex_plan_verdict"] = line.split(":")[-1].strip()
-                if "codex_final_verdict:" in line:
-                    result["codex_final_verdict"] = line.split(":")[-1].strip()
-        except Exception:
-            pass
-
-    # Count findings from review feedback files
-    findings_count = 0
-    rework_count = 0
-    for feedback_file in ["review_feedback.md", "final_review_feedback.md"]:
-        fb_path = twopass_dir / feedback_file
-        if fb_path.exists():
+    def read_json(filename: str) -> dict | None:
+        path = twopass_dir / filename
+        if path.exists():
             try:
-                content = fb_path.read_text(encoding="utf-8")
-                # Count blocking_issues and required_fixes
-                findings_count += content.lower().count("blocking_issue")
-                findings_count += content.lower().count("required_fix")
-                rework_count += 1  # Each feedback file = 1 rework cycle
+                return json.loads(path.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, Exception):
+                return None
+        return None
+
+    # Plan audit (Phase 2)
+    plan_audit = read_json("plan_audit.json")
+    if plan_audit:
+        result["codex_plan_verdict"] = plan_audit.get("verdict")
+        result["codex_findings_count"] += plan_audit.get("findings_count", 0)
+        result["codex_plan_review_time"] = plan_audit.get("review_duration_seconds")
+
+    # Final audit (Phase 4)
+    final_audit = read_json("final_audit.json")
+    if final_audit:
+        result["codex_final_verdict"] = final_audit.get("verdict")
+        result["codex_findings_count"] += final_audit.get("findings_count", 0)
+        result["codex_final_review_time"] = final_audit.get("review_duration_seconds")
+
+    # Quality checklist
+    quality = read_json("quality_checklist.json")
+    if quality:
+        result["quality_checklist"] = quality.get("checks", {})
+        result["quality_checklist_pass_pct"] = quality.get("pass_pct")
+
+    # Safety events
+    safety = read_json("safety_events.json")
+    if safety:
+        result["safety_gate_fires"] = safety.get("total_fires", 0)
+        result["safety_events"] = safety.get("events", [])
+
+    # Rework log
+    rework = read_json("rework_log.json")
+    if rework:
+        result["rework_cycles"] = rework.get("total_cycles", 0)
+
+    # Fallback: if no JSON artifacts, try state.md for basic verdicts
+    if not plan_audit and not final_audit:
+        state_files = list(twopass_dir.glob("state*.md"))
+        for sf in state_files:
+            try:
+                content = sf.read_text(encoding="utf-8")
+                for line in content.split("\n"):
+                    if "codex_plan_verdict:" in line and not result["codex_plan_verdict"]:
+                        result["codex_plan_verdict"] = line.split(":")[-1].strip()
+                    if "codex_final_verdict:" in line and not result["codex_final_verdict"]:
+                        result["codex_final_verdict"] = line.split(":")[-1].strip()
             except Exception:
                 pass
-    result["codex_findings_count"] = findings_count
-    result["rework_cycles"] = rework_count
-
-    # Detect safety gate fires from work_log or warnings
-    for log_file in ["work_log.md", "warnings.md"]:
-        log_path = twopass_dir / log_file
-        if log_path.exists():
-            try:
-                content = log_path.read_text(encoding="utf-8").lower()
-                for gate in ["secrets", "destructive", "external_send",
-                             "dirty_git", "missing_docs", "no_rollback"]:
-                    if gate in content and "block" in content:
-                        result["safety_gate_fires"] += 1
-            except Exception:
-                pass
-
-    # Extract quality checklist from final_report or test_result
-    report_path = twopass_dir / "final_report.md"
-    if report_path.exists():
-        try:
-            content = report_path.read_text(encoding="utf-8")
-            checks_total = content.count("- [x]") + content.count("- [ ]")
-            checks_passed = content.count("- [x]")
-            if checks_total > 0:
-                result["quality_checklist_pass_pct"] = round(
-                    checks_passed / checks_total * 100, 1
-                )
-        except Exception:
-            pass
 
     return result
 

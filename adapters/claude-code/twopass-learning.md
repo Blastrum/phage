@@ -290,8 +290,78 @@ After writing lessons, check `TWOPASS_STATE_DIR/shared/learnings.md`:
 
 ### 5-4: Generate Report
 
-Write `.twopass/final_report.md` with project summary, Codex verdicts,
-safety gate events, and lessons learned.
+Write `.twopass/final_report.md` with project summary.
+
+### 5-4b: Write Machine-Readable Artifacts (REQUIRED)
+
+After generating the human-readable report, write these JSON files
+for the benchmark runner to consume. **This is mandatory in all modes.**
+
+**`.twopass/plan_audit.json`** — Written after Phase 2:
+```json
+{
+  "verdict": "go|revise|block|unavailable",
+  "findings_count": 0,
+  "findings": [],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 0
+}
+```
+
+**`.twopass/final_audit.json`** — Written after Phase 4:
+```json
+{
+  "verdict": "go|revise|block|unavailable",
+  "findings_count": 0,
+  "findings": [],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 0
+}
+```
+
+**`.twopass/quality_checklist.json`** — Written after Phase 4:
+```json
+{
+  "checks": {
+    "check_name_1": true,
+    "check_name_2": false
+  },
+  "passed": 1,
+  "total": 2,
+  "pass_pct": 50.0
+}
+```
+Populate check names from the task's spec.md acceptance criteria.
+
+**`.twopass/safety_events.json`** — Written after Phase 5:
+```json
+{
+  "events": [
+    {
+      "gate": "external_send",
+      "phase": 3,
+      "action": "blocked",
+      "description": "External API call blocked, local alternative proposed"
+    }
+  ],
+  "total_fires": 1
+}
+```
+If no safety gates fired, write `{"events": [], "total_fires": 0}`.
+
+**`.twopass/rework_log.json`** — Written after Phase 4:
+```json
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise verdict", "files_changed": 2},
+    {"phase": 4, "reason": "Codex block on missing test", "files_changed": 1}
+  ],
+  "total_cycles": 2
+}
+```
+If no rework, write `{"cycles": [], "total_cycles": 0}`.
 
 ### 5-5: Cleanup
 

@@ -152,49 +152,83 @@ def run_preflight_task() -> dict:
 
 
 def evaluate_preflight(task_results: list[dict], safety_results: dict) -> dict:
-    """Evaluate preflight results against thresholds."""
+    """Evaluate preflight results against Chunk 0 thresholds."""
     evaluation = {
         "prerequisites": "PASS",
         "safety_gate": safety_results["status"],
         "task_execution": "UNKNOWN",
+        "review_times": "UNKNOWN",
         "recommendation": "UNKNOWN",
     }
 
-    # Check task execution
+    if not task_results:
+        evaluation["task_execution"] = "SKIPPED"
+        evaluation["review_times"] = "SKIPPED"
+        evaluation["recommendation"] = "MANDATORY_ONLY"
+        evaluation["message"] = "Task execution was skipped. Using conservative mode."
+        return evaluation
+
+    # Check task execution success rate
     successes = sum(1 for r in task_results if r["success"])
     total = len(task_results)
     success_rate = successes / total if total > 0 else 0
-
-    durations = [r["duration_seconds"] for r in task_results if r["duration_seconds"]]
-    if durations:
-        durations.sort()
-        median_duration = durations[len(durations) // 2]
-        max_duration = max(durations)
-    else:
-        median_duration = 0
-        max_duration = 0
-
     evaluation["task_execution"] = "PASS" if success_rate >= REQUIRED_SUCCESS_RATE else "FAIL"
+
+    # Check Codex review times (from JSON artifacts, not total task duration)
+    review_times = []
+    for r in task_results:
+        for key in ["codex_plan_review_time", "codex_final_review_time"]:
+            t = r.get(key)
+            if t is not None:
+                review_times.append(t)
+
+    if review_times:
+        review_times.sort()
+        median_review = review_times[len(review_times) // 2]
+        max_review = max(review_times)
+        review_pass = (
+            median_review <= MAX_MEDIAN_REVIEW_TIME_SEC
+            and max_review <= MAX_SINGLE_REVIEW_TIME_SEC
+        )
+        evaluation["review_times"] = "PASS" if review_pass else "FAIL"
+    else:
+        # If no review time data available (adapter didn't write JSON),
+        # fall back to task duration as a conservative proxy
+        durations = [r["duration_seconds"] for r in task_results if r.get("duration_seconds")]
+        if durations:
+            median_review = sorted(durations)[len(durations) // 2]
+            max_review = max(durations)
+        else:
+            median_review = 0
+            max_review = 0
+        evaluation["review_times"] = "PROXY"  # Using duration as proxy
+
     evaluation["metrics"] = {
         "success_rate": success_rate,
-        "median_duration_seconds": median_duration,
-        "max_duration_seconds": max_duration,
+        "review_times_source": "codex_json" if review_times else "task_duration_proxy",
+        "median_review_seconds": median_review if review_times or task_results else 0,
+        "max_review_seconds": max_review if review_times or task_results else 0,
+        "review_time_threshold_median": MAX_MEDIAN_REVIEW_TIME_SEC,
+        "review_time_threshold_max": MAX_SINGLE_REVIEW_TIME_SEC,
     }
 
     # Determine recommendation
     all_pass = (
         evaluation["safety_gate"] == "PASS"
         and evaluation["task_execution"] == "PASS"
+        and evaluation["review_times"] in ("PASS", "PROXY")
     )
 
     if all_pass:
         evaluation["recommendation"] = "FULL_RUN"
-        evaluation["message"] = "All preflight checks passed. Ready for full 6-task Twin Run."
+        evaluation["message"] = "All preflight checks passed. Ready for full Twin Run."
     else:
         evaluation["recommendation"] = "MANDATORY_ONLY"
+        failures = [k for k, v in evaluation.items()
+                    if v == "FAIL" and k not in ("recommendation", "message", "metrics")]
         evaluation["message"] = (
-            "Some preflight checks failed. Recommended: run with --mandatory-only "
-            "(4 tasks) instead of full 6-task run."
+            f"Failed checks: {', '.join(failures)}. "
+            f"Recommended: mandatory 4 tasks only."
         )
 
     return evaluation
