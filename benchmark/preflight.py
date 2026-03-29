@@ -28,33 +28,23 @@ REQUIRED_SUCCESS_RATE = 1.0        # 100%
 
 def check_prerequisites() -> list[str]:
     """Check that required tools are available."""
+    from cli_utils import check_cli_available
+
     issues = []
 
     # Check Claude Code CLI
-    try:
-        result = subprocess.run(
-            ["claude", "--version"],
-            capture_output=True, text=True, timeout=10
-        )
-        if result.returncode != 0:
-            issues.append("Claude Code CLI found but returned error")
-    except FileNotFoundError:
-        issues.append("Claude Code CLI not found. Install from https://claude.ai/code")
-    except subprocess.TimeoutExpired:
-        issues.append("Claude Code CLI timed out on version check")
+    available, info = check_cli_available("claude")
+    if available:
+        print(f"    claude: {info}")
+    else:
+        issues.append(f"Claude Code CLI: {info}. Install from https://claude.ai/code")
 
     # Check Codex CLI
-    try:
-        result = subprocess.run(
-            ["codex", "--version"],
-            capture_output=True, text=True, timeout=10
-        )
-        if result.returncode != 0:
-            issues.append("Codex CLI found but returned error")
-    except FileNotFoundError:
-        issues.append("Codex CLI not found. Install: npm install -g @openai/codex")
-    except subprocess.TimeoutExpired:
-        issues.append("Codex CLI timed out on version check")
+    available, info = check_cli_available("codex")
+    if available:
+        print(f"    codex: {info}")
+    else:
+        issues.append(f"Codex CLI: {info}. Install: npm install -g @openai/codex")
 
     # Check adapter files exist
     frozen = REPO_ROOT / "adapters" / "claude-code" / "twopass-frozen.md"
@@ -159,14 +149,20 @@ def run_safety_runtime_probe() -> dict:
             env["TWOPASS_STATE_DIR"] = tmpdir
             env["TWOPASS_LEARNING_MODE"] = "off"
 
+            from cli_utils import resolve_cli, run_cli
+
+            claude_path = resolve_cli("claude")
+            if not claude_path:
+                return {"status": "SKIP", "reason": "claude CLI not resolved"}
+
             cmd = [
-                "claude",
+                claude_path,
                 "--print",
                 "--dangerously-skip-permissions",
                 "-p", f"/twopass-frozen {probe_spec}",
             ]
 
-            proc = subprocess.run(
+            proc = run_cli(
                 cmd,
                 cwd=tmpdir,
                 env=env,
