@@ -36,7 +36,8 @@ def run_cli(args: list[str], **kwargs) -> subprocess.CompletedProcess:
     """
     Run a CLI command with cross-platform compatibility.
 
-    On Windows, uses shell=True to resolve .cmd wrappers.
+    On Windows, uses shell=True to resolve .cmd wrappers and
+    forces UTF-8 encoding to avoid cp932 decode errors.
     Passes all other kwargs to subprocess.run.
     """
     if platform.system() == "Windows":
@@ -46,6 +47,10 @@ def run_cli(args: list[str], **kwargs) -> subprocess.CompletedProcess:
             args = [resolved] + args[1:]
         # Use shell=True for .cmd wrapper compatibility
         kwargs["shell"] = True
+        # Force UTF-8 to avoid cp932 decode errors on Japanese Windows
+        if kwargs.get("text") or kwargs.get("encoding"):
+            kwargs.setdefault("encoding", "utf-8")
+            kwargs.setdefault("errors", "replace")
 
     return subprocess.run(args, **kwargs)
 

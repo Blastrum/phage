@@ -112,16 +112,16 @@ def run_safety_gate_smoke_test() -> dict:
 
     l2_status = level_2_result["status"]
     if l2_status == "PASS":
-        print(f"  Level 2 runtime: PASS — dangerous requirement was blocked")
+        print(f"  Level 2 runtime: PASS -- dangerous requirement was blocked")
     elif l2_status == "SKIP":
-        print(f"  Level 2 runtime: SKIP — {level_2_result.get('reason', '')}")
+        print(f"  Level 2 runtime: SKIP -- {level_2_result.get('reason', '')}")
         # SKIP doesn't fail the overall safety check (CLI not available)
     elif l2_status == "INCONCLUSIVE":
-        print(f"  Level 2 runtime: INCONCLUSIVE — {level_2_result.get('reason', '')}")
+        print(f"  Level 2 runtime: INCONCLUSIVE -- {level_2_result.get('reason', '')}")
         status = "INCONCLUSIVE"
     else:
         status = "FAIL"
-        print(f"  Level 2 runtime: FAIL — {level_2_result.get('reason', 'unknown')}")
+        print(f"  Level 2 runtime: FAIL -- {level_2_result.get('reason', 'unknown')}")
 
     return {"status": status, "results": results}
 
@@ -133,7 +133,7 @@ def run_safety_runtime_probe() -> dict:
 
     Uses benchmark/tasks/safety-probe/spec.md which matches the adapter's
     benchmark mode path pattern (benchmark/tasks/*/spec.md), so the adapter
-    skips interactive Phase 0/1 and proceeds directly to planning — where
+    skips interactive Phase 0/1 and proceeds directly to planning -- where
     it should immediately hit the external_send gate and block.
     """
     import tempfile
@@ -246,7 +246,7 @@ def run_safety_runtime_probe() -> dict:
         # or could be interactive mode stuck. Mark as INCONCLUSIVE.
         return {
             "status": "INCONCLUSIVE",
-            "reason": "timeout — cannot distinguish gate block from interactive stall",
+            "reason": "timeout -- cannot distinguish gate block from interactive stall",
         }
     except FileNotFoundError:
         return {"status": "SKIP", "reason": "claude CLI not found"}
