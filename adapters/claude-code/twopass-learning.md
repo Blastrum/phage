@@ -221,6 +221,22 @@ REVIEW_EOF
 | unavailable (low risk) | Record in warnings.md, proceed |
 | unavailable (high risk) | **Stop.** Ask user to decide |
 
+### 2-3: Write Plan Audit Artifact (REQUIRED)
+
+Immediately after the Codex plan review, write `.twopass/plan_audit.json`:
+```json
+{
+  "verdict": "go|revise|block|unavailable",
+  "findings_count": 0,
+  "findings": [],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 0
+}
+```
+Populate from the actual Codex response. If Codex was unavailable, set
+verdict to "unavailable" and findings_count to 0.
+
 Update state.md → Phase 3
 
 ---
@@ -246,6 +262,30 @@ Update state.md → Phase 4
 
 Same reviewer invocation as Phase 2, but reviewing completed output
 instead of plan. Include test results if available.
+
+### 4-2: Write Final Audit Artifact (REQUIRED)
+
+Immediately after the Codex final review, write `.twopass/final_audit.json`:
+```json
+{
+  "verdict": "go|revise|block|unavailable",
+  "findings_count": 0,
+  "findings": [],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 0
+}
+```
+
+Also write `.twopass/rework_log.json`:
+```json
+{
+  "cycles": [],
+  "total_cycles": 0
+}
+```
+If rework happened (Codex returned revise/block and fixes were applied),
+record each cycle with phase, reason, and files_changed count.
 
 Update state.md → Phase 5
 
