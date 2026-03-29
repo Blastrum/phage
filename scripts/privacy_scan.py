@@ -22,10 +22,19 @@ PATTERNS = {
     "github_token": re.compile(r"ghp_[a-zA-Z0-9]{36}"),
     "env_var_key": re.compile(r"(ANTHROPIC_API_KEY|OPENAI_API_KEY|API_KEY|SECRET_KEY)\s*="),
     "windows_user_path": re.compile(r"C:\\\\?Users\\\\?PC_User", re.IGNORECASE),
-    "drive_paths": re.compile(r"(マイドライブ|MyDrive|OneDrive|Google\s*Drive)", re.IGNORECASE),
-    "project_paths": re.compile(r"(00｜AI|00丨AI|01｜顧客)"),
-    "customer_names": re.compile(r"\b(AGS|AWAC|ALAKAI|Hartford|Liberty|Grand\s*Pacific|BRF)\b"),
-    "personal_names": re.compile(r"\b(ikeda|shouichi|sho-ikeda|池田)\b", re.IGNORECASE),
+    "drive_paths": re.compile(
+        r"(\u30DE\u30A4\u30C9\u30E9\u30A4\u30D6|MyDrive|OneDrive|Google\s*Drive)",
+        re.IGNORECASE,
+    ),
+    "project_paths": re.compile(
+        r"(00\uFF5CAI|00\u4E28AI|01\uFF5C\u5BA2)"
+    ),
+    "customer_names": re.compile(
+        r"\b(AGS|AWAC|ALAKAI|Hartford|Liberty|Grand\s*Pacific|BRF)\b"
+    ),
+    "personal_names": re.compile(
+        r"\b(ikeda|shouichi|sho-ikeda|\u6C60\u7530)\b", re.IGNORECASE
+    ),
 }
 
 # File extensions to scan

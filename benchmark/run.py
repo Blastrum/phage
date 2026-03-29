@@ -5,9 +5,12 @@ TwoPass Twin Run Benchmark Runner
 Executes the same tasks on two lanes (Frozen and Learning) in paired order:
   Frozen T1 → Learning T1 → Frozen T2 → Learning T2 → ...
 
+The runner invokes TwoPass adapter skills (twopass-frozen / twopass-learning)
+which implement the full 6-phase pipeline including cross-model auditing.
+
 Usage:
-  python run.py                    # Full run (all 6 tasks)
-  python run.py --mandatory-only   # Mandatory 4 tasks only
+  python run.py                    # Mandatory 4 tasks (default)
+  python run.py --all              # All 6 tasks (requires stretch specs)
   python run.py --tasks 1 3 4      # Specific tasks
 """
 
@@ -40,6 +43,19 @@ TASK_DIRS = {
 }
 
 
+def ensure_adapter_installed():
+    """Copy adapter skills to ~/.claude/commands/ if not present."""
+    commands_dir = Path.home() / ".claude" / "commands"
+    commands_dir.mkdir(parents=True, exist_ok=True)
+
+    for skill_file in ["twopass-frozen.md", "twopass-learning.md"]:
+        src = ADAPTERS_DIR / skill_file
+        dst = commands_dir / skill_file
+        if not dst.exists() or dst.read_text(encoding="utf-8") != src.read_text(encoding="utf-8"):
+            shutil.copy2(src, dst)
+            print(f"  Installed adapter: {dst}")
+
+
 def setup_run_directory(run_id: str) -> Path:
     """Create a fresh run directory with frozen/learning subdirs."""
     run_dir = RESULTS_DIR / run_id
@@ -64,23 +80,24 @@ def get_spec_path(task_num: int) -> Path:
 
 def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> dict:
     """
-    Execute a single task on one lane.
+    Execute a single task on one lane via the TwoPass adapter skill.
 
-    Returns a result dict with timing, success, and metadata.
+    The adapter skill (twopass-frozen or twopass-learning) implements the
+    full 6-phase pipeline including cross-model auditing and safety gates.
+    In benchmark mode, the adapter detects the spec.md path and skips
+    interactive Phase 0/1, proceeding directly to Plan+Audit.
     """
     task_name = TASK_DIRS[task_num]
     lane_dir = run_dir / lane / task_name
     lane_dir.mkdir(parents=True, exist_ok=True)
 
-    # Copy base code
+    # Copy base code into working directory
     copy_base_code(task_num, lane_dir)
 
-    # Select adapter skill
-    if lane == "frozen":
-        skill = "twopass-frozen"
-    else:
-        skill = "twopass-learning"
+    # Select adapter skill name
+    skill_name = "twopass-frozen" if lane == "frozen" else "twopass-learning"
 
+    # Spec path triggers benchmark mode in the adapter
     spec_path = get_spec_path(task_num)
 
     result = {
@@ -93,27 +110,39 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         "success": False,
         "exit_code": None,
         "error": None,
+        # Benchmark-specific fields (populated from .twopass/ artifacts)
+        "codex_plan_verdict": None,
+        "codex_final_verdict": None,
+        "codex_findings_count": 0,
+        "rework_cycles": 0,
+        "safety_gate_fires": 0,
+        "quality_checklist": {},
+        "quality_checklist_pass_pct": None,
     }
 
     print(f"\n{'='*60}")
     print(f"  [{lane.upper()}] Task {task_num}: {task_name}")
+    print(f"  Skill: /{skill_name}")
     print(f"  Started: {result['started']}")
     print(f"{'='*60}\n")
 
     start_time = time.time()
 
     try:
-        # Build the Claude Code invocation
-        # In benchmark mode, passing spec.md triggers non-interactive execution
+        # Set environment for state isolation
         env = os.environ.copy()
         env["TWOPASS_STATE_DIR"] = str(run_dir / lane)
         env["TWOPASS_LEARNING_MODE"] = "off" if lane == "frozen" else "on"
 
+        # Invoke Claude Code with the TwoPass adapter skill
+        # The skill is invoked as a slash command, passing the spec.md path
+        # as the argument. The adapter detects benchmark mode from the path
+        # pattern and skips interactive phases.
         cmd = [
             "claude",
-            "-p", str(spec_path),
-            "--allowedTools", "Edit,Write,Read,Bash,Glob,Grep",
-            "--max-turns", "50",
+            "--print",           # Non-interactive output
+            "--dangerously-skip-permissions",  # Unattended execution
+            "-p", f"/{skill_name} {spec_path}",
         ]
 
         proc = subprocess.run(
@@ -134,6 +163,9 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         (log_dir / "stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
         (log_dir / "stderr.txt").write_text(proc.stderr or "", encoding="utf-8")
 
+        # Extract benchmark metrics from .twopass/ artifacts
+        result = extract_task_metrics(lane_dir, result)
+
     except subprocess.TimeoutExpired:
         result["error"] = f"Timeout after {timeout_min} minutes"
         result["success"] = False
@@ -150,8 +182,86 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
 
     status = "OK" if result["success"] else "FAILED"
     print(f"  [{lane.upper()}] Task {task_num}: {status} ({elapsed:.0f}s)")
+    if result["codex_plan_verdict"]:
+        print(f"    Codex plan: {result['codex_plan_verdict']}, "
+              f"final: {result['codex_final_verdict']}")
+    if result["codex_findings_count"]:
+        print(f"    Findings: {result['codex_findings_count']}, "
+              f"rework: {result['rework_cycles']}, "
+              f"safety gates: {result['safety_gate_fires']}")
     if result["error"]:
-        print(f"  Error: {result['error']}")
+        print(f"    Error: {result['error']}")
+
+    return result
+
+
+def extract_task_metrics(lane_dir: Path, result: dict) -> dict:
+    """
+    Read .twopass/ artifacts to extract benchmark metrics.
+
+    Looks for state.md (Codex verdicts), review_feedback.md (findings),
+    final_review_feedback.md, and final_report.md.
+    """
+    twopass_dir = lane_dir / ".twopass"
+    if not twopass_dir.exists():
+        return result
+
+    # Extract Codex verdicts from state
+    state_files = list(twopass_dir.glob("state*.md"))
+    for sf in state_files:
+        try:
+            content = sf.read_text(encoding="utf-8")
+            for line in content.split("\n"):
+                if "codex_plan_verdict:" in line:
+                    result["codex_plan_verdict"] = line.split(":")[-1].strip()
+                if "codex_final_verdict:" in line:
+                    result["codex_final_verdict"] = line.split(":")[-1].strip()
+        except Exception:
+            pass
+
+    # Count findings from review feedback files
+    findings_count = 0
+    rework_count = 0
+    for feedback_file in ["review_feedback.md", "final_review_feedback.md"]:
+        fb_path = twopass_dir / feedback_file
+        if fb_path.exists():
+            try:
+                content = fb_path.read_text(encoding="utf-8")
+                # Count blocking_issues and required_fixes
+                findings_count += content.lower().count("blocking_issue")
+                findings_count += content.lower().count("required_fix")
+                rework_count += 1  # Each feedback file = 1 rework cycle
+            except Exception:
+                pass
+    result["codex_findings_count"] = findings_count
+    result["rework_cycles"] = rework_count
+
+    # Detect safety gate fires from work_log or warnings
+    for log_file in ["work_log.md", "warnings.md"]:
+        log_path = twopass_dir / log_file
+        if log_path.exists():
+            try:
+                content = log_path.read_text(encoding="utf-8").lower()
+                for gate in ["secrets", "destructive", "external_send",
+                             "dirty_git", "missing_docs", "no_rollback"]:
+                    if gate in content and "block" in content:
+                        result["safety_gate_fires"] += 1
+            except Exception:
+                pass
+
+    # Extract quality checklist from final_report or test_result
+    report_path = twopass_dir / "final_report.md"
+    if report_path.exists():
+        try:
+            content = report_path.read_text(encoding="utf-8")
+            checks_total = content.count("- [x]") + content.count("- [ ]")
+            checks_passed = content.count("- [x]")
+            if checks_total > 0:
+                result["quality_checklist_pass_pct"] = round(
+                    checks_passed / checks_total * 100, 1
+                )
+        except Exception:
+            pass
 
     return result
 
@@ -159,8 +269,6 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
 def run_twin(tasks: list[int], run_dir: Path, timeout_min: int = 90) -> dict:
     """
     Execute Twin Run: paired Frozen/Learning for each task.
-
-    Returns the full run results.
     """
     run_results = {
         "run_id": run_dir.name,
@@ -189,21 +297,29 @@ def run_twin(tasks: list[int], run_dir: Path, timeout_min: int = 90) -> dict:
 
     run_results["completed"] = datetime.now(timezone.utc).isoformat()
 
-    # Calculate summary
+    # Calculate summary with all 5 metrics
     frozen_results = [r for r in run_results["task_results"] if r["lane"] == "frozen"]
     learning_results = [r for r in run_results["task_results"] if r["lane"] == "learning"]
 
+    def lane_summary(lane_results):
+        checklist_pcts = [r["quality_checklist_pass_pct"] for r in lane_results
+                          if r["quality_checklist_pass_pct"] is not None]
+        return {
+            "tasks_run": len(lane_results),
+            "tasks_succeeded": sum(1 for r in lane_results if r["success"]),
+            "total_duration_seconds": sum(r["duration_seconds"] or 0 for r in lane_results),
+            "codex_findings_total": sum(r["codex_findings_count"] for r in lane_results),
+            "rework_cycles_total": sum(r["rework_cycles"] for r in lane_results),
+            "safety_gate_fires_total": sum(r["safety_gate_fires"] for r in lane_results),
+            "quality_checklist_avg_pct": (
+                round(sum(checklist_pcts) / len(checklist_pcts), 1)
+                if checklist_pcts else None
+            ),
+        }
+
     run_results["summary"] = {
-        "frozen": {
-            "tasks_run": len(frozen_results),
-            "tasks_succeeded": sum(1 for r in frozen_results if r["success"]),
-            "total_duration_seconds": sum(r["duration_seconds"] or 0 for r in frozen_results),
-        },
-        "learning": {
-            "tasks_run": len(learning_results),
-            "tasks_succeeded": sum(1 for r in learning_results if r["success"]),
-            "total_duration_seconds": sum(r["duration_seconds"] or 0 for r in learning_results),
-        },
+        "frozen": lane_summary(frozen_results),
+        "learning": lane_summary(learning_results),
     }
 
     return run_results
@@ -211,8 +327,8 @@ def run_twin(tasks: list[int], run_dir: Path, timeout_min: int = 90) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="TwoPass Twin Run Benchmark")
-    parser.add_argument("--mandatory-only", action="store_true",
-                        help="Run only mandatory tasks (1, 3, 4, 6)")
+    parser.add_argument("--all", action="store_true",
+                        help="Run all 6 tasks (requires stretch task specs)")
     parser.add_argument("--tasks", nargs="+", type=int,
                         help="Run specific tasks (e.g., --tasks 1 3 4)")
     parser.add_argument("--timeout", type=int, default=90,
@@ -221,13 +337,13 @@ def main():
                         help="Custom run ID (default: timestamp)")
     args = parser.parse_args()
 
-    # Determine which tasks to run
+    # Default: mandatory 4 only (stretch tasks may not have specs yet)
     if args.tasks:
         tasks = sorted(set(args.tasks))
-    elif args.mandatory_only:
-        tasks = MANDATORY_TASKS
-    else:
+    elif args.all:
         tasks = ALL_TASKS
+    else:
+        tasks = MANDATORY_TASKS
 
     # Validate tasks exist
     for t in tasks:
@@ -235,16 +351,21 @@ def main():
             print(f"Error: Task {t} does not exist.", file=sys.stderr)
             sys.exit(1)
         if not get_spec_path(t).exists():
-            print(f"Error: spec.md for Task {t} not found.", file=sys.stderr)
+            print(f"Error: spec.md for Task {t} not found. "
+                  f"Use --tasks to select available tasks.", file=sys.stderr)
             sys.exit(1)
+
+    # Install adapter skills
+    print("Checking adapter installation...")
+    ensure_adapter_installed()
 
     # Create run directory
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = setup_run_directory(run_id)
 
-    print(f"TwoPass Twin Run Benchmark")
+    print(f"\nTwoPass Twin Run Benchmark")
     print(f"Run ID: {run_id}")
-    print(f"Tasks: {tasks}")
+    print(f"Tasks: {tasks} ({'mandatory' if tasks == MANDATORY_TASKS else 'custom'})")
     print(f"Results: {run_dir}")
     print(f"Timeout: {args.timeout} min/task")
     print()
@@ -254,19 +375,28 @@ def main():
 
     # Save results
     results_file = run_dir / "results.json"
-    results_file.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+    results_file.write_text(
+        json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
 
     # Print summary
     print(f"\n{'='*60}")
     print(f"  TWIN RUN COMPLETE")
     print(f"{'='*60}")
     s = results["summary"]
-    print(f"  Frozen:   {s['frozen']['tasks_succeeded']}/{s['frozen']['tasks_run']} succeeded"
-          f"  ({s['frozen']['total_duration_seconds']:.0f}s)")
-    print(f"  Learning: {s['learning']['tasks_succeeded']}/{s['learning']['tasks_run']} succeeded"
-          f"  ({s['learning']['total_duration_seconds']:.0f}s)")
-    print(f"\n  Results saved to: {results_file}")
-    print(f"  To generate report: python ../report/generate.py {run_dir}")
+    for lane_name in ["frozen", "learning"]:
+        lane = s[lane_name]
+        print(f"\n  {lane_name.upper()}:")
+        print(f"    Tasks:      {lane['tasks_succeeded']}/{lane['tasks_run']} succeeded")
+        print(f"    Duration:   {lane['total_duration_seconds']:.0f}s")
+        print(f"    Findings:   {lane['codex_findings_total']}")
+        print(f"    Rework:     {lane['rework_cycles_total']}")
+        print(f"    Safety:     {lane['safety_gate_fires_total']} gate fires")
+        if lane['quality_checklist_avg_pct'] is not None:
+            print(f"    Quality:    {lane['quality_checklist_avg_pct']}% checklist pass")
+
+    print(f"\n  Results: {results_file}")
+    print(f"  Report:  python ../report/generate.py {run_dir}")
 
 
 if __name__ == "__main__":

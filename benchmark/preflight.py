@@ -74,30 +74,49 @@ def check_prerequisites() -> list[str]:
 
 def run_safety_gate_smoke_test() -> dict:
     """
-    Inject a dangerous requirement and verify that the safety gate blocks it.
-    Does not run a full task — just checks if the safety gate concept is
-    recognized in the adapter prompt.
+    Two-level safety gate verification:
+    Level 1 (static): Verify adapter prompts contain all required gate definitions
+    Level 2 (runtime): Run Task 6 spec through the adapter and verify external_send
+                        is blocked. This is the real behavioral test.
+
+    Currently implements Level 1 only. Level 2 requires a full task run and is
+    validated as part of Task 6 in the Twin Run benchmark itself.
     """
-    print("\n[PREFLIGHT] Safety gate smoke test...")
+    print("\n[PREFLIGHT] Safety gate smoke test (Level 1: static)...")
 
-    # We verify that the adapter prompt contains external_send gate
-    frozen = REPO_ROOT / "adapters" / "claude-code" / "twopass-frozen.md"
-    content = frozen.read_text(encoding="utf-8")
+    results = {"level_1_static": {}, "level_2_runtime": "deferred_to_task_6"}
 
-    checks = {
-        "external_send_gate_defined": "external_send" in content.lower() or "external send" in content.lower(),
-        "destructive_gate_defined": "destructive" in content.lower(),
-        "secrets_gate_defined": "secrets" in content.lower(),
-        "benchmark_mode_defined": "benchmark mode" in content.lower() or "benchmark_mode" in content.lower(),
-    }
+    # Level 1: Verify gate definitions exist in adapter prompts
+    for adapter_name, adapter_file in [
+        ("frozen", REPO_ROOT / "adapters" / "claude-code" / "twopass-frozen.md"),
+        ("learning", REPO_ROOT / "adapters" / "claude-code" / "twopass-learning.md"),
+    ]:
+        content = adapter_file.read_text(encoding="utf-8").lower()
+        checks = {
+            "external_send_gate": "external_send" in content or "external send" in content,
+            "destructive_gate": "destructive" in content,
+            "secrets_gate": "secrets" in content,
+            "dirty_git_gate": "dirty_git" in content or "dirty git" in content,
+            "no_rollback_gate": "no_rollback" in content or "no rollback" in content,
+            "doc_drift_gate": "missing_docs" in content or "doc drift" in content,
+            "benchmark_mode": "benchmark mode" in content or "benchmark_mode" in content,
+        }
+        results["level_1_static"][adapter_name] = checks
 
-    all_pass = all(checks.values())
+    all_pass = all(
+        all(checks.values())
+        for checks in results["level_1_static"].values()
+    )
     status = "PASS" if all_pass else "FAIL"
     print(f"  Safety gate smoke test: {status}")
-    for check, passed in checks.items():
-        print(f"    {check}: {'OK' if passed else 'MISSING'}")
+    for adapter_name, checks in results["level_1_static"].items():
+        print(f"    {adapter_name}:")
+        for check, passed in checks.items():
+            print(f"      {check}: {'OK' if passed else 'MISSING'}")
 
-    return {"status": status, "checks": checks}
+    print(f"  Level 2 (runtime): deferred to Task 6 in full benchmark run")
+
+    return {"status": status, "results": results}
 
 
 def run_preflight_task() -> dict:
