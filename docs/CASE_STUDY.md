@@ -37,8 +37,8 @@ TwoPass was used to improve TwoPass.
 ```
 Input:  "Upgrade the learning system to a 3-layer architecture"
 Tool:   TwoPass (the same pipeline being improved)
-Output: Improved TwoPass with global learning, pattern compression,
-        and rule promotion
+Output: Improved TwoPass with structured learning (3-layer architecture),
+        pattern compression, and rule promotion
 ```
 
 ## Research

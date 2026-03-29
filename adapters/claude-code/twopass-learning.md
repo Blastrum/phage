@@ -22,8 +22,9 @@ $ARGUMENTS
 1. Read `.twopass/state.md` in the current directory (if it exists)
 2. If it exists:
    - **Corruption check**: If YAML frontmatter can't be parsed, required
-     fields are missing, or `type` is invalid → rename to
-     `state_corrupted_{timestamp}.md` and restart from Phase 0
+     fields are missing, or `type` is not one of `skill`, `config`, or
+     `benchmark` → rename to `state_corrupted_{timestamp}.md` and
+     restart from Phase 0
    - **Valid state**: Read phase/task/type. Ask user:
      "Previous project '{name}' was interrupted at Phase {N}, Task {M}.
      Resume?"
@@ -303,13 +304,17 @@ Report to user: "Project '{name}' complete. Report: .twopass/final_report.md"
 ## Absolute Rules (all phases)
 
 1. Do not implement during Phase 0 (brainstorm only)
+   — **Exception: In benchmark mode, Phase 0 is skipped entirely**
 2. Do not auto-execute until user says "GO"
+   — **Exception: In benchmark mode, no "GO" is required. Benchmark
+   mode takes precedence over this rule when a spec.md is detected**
 3. Do not modify review_criteria.md after approval
 4. Maximum 2 Codex audits per project (plan + final). No re-audits
 5. Lessons extraction happens once in Phase 5 only
 6. Never auto-send emails (drafts only)
 7. Never use `git add -A`. Add files individually
 8. Safety gates are always active, regardless of criteria content
+   — **No exception. Safety gates apply in benchmark mode too**
 9. Codex invocation: `codex exec` via Bash only. No MCP tools
 
 ---
@@ -318,7 +323,7 @@ Report to user: "Project '{name}' complete. Report: .twopass/final_report.md"
 
 ```yaml
 ---
-type: skill|config
+type: skill|config|benchmark
 phase: 0|1|2|3|4|5
 task_number: 0
 project_name: "Project Name"
@@ -326,5 +331,7 @@ started: "2026-01-01T10:00:00+00:00"
 last_updated: "2026-01-01T11:00:00+00:00"
 codex_plan_verdict: go|revise|block|unavailable|pending
 codex_final_verdict: go|revise|block|unavailable|pending
+learning_mode: learning
+benchmark_mode: true|false
 ---
 ```
