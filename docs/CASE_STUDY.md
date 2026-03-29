@@ -18,11 +18,16 @@ auditing (a different AI reviews the work) and immutable safety gates
 After the initial implementation, two issues emerged in the learning
 system:
 
-1. **Lessons were project-local.** Starting a new project in a different
-   directory meant starting with zero lessons.
-2. **Only the last 10 lessons were read.** Frequency and severity were
-   ignored — a lesson that appeared 5 times had no more weight than one
-   that appeared once.
+1. **Lessons had no structure.** There was no way to distinguish a
+   one-time observation from a recurring pattern.
+2. **Frequency was ignored.** A lesson that appeared 5 times had no
+   more weight than one that appeared once.
+
+> **Note on scope:** The internal prototype that inspired this case study
+> used global cross-project learning. TwoPass v1 ships with run-scoped
+> learning (accumulation within a single benchmark run). The 3-layer
+> architecture described below is designed to support both scopes — v1
+> validates it at run scope, with cross-project persistence planned for v2.
 
 ## The recursive step
 
@@ -56,7 +61,8 @@ rule promotion**.
 
 ### Layer 1: Episodes
 
-Raw lessons from each project. Stored globally, not just per-project.
+Raw lessons from each task. In v1, stored within a single benchmark
+run. The architecture supports global storage in future versions.
 
 Example: "Codex blocks on destructive operations. Document expected
 destructive ops in the requirements phase."

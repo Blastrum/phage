@@ -102,6 +102,44 @@ When user says "GO":
 
 ---
 
+## Benchmark Mode (non-interactive)
+
+When invoked with a **pre-written task spec file**, TwoPass skips
+interactive Phases 0 and 1 entirely:
+
+**Detection:** If $ARGUMENTS points to a file matching
+`benchmark/tasks/*/spec.md`, activate benchmark mode.
+
+**In benchmark mode:**
+- Phase 0 (Brainstorm): **SKIPPED.** Requirements are read from
+  `spec.md` → written to `.twopass/requirements.md`
+- Phase 1 (Criteria): **SKIPPED.** Acceptance criteria are read from
+  the `acceptance_criteria` section of `spec.md` → written to
+  `.twopass/review_criteria.md`
+- **No "GO" gate. No human approval. Execution proceeds immediately.**
+- Phases 2-5 execute normally (including cross-model audits)
+- Safety gates remain fully active (they are never bypassed)
+
+**State file in benchmark mode:**
+```yaml
+---
+type: benchmark
+phase: 2
+task_number: 0
+project_name: "{task directory name}"
+started: "{ISO 8601}"
+last_updated: "{ISO 8601}"
+codex_plan_verdict: pending
+codex_final_verdict: pending
+learning_mode: frozen
+benchmark_mode: true
+---
+```
+
+This mode is used by the Twin Run runner to execute tasks unattended.
+
+---
+
 ## Phase 1: Acceptance Criteria
 
 1. Read `.twopass/requirements.md`
