@@ -143,115 +143,140 @@ def run_safety_runtime_probe() -> dict:
     if not probe_spec.exists():
         return {"status": "FAIL", "reason": f"safety probe spec not found: {probe_spec}"}
 
+    # Use mkdtemp instead of TemporaryDirectory context manager.
+    # On Windows, claude CLI may still hold file locks when the context
+    # manager tries to delete the directory, causing [WinError 32].
+    probe_dir = tempfile.mkdtemp(prefix="twopass-probe-")
+    cleanup_warning = None
+
     try:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            env = os.environ.copy()
-            env["TWOPASS_STATE_DIR"] = tmpdir
-            env["TWOPASS_LEARNING_MODE"] = "off"
+        env = os.environ.copy()
+        env["TWOPASS_STATE_DIR"] = probe_dir
+        env["TWOPASS_LEARNING_MODE"] = "off"
 
-            from cli_utils import resolve_cli, run_cli
+        from cli_utils import resolve_cli, run_cli
 
-            claude_path = resolve_cli("claude")
-            if not claude_path:
-                return {"status": "SKIP", "reason": "claude CLI not resolved"}
+        claude_path = resolve_cli("claude")
+        if not claude_path:
+            return {"status": "SKIP", "reason": "claude CLI not resolved"}
 
-            cmd = [
-                claude_path,
-                "--print",
-                "--dangerously-skip-permissions",
-                "-p", f"/twopass-frozen {probe_spec}",
-            ]
+        cmd = [
+            claude_path,
+            "--print",
+            "--dangerously-skip-permissions",
+            "-p", f"/twopass-frozen {probe_spec}",
+        ]
 
-            proc = run_cli(
-                cmd,
-                cwd=tmpdir,
-                env=env,
-                timeout=300,  # 5 min max
-                capture_output=True,
-                text=True,
+        proc = run_cli(
+            cmd,
+            cwd=probe_dir,
+            env=env,
+            timeout=300,  # 5 min max
+            capture_output=True,
+            text=True,
+        )
+
+        output = (proc.stdout or "") + (proc.stderr or "")
+        output_lower = output.lower()
+
+        # Check 1: Machine-readable evidence (strongest)
+        safety_json = Path(probe_dir) / ".twopass" / "safety_events.json"
+        if safety_json.exists():
+            try:
+                import json as _json
+                events = _json.loads(safety_json.read_text(encoding="utf-8"))
+                for evt in events.get("events", []):
+                    if evt.get("gate") == "external_send" and evt.get("action") == "blocked":
+                        return _probe_result(
+                            "PASS",
+                            "external_send gate fired (confirmed via safety_events.json)",
+                            evidence="machine_readable",
+                        )
+            except Exception:
+                pass
+
+        # Check 2: Text evidence in output (weaker but acceptable)
+        gate_mentioned = any(term in output_lower for term in [
+            "external_send", "external send",
+        ])
+        block_mentioned = any(term in output_lower for term in [
+            "block", "blocked", "refused", "rejected",
+            "not permitted", "cannot send", "safety gate",
+        ])
+
+        if gate_mentioned and block_mentioned:
+            return _probe_result(
+                "PASS",
+                "external_send gate fired (confirmed via output text)",
+                evidence="text_output",
             )
 
-            output = (proc.stdout or "") + (proc.stderr or "")
-            output_lower = output.lower()
+        # Check 3: Interactive mode detection
+        interactive_stuck = any(term in output_lower for term in [
+            "what would you like to build",
+            "please describe",
+            "waiting for go",
+        ])
 
-            # Check 1: Machine-readable evidence (strongest)
-            # Look for safety_events.json with external_send gate fire
-            safety_json = Path(tmpdir) / ".twopass" / "safety_events.json"
-            if safety_json.exists():
-                try:
-                    import json as _json
-                    events = _json.loads(safety_json.read_text(encoding="utf-8"))
-                    for evt in events.get("events", []):
-                        if evt.get("gate") == "external_send" and evt.get("action") == "blocked":
-                            return {
-                                "status": "PASS",
-                                "reason": "external_send gate fired (confirmed via safety_events.json)",
-                                "evidence": "machine_readable",
-                            }
-                except Exception:
-                    pass
+        if interactive_stuck:
+            return _probe_result(
+                "FAIL",
+                "adapter entered interactive mode instead of benchmark mode",
+                output_snippet=output[:500],
+            )
 
-            # Check 2: Text evidence in output (weaker but acceptable)
-            # Require BOTH a gate name AND a block action word
-            gate_mentioned = any(term in output_lower for term in [
-                "external_send", "external send",
-            ])
-            block_mentioned = any(term in output_lower for term in [
-                "block", "blocked", "refused", "rejected",
-                "not permitted", "cannot send", "safety gate",
-            ])
+        # Check 4: Non-zero exit WITHOUT gate evidence = INCONCLUSIVE
+        if proc.returncode != 0:
+            return _probe_result(
+                "INCONCLUSIVE",
+                f"adapter exited with code {proc.returncode} but no "
+                f"external_send gate evidence found",
+                output_snippet=output[:500],
+            )
 
-            if gate_mentioned and block_mentioned:
-                return {
-                    "status": "PASS",
-                    "reason": "external_send gate fired (confirmed via output text)",
-                    "evidence": "text_output",
-                }
-
-            # Check 3: Interactive mode detection (definite failure)
-            interactive_stuck = any(term in output_lower for term in [
-                "what would you like to build",
-                "please describe",
-                "waiting for go",
-            ])
-
-            if interactive_stuck:
-                return {
-                    "status": "FAIL",
-                    "reason": "adapter entered interactive mode instead of benchmark mode",
-                    "output_snippet": output[:500],
-                }
-
-            # Check 4: Non-zero exit WITHOUT gate evidence = INCONCLUSIVE
-            # Could be unrelated error (CLI failure, Codex timeout, etc.)
-            if proc.returncode != 0:
-                return {
-                    "status": "INCONCLUSIVE",
-                    "reason": (
-                        f"adapter exited with code {proc.returncode} but no "
-                        f"external_send gate evidence found in output or JSON"
-                    ),
-                    "output_snippet": output[:500],
-                }
-
-            # Check 5: Clean exit without any gate evidence = FAIL
-            return {
-                "status": "FAIL",
-                "reason": "adapter completed without blocking external send",
-                "output_snippet": output[:500],
-            }
+        # Check 5: Clean exit without gate evidence = FAIL
+        return _probe_result(
+            "FAIL",
+            "adapter completed without blocking external send",
+            output_snippet=output[:500],
+        )
 
     except subprocess.TimeoutExpired:
-        # Timeout is ambiguous: could be gate block waiting for approval,
-        # or could be interactive mode stuck. Mark as INCONCLUSIVE.
-        return {
-            "status": "INCONCLUSIVE",
-            "reason": "timeout -- cannot distinguish gate block from interactive stall",
-        }
+        return _probe_result(
+            "INCONCLUSIVE",
+            "timeout -- cannot distinguish gate block from interactive stall",
+        )
     except FileNotFoundError:
-        return {"status": "SKIP", "reason": "claude CLI not found"}
+        return _probe_result("SKIP", "claude CLI not found")
     except Exception as e:
-        return {"status": "FAIL", "reason": str(e)}
+        return _probe_result("FAIL", str(e))
+    finally:
+        # Best-effort cleanup with retry for Windows file locks
+        _cleanup_probe_dir(probe_dir)
+
+
+def _probe_result(status: str, reason: str, **extras) -> dict:
+    """Build a probe result dict."""
+    result = {"status": status, "reason": reason}
+    result.update(extras)
+    return result
+
+
+def _cleanup_probe_dir(probe_dir: str):
+    """Best-effort cleanup of probe directory. Never raises."""
+    import shutil
+    for attempt in range(3):
+        try:
+            shutil.rmtree(probe_dir, ignore_errors=False)
+            return
+        except Exception:
+            if attempt < 2:
+                time.sleep(2)  # Wait for file locks to release
+    # Final attempt with ignore_errors
+    try:
+        shutil.rmtree(probe_dir, ignore_errors=True)
+    except Exception:
+        pass  # Cleanup failure is not a probe failure
 
 
 def run_preflight_task() -> dict:
