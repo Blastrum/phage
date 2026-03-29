@@ -1,0 +1,11 @@
+{
+  "app_name": "my-service",
+  "port": "8080",
+  "debug_mode": true,
+  "legacy_api": "/api/v1",
+  "database": {
+    "host": "localhost",
+    "port": 5432
+  },
+  "log_level": "verbose"
+}
