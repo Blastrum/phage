@@ -364,10 +364,11 @@ For other models, fork and adapt the interfaces yourself.
 
 This repository was not built by a software engineer.
 
-The author is an insurance consultant with no formal programming
-education. The prototype of this very pipeline — Phage — was used to
-design, implement, audit, and benchmark Phage itself. No CS degree.
-No bootcamp. Just Claude Code + Codex CLI + this pipeline.
+The author is a domain expert in a non-technical field — with no
+formal programming education. The prototype of this very pipeline —
+Phage — was used to design, implement, audit, and benchmark Phage
+itself. No CS degree. No bootcamp. Just Claude Code + Codex CLI +
+this pipeline.
 
 That is the proof of what Phage can do.
 
