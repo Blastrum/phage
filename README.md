@@ -1,10 +1,10 @@
 # Phage
 
-**Learns. Evolves. Runs autonomously. An AI development engine for Claude Code + Codex CLI.**
+**AI dev engine with cross-model auditing. Learns from every run.**
 
 Throw an idea. Claude Code plans. Codex audits. Claude Code builds.
-Codex audits again. Learns. Ships. Lessons are inherited by the next
-generation of Phage — faster, sharper every time.
+Codex audits again. Lessons carry forward. Ships. Every cycle gets
+sharper.
 
 ---
 
@@ -27,12 +27,9 @@ sessions. Memory and learning are passed down.
 
 ### Why "Phage"?
 
-A bacteriophage is a virus that hunts and destroys bacteria — the most
-abundant biological entity on Earth. It finds defects, consumes them,
-eliminates them.
-
-Phage does the same to code defects. And it gets smarter with every
-kill. It self-evolves.
+Named after bacteriophages — biological agents that detect and
+eliminate specific targets. Phage does the same to code defects, and
+learns from every cycle.
 
 ---
 
@@ -46,6 +43,9 @@ Codex CLI**. This is an opinionated choice.
 - **Codex CLI** is a sharp auditor. A different model catches what the
   first one misses.
 - Of everything we've tested, these two complement each other best.
+
+**No API billing.** Both Claude Code and Codex CLI run on your
+existing subscriptions. No per-token costs. No usage surprises.
 
 Want to use different models? Fork it. MIT license. The adapter and
 reviewer interfaces are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -186,8 +186,7 @@ No `npm install`. No `pip install`. No build step.
 Phage runs on skill files and CLI tools. You need Claude Code and
 Codex CLI. That's it.
 
-This means **non-engineers can start today**. No environment setup. No
-dependency hell. Not just for dev teams — for business teams too.
+No environment setup. No dependency hell. Start in minutes.
 
 ---
 
@@ -212,8 +211,6 @@ Same tasks, same audits, visible quality gap.
 | Codex final GO | 2/4 | 3/4 | **+1** |
 | Safety gate fires | 0 | 1 | external_send blocked |
 | Quality checklist | — | 100% | — |
-
-<!-- TODO: Add extended benchmark results before release -->
 
 Highlights:
 - **Task 3 (CLI Report):** Learning lane achieved final GO; Frozen
@@ -270,9 +267,10 @@ Full spec: [docs/OPERATING_SPEC.md](docs/OPERATING_SPEC.md)
 
 ---
 
-## Case study: recursive self-improvement
+## Dogfooding: Phage built its own learning system
 
-Phage improved its own learning system **using Phage**.
+Phage's 3-layer learning architecture was designed, implemented, and
+audited entirely through the Phage pipeline itself.
 
 ```
 Input:  "Upgrade the learning system to a 3-layer architecture"
@@ -282,8 +280,7 @@ Output: 3-layer learning with pattern compression and rule promotion
 
 The existing AI memory landscape (Mem0, Vestige, DreamContext, ACE)
 was surveyed. The missing piece — automatic pattern compression and
-rule promotion — was designed, implemented, and audited entirely
-through the Phage pipeline.
+rule promotion — was the gap Phage filled.
 
 Details: [docs/CASE_STUDY.md](docs/CASE_STUDY.md)
 
@@ -291,12 +288,8 @@ Details: [docs/CASE_STUDY.md](docs/CASE_STUDY.md)
 
 ## Battle-tested
 
-Phage is not a tech demo.
-
-The developer uses Phage daily for production work — building an
-AI-powered business operations platform that handles reporting,
-document generation, and strategic recommendations. The design-audit-
-build-learn cycle runs on real projects with real stakes.
+Phage is not a tech demo. It runs daily on production work — the
+design-audit-build-learn cycle on real projects with real stakes.
 
 ---
 
@@ -327,8 +320,6 @@ learning are all operational. The Twin Run benchmark has been validated
 with 4 mandatory tasks on both Frozen and Learning lanes (8 total runs,
 all successful).
 
-<!-- TODO: Update with extended benchmark results before release -->
-
 ### Known issues
 
 - Frozen lane JSON artifact coverage is partial in the first run
@@ -357,20 +348,6 @@ separate setup.
 
 **Claude Code + Codex CLI only.**
 For other models, fork and adapt the interfaces yourself.
-
----
-
-## One more thing.
-
-This repository was not built by a software engineer.
-
-The author is a domain expert in a non-technical field — with no
-formal programming education. The prototype of this very pipeline —
-Phage — was used to design, implement, audit, and benchmark Phage
-itself. No CS degree. No bootcamp. Just Claude Code + Codex CLI +
-this pipeline.
-
-That is the proof of what Phage can do.
 
 ---
 
