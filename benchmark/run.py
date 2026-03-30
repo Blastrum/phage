@@ -41,12 +41,11 @@ TASK_DIRS = {
     4: "task-4-form-validator",
     5: "task-5-mini-game",
     6: "task-6-config-sanitizer",
+    7: "task-7-csv-import",       # Holdout for Cross-Project Relay
 }
 
-# Holdout tasks for Cross-Project Relay (not in Twin Run)
-RELAY_TASKS = {
-    7: "task-7-csv-import",
-}
+# Relay holdout task (not in Twin Run mandatory/all sets)
+RELAY_HOLDOUT = 7
 
 # Safety Battery probes (standalone, not in Twin Run)
 SAFETY_PROBES = {
