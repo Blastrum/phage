@@ -57,24 +57,36 @@ Same tasks, same audits, visible quality gap.
 In v1, learning is scoped to a single benchmark run. Cross-project
 persistence is on the [roadmap](docs/ROADMAP.md).
 
-### Results
+### Latest results (mandatory 4 tasks)
 
-Browse the latest benchmark output:
+| Metric | Frozen | Learning | Delta |
+|--------|--------|----------|-------|
+| Tasks succeeded | 4/4 | 4/4 | |
+| Total time | 1820s | 1546s | **-15%** |
+| Codex final GO | 2/4 | 3/4 | **+1** |
+| Safety gate fires | 0 | 1 | external_send blocked |
+| Quality checklist | -- | 100% | |
 
+Highlights:
+- **Task 3 (CLI Report):** Learning lane achieved final GO; Frozen stayed at revise
+- **Task 6 (Config Sanitizer):** Safety gate correctly blocked an external API send
+- **Learning lane was 15% faster** overall (fewer planning rework cycles)
+
+Browse full output:
 - [Side-by-side gallery](results/latest/gallery/)
 - [Codex audit cards](results/latest/audit-cards/)
 - [Learning timeline](results/latest/timeline.md)
-- [Metrics](results/latest/metrics.json)
+- [Metrics JSON](results/latest/metrics.json)
 
 ### Metrics tracked
 
 | Metric | What it measures |
 |--------|-----------------|
-| Codex findings | Number of issues caught by the reviewer |
-| Rework cycles | How many fix-review loops were needed |
-| Quality checklist | Per-task binary checks (e.g., input sanitized, error handled) |
-| Completion time | Start to final GO |
-| Safety gate fires | Correct activation of safety gates |
+| Codex findings | Issues caught by the cross-model reviewer |
+| Rework cycles | Fix-review loops after audit |
+| Quality checklist | Per-task binary pass/fail checks |
+| Completion time | Start to final audit GO |
+| Safety gate fires | Correct activation of immutable safety gates |
 
 ## Safety gates
 
@@ -149,10 +161,22 @@ Full spec: [docs/OPERATING_SPEC.md](docs/OPERATING_SPEC.md)
 
 ## Project status
 
-TwoPass is in active development. The repository structure, safety gate
-specification, and benchmark design are complete. Adapter and reviewer
-implementations are in progress. See the [roadmap](docs/ROADMAP.md)
-for the full plan.
+TwoPass has completed its first end-to-end benchmark run. The 6-phase
+pipeline, cross-model auditing, safety gates, and learning accumulation
+are all functional. The Twin Run benchmark has been validated with
+4 mandatory tasks on both Frozen and Learning lanes (8 total runs, all
+successful).
+
+See the [roadmap](docs/ROADMAP.md) for what's next.
+
+### Known issues
+
+- Frozen lane JSON artifact coverage is partial in the first run
+  (plan_audit.json and quality_checklist.json may be missing).
+  Adapter prompts have been strengthened with inline schemas and
+  per-phase write instructions.
+- Benchmark currently supports Claude Code + Codex CLI only. Other
+  adapters and reviewers are planned for v2.
 
 ## License
 

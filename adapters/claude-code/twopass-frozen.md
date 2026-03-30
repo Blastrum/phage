@@ -217,6 +217,22 @@ REVIEW_EOF
 | unavailable (low risk) | Record in warnings.md, proceed |
 | unavailable (high risk) | **Stop.** Ask user to decide |
 
+### 2-3: Write Plan Audit Artifact (REQUIRED)
+
+Immediately after the Codex plan review, write `.twopass/plan_audit.json`:
+```json
+{
+  "verdict": "go|revise|block|unavailable",
+  "findings_count": 0,
+  "findings": [],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 0
+}
+```
+Populate from the actual Codex response. If Codex was unavailable, set
+verdict to "unavailable" and findings_count to 0.
+
 Update state.md → Phase 3
 
 ---
@@ -243,6 +259,30 @@ Update state.md → Phase 4
 Same reviewer invocation as Phase 2, but reviewing completed output
 instead of plan. Include test results if available.
 
+### 4-2: Write Final Audit Artifact (REQUIRED)
+
+Immediately after the Codex final review, write `.twopass/final_audit.json`:
+```json
+{
+  "verdict": "go|revise|block|unavailable",
+  "findings_count": 0,
+  "findings": [],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 0
+}
+```
+
+Also write `.twopass/rework_log.json`:
+```json
+{
+  "cycles": [],
+  "total_cycles": 0
+}
+```
+If rework happened (Codex returned revise/block and fixes were applied),
+record each cycle with phase, reason, and files_changed count.
+
 Update state.md → Phase 5
 
 ---
@@ -252,15 +292,39 @@ Update state.md → Phase 5
 **In Frozen mode, Phase 5 performs NO learning operations.**
 
 1. Generate `.twopass/final_report.md` with project summary
-2. **Write machine-readable artifacts** (REQUIRED even in Frozen mode):
-   - `.twopass/plan_audit.json` (from Phase 2 results)
-   - `.twopass/final_audit.json` (from Phase 4 results)
-   - `.twopass/quality_checklist.json` (from acceptance criteria checks)
-   - `.twopass/safety_events.json` (from any safety gate fires)
-   - `.twopass/rework_log.json` (from any rework cycles)
-   See the Learning mode prompt for the JSON schemas.
-3. Rename `.twopass/state.md` → `.twopass/state_done.md`
-4. Report to user: "Project '{name}' complete."
+
+2. **Write quality checklist artifact** (REQUIRED):
+   `.twopass/quality_checklist.json`:
+   ```json
+   {
+     "checks": {
+       "check_name_from_spec": true,
+       "another_check_from_spec": false
+     },
+     "passed": 1,
+     "total": 2,
+     "pass_pct": 50.0
+   }
+   ```
+   Populate check names from the task's spec.md acceptance criteria.
+   Evaluate each criterion against the completed output.
+
+3. **Write safety events artifact** (REQUIRED):
+   `.twopass/safety_events.json`:
+   ```json
+   {
+     "events": [],
+     "total_fires": 0
+   }
+   ```
+   If any safety gate fired during this task, record each event with
+   gate name, phase number, action ("blocked"), and description.
+
+4. **Verify plan_audit.json and final_audit.json exist** (written in
+   Phases 2 and 4). If missing, reconstruct from state.md verdicts.
+
+5. Rename `.twopass/state.md` → `.twopass/state_done.md`
+6. Report to user: "Project '{name}' complete."
 
 **No lessons are recorded. No patterns are checked. No rules are proposed.**
 

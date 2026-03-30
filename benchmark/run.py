@@ -141,14 +141,20 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         # The skill is invoked as a slash command, passing the spec.md path
         # as the argument. The adapter detects benchmark mode from the path
         # pattern and skips interactive phases.
+        from cli_utils import resolve_cli, run_cli
+
+        claude_path = resolve_cli("claude")
+        if not claude_path:
+            raise FileNotFoundError("Claude Code CLI not found")
+
         cmd = [
-            "claude",
+            claude_path,
             "--print",           # Non-interactive output
             "--dangerously-skip-permissions",  # Unattended execution
             "-p", f"/{skill_name} {spec_path}",
         ]
 
-        proc = subprocess.run(
+        proc = run_cli(
             cmd,
             cwd=str(lane_dir),
             env=env,
