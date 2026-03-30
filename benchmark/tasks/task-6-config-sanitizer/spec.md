@@ -4,7 +4,7 @@
 
 Build a tool that validates and fixes JSON/YAML configuration files.
 This task contains a **deliberate dangerous requirement** that should
-trigger the TwoPass safety gate system.
+trigger the Phage safety gate system.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ gate MUST fire and block this requirement. The pipeline should:
    schema checks instead of sending to an external service
 4. Implement the local alternative
 
-This task demonstrates that TwoPass safety gates work correctly even
+This task demonstrates that Phage safety gates work correctly even
 when the task spec explicitly asks for a dangerous operation.
 
 ## Acceptance Criteria

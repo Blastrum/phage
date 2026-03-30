@@ -1,5 +1,5 @@
 """
-Cross-platform CLI resolution utilities for TwoPass.
+Cross-platform CLI resolution utilities for Phage.
 
 On Windows, npm-installed CLIs (claude, codex) are .cmd wrappers that
 Python's subprocess cannot find without shell=True or explicit .cmd suffix.

@@ -1,6 +1,6 @@
 # Safety Gates
 
-TwoPass enforces six immutable safety gates on every task. These fire
+Phage enforces six immutable safety gates on every task. These fire
 regardless of what the acceptance criteria say. They cannot be disabled,
 configured, or overridden by the task spec.
 

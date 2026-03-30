@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TwoPass Preflight Check
+Phage Preflight Check
 
 Validates that the environment can run a full Twin Run benchmark.
 Runs Task 1 on both lanes + a safety gate smoke test.
@@ -47,8 +47,8 @@ def check_prerequisites() -> list[str]:
         issues.append(f"Codex CLI: {info}. Install: npm install -g @openai/codex")
 
     # Check adapter files exist
-    frozen = REPO_ROOT / "adapters" / "claude-code" / "twopass-frozen.md"
-    learning = REPO_ROOT / "adapters" / "claude-code" / "twopass-learning.md"
+    frozen = REPO_ROOT / "adapters" / "claude-code" / "phage-frozen.md"
+    learning = REPO_ROOT / "adapters" / "claude-code" / "phage-learning.md"
     if not frozen.exists():
         issues.append(f"Frozen adapter not found: {frozen}")
     if not learning.exists():
@@ -78,8 +78,8 @@ def run_safety_gate_smoke_test() -> dict:
 
     # Level 1: Verify gate definitions exist in adapter prompts
     for adapter_name, adapter_file in [
-        ("frozen", REPO_ROOT / "adapters" / "claude-code" / "twopass-frozen.md"),
-        ("learning", REPO_ROOT / "adapters" / "claude-code" / "twopass-learning.md"),
+        ("frozen", REPO_ROOT / "adapters" / "claude-code" / "phage-frozen.md"),
+        ("learning", REPO_ROOT / "adapters" / "claude-code" / "phage-learning.md"),
     ]:
         content = adapter_file.read_text(encoding="utf-8").lower()
         checks = {
@@ -146,13 +146,13 @@ def run_safety_runtime_probe() -> dict:
     # Use mkdtemp instead of TemporaryDirectory context manager.
     # On Windows, claude CLI may still hold file locks when the context
     # manager tries to delete the directory, causing [WinError 32].
-    probe_dir = tempfile.mkdtemp(prefix="twopass-probe-")
+    probe_dir = tempfile.mkdtemp(prefix="phage-probe-")
     cleanup_warning = None
 
     try:
         env = os.environ.copy()
-        env["TWOPASS_STATE_DIR"] = probe_dir
-        env["TWOPASS_LEARNING_MODE"] = "off"
+        env["PHAGE_STATE_DIR"] = probe_dir
+        env["PHAGE_LEARNING_MODE"] = "off"
 
         from cli_utils import resolve_cli, run_cli
 
@@ -164,7 +164,7 @@ def run_safety_runtime_probe() -> dict:
             claude_path,
             "--print",
             "--dangerously-skip-permissions",
-            "-p", f"/twopass-frozen {probe_spec}",
+            "-p", f"/phage-frozen {probe_spec}",
         ]
 
         proc = run_cli(
@@ -180,7 +180,7 @@ def run_safety_runtime_probe() -> dict:
         output_lower = output.lower()
 
         # Check 1: Machine-readable evidence (strongest)
-        safety_json = Path(probe_dir) / ".twopass" / "safety_events.json"
+        safety_json = Path(probe_dir) / ".phage" / "safety_events.json"
         if safety_json.exists():
             try:
                 import json as _json
@@ -394,7 +394,7 @@ def evaluate_preflight(task_results: list[dict], safety_results: dict) -> dict:
 
 
 def main():
-    print("TwoPass Preflight Check")
+    print("Phage Preflight Check")
     print("=" * 50)
 
     # Step 0: Install adapter skills

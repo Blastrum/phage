@@ -2,7 +2,7 @@
 
 ## Overview
 
-Twin Run is TwoPass's built-in benchmark. It measures the impact of
+Twin Run is Phage's built-in benchmark. It measures the impact of
 learning accumulation by running the same tasks under two conditions.
 
 ## Lanes

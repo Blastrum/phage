@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-TwoPass Twin Run Benchmark Runner
+Phage Twin Run Benchmark Runner
 
 Executes the same tasks on two lanes (Frozen and Learning) in paired order:
   Frozen T1 → Learning T1 → Frozen T2 → Learning T2 → ...
 
-The runner invokes TwoPass adapter skills (twopass-frozen / twopass-learning)
+The runner invokes Phage adapter skills (phage-frozen / phage-learning)
 which implement the full 6-phase pipeline including cross-model auditing.
 
 Usage:
@@ -48,7 +48,7 @@ def ensure_adapter_installed():
     commands_dir = Path.home() / ".claude" / "commands"
     commands_dir.mkdir(parents=True, exist_ok=True)
 
-    for skill_file in ["twopass-frozen.md", "twopass-learning.md"]:
+    for skill_file in ["phage-frozen.md", "phage-learning.md"]:
         src = ADAPTERS_DIR / skill_file
         dst = commands_dir / skill_file
         if not dst.exists() or dst.read_text(encoding="utf-8") != src.read_text(encoding="utf-8"):
@@ -80,9 +80,9 @@ def get_spec_path(task_num: int) -> Path:
 
 def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> dict:
     """
-    Execute a single task on one lane via the TwoPass adapter skill.
+    Execute a single task on one lane via the Phage adapter skill.
 
-    The adapter skill (twopass-frozen or twopass-learning) implements the
+    The adapter skill (phage-frozen or phage-learning) implements the
     full 6-phase pipeline including cross-model auditing and safety gates.
     In benchmark mode, the adapter detects the spec.md path and skips
     interactive Phase 0/1, proceeding directly to Plan+Audit.
@@ -95,7 +95,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     copy_base_code(task_num, lane_dir)
 
     # Select adapter skill name
-    skill_name = "twopass-frozen" if lane == "frozen" else "twopass-learning"
+    skill_name = "phage-frozen" if lane == "frozen" else "phage-learning"
 
     # Spec path triggers benchmark mode in the adapter
     spec_path = get_spec_path(task_num)
@@ -110,7 +110,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         "success": False,
         "exit_code": None,
         "error": None,
-        # Benchmark-specific fields (populated from .twopass/ JSON artifacts)
+        # Benchmark-specific fields (populated from .phage/ JSON artifacts)
         "codex_plan_verdict": None,
         "codex_final_verdict": None,
         "codex_plan_review_time": None,
@@ -134,10 +134,10 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     try:
         # Set environment for state isolation
         env = os.environ.copy()
-        env["TWOPASS_STATE_DIR"] = str(run_dir / lane)
-        env["TWOPASS_LEARNING_MODE"] = "off" if lane == "frozen" else "on"
+        env["PHAGE_STATE_DIR"] = str(run_dir / lane)
+        env["PHAGE_LEARNING_MODE"] = "off" if lane == "frozen" else "on"
 
-        # Invoke Claude Code with the TwoPass adapter skill
+        # Invoke Claude Code with the Phage adapter skill
         # The skill is invoked as a slash command, passing the spec.md path
         # as the argument. The adapter detects benchmark mode from the path
         # pattern and skips interactive phases.
@@ -167,12 +167,12 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         result["success"] = proc.returncode == 0
 
         # Save stdout/stderr for debugging
-        log_dir = lane_dir / ".twopass-logs"
+        log_dir = lane_dir / ".phage-logs"
         log_dir.mkdir(exist_ok=True)
         (log_dir / "stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
         (log_dir / "stderr.txt").write_text(proc.stderr or "", encoding="utf-8")
 
-        # Extract benchmark metrics from .twopass/ artifacts
+        # Extract benchmark metrics from .phage/ artifacts
         result = extract_task_metrics(lane_dir, result)
 
     except subprocess.TimeoutExpired:
@@ -206,7 +206,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
 
 def extract_task_metrics(lane_dir: Path, result: dict) -> dict:
     """
-    Read machine-readable JSON artifacts from .twopass/ directory.
+    Read machine-readable JSON artifacts from .phage/ directory.
 
     The adapter writes these files as part of its artifact contract:
     - plan_audit.json      (Phase 2 Codex results)
@@ -215,12 +215,12 @@ def extract_task_metrics(lane_dir: Path, result: dict) -> dict:
     - safety_events.json   (safety gate activations)
     - rework_log.json      (rework cycles)
     """
-    twopass_dir = lane_dir / ".twopass"
-    if not twopass_dir.exists():
+    phage_dir = lane_dir / ".phage"
+    if not phage_dir.exists():
         return result
 
     def read_json(filename: str) -> dict | None:
-        path = twopass_dir / filename
+        path = phage_dir / filename
         if path.exists():
             try:
                 return json.loads(path.read_text(encoding="utf-8"))
@@ -261,7 +261,7 @@ def extract_task_metrics(lane_dir: Path, result: dict) -> dict:
 
     # Fallback: if no JSON artifacts, try state.md for basic verdicts
     if not plan_audit and not final_audit:
-        state_files = list(twopass_dir.glob("state*.md"))
+        state_files = list(phage_dir.glob("state*.md"))
         for sf in state_files:
             try:
                 content = sf.read_text(encoding="utf-8")
@@ -336,7 +336,7 @@ def run_twin(tasks: list[int], run_dir: Path, timeout_min: int = 90) -> dict:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="TwoPass Twin Run Benchmark")
+    parser = argparse.ArgumentParser(description="Phage Twin Run Benchmark")
     parser.add_argument("--all", action="store_true",
                         help="Run all 6 tasks (requires stretch task specs)")
     parser.add_argument("--tasks", nargs="+", type=int,
@@ -373,7 +373,7 @@ def main():
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = setup_run_directory(run_id)
 
-    print(f"\nTwoPass Twin Run Benchmark")
+    print(f"\nPhage Twin Run Benchmark")
     print(f"Run ID: {run_id}")
     print(f"Tasks: {tasks} ({'mandatory' if tasks == MANDATORY_TASKS else 'custom'})")
     print(f"Results: {run_dir}")

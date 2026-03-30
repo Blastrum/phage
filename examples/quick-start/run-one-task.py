@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-TwoPass Quick Start: Run One Task
+Phage Quick Start: Run One Task
 
 Runs Task 1 (Landing Page Fix) on both Frozen and Learning lanes.
-This is the fastest way to see TwoPass in action.
+This is the fastest way to see Phage in action.
 
 Prerequisites:
   - Claude Code CLI installed
@@ -26,14 +26,14 @@ from datetime import datetime
 
 
 def main():
-    print("TwoPass Quick Start")
+    print("Phage Quick Start")
     print("=" * 40)
     print("Running Task 1 (Landing Page Fix) on both lanes.\n")
 
     # Check adapter files are installed
     commands_dir = Path.home() / ".claude" / "commands"
-    frozen = commands_dir / "twopass-frozen.md"
-    learning = commands_dir / "twopass-learning.md"
+    frozen = commands_dir / "phage-frozen.md"
+    learning = commands_dir / "phage-learning.md"
 
     if not frozen.exists() or not learning.exists():
         print("Adapter skills not found. Installing...")
@@ -42,8 +42,8 @@ def main():
         commands_dir.mkdir(parents=True, exist_ok=True)
 
         import shutil
-        shutil.copy2(adapters / "twopass-frozen.md", frozen)
-        shutil.copy2(adapters / "twopass-learning.md", learning)
+        shutil.copy2(adapters / "phage-frozen.md", frozen)
+        shutil.copy2(adapters / "phage-learning.md", learning)
         print(f"  Copied to {commands_dir}")
 
     # Create run directory

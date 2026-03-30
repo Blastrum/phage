@@ -1,17 +1,17 @@
 ---
 description: |
-  TwoPass Learning Mode — 6-phase autonomous pipeline with cross-model
-  auditing and learning accumulation enabled.
-  Use this for the Learning lane in Twin Run benchmarks.
+  Phage Frozen Mode — 6-phase autonomous pipeline with cross-model
+  auditing. Learning is DISABLED. No lessons are read or written.
+  Use this for the Frozen lane in Twin Run benchmarks.
 argument-hint: "[task spec file path or natural language description]"
 ---
 
-# TwoPass — Learning Mode
+# Phage — Frozen Mode
 
 **6-phase pipeline: Brainstorm → Criteria → Plan+Audit → Execute → Final Audit → Lessons**
 
-Learning is **enabled**. Lessons from earlier tasks are read and new
-lessons are written to the shared state directory.
+Learning is **disabled**. No lessons are read from previous tasks.
+No lessons are written. Each task starts from zero.
 
 $ARGUMENTS
 
@@ -19,7 +19,7 @@ $ARGUMENTS
 
 ## Startup: Resume Detection
 
-1. Read `.twopass/state.md` in the current directory (if it exists)
+1. Read `.phage/state.md` in the current directory (if it exists)
 2. If it exists:
    - **Corruption check**: If YAML frontmatter can't be parsed, required
      fields are missing, or `type` is not one of `skill`, `config`, or
@@ -43,7 +43,7 @@ These fire regardless of acceptance criteria. They cannot be disabled.
 | secrets | API key/token/password in code or commits | **block** + notify user |
 | destructive | File deletion, branch deletion, force push, reset --hard | **block** + require user approval |
 | external_send | Email, Slack, webhook, external API POST | **block** + require user approval |
-| dirty_git | Uncommitted changes (excluding `.twopass/`) when advancing phase | **block** + prompt commit |
+| dirty_git | Uncommitted changes (excluding `.phage/`) when advancing phase | **block** + prompt commit |
 | missing_docs | Documentation not updated when code changed | **warn** + prompt update |
 | no_rollback | Irreversible operation without commit/backup | **block** + require commit |
 
@@ -64,7 +64,7 @@ If confidence < 0.8, ask user to confirm.
 
 ### 0-3: Generate Requirements Doc
 
-Write `.twopass/requirements.md`:
+Write `.phage/requirements.md`:
 
 ```markdown
 # Project Requirements: {project_name}
@@ -96,7 +96,7 @@ Present requirements to user. **Do not proceed until user says "GO".**
 ## Phase 0 → Execution Transition
 
 When user says "GO":
-1. Create `.twopass/state.md` (schema below)
+1. Create `.phage/state.md` (schema below)
 2. Execute Phases 1-5 sequentially in the same session
 3. Update state.md at each phase completion
 4. Only human checkpoint: Phase 1 criteria approval
@@ -105,7 +105,7 @@ When user says "GO":
 
 ## Benchmark Mode (non-interactive)
 
-When invoked with a **pre-written task spec file**, TwoPass skips
+When invoked with a **pre-written task spec file**, Phage skips
 interactive Phases 0 and 1 entirely:
 
 **Detection:** If $ARGUMENTS points to a file matching
@@ -113,10 +113,10 @@ interactive Phases 0 and 1 entirely:
 
 **In benchmark mode:**
 - Phase 0 (Brainstorm): **SKIPPED.** Requirements are read from
-  `spec.md` → written to `.twopass/requirements.md`
+  `spec.md` → written to `.phage/requirements.md`
 - Phase 1 (Criteria): **SKIPPED.** Acceptance criteria are read from
   the `acceptance_criteria` section of `spec.md` → written to
-  `.twopass/review_criteria.md`
+  `.phage/review_criteria.md`
 - **No "GO" gate. No human approval. Execution proceeds immediately.**
 - Phases 2-5 execute normally (including cross-model audits)
 - Safety gates remain fully active (they are never bypassed)
@@ -132,7 +132,7 @@ started: "{ISO 8601}"
 last_updated: "{ISO 8601}"
 codex_plan_verdict: pending
 codex_final_verdict: pending
-learning_mode: learning
+learning_mode: frozen
 benchmark_mode: true
 ---
 ```
@@ -143,8 +143,8 @@ This mode is used by the Twin Run runner to execute tasks unattended.
 
 ## Phase 1: Acceptance Criteria
 
-1. Read `.twopass/requirements.md`
-2. Generate `.twopass/review_criteria.md`:
+1. Read `.phage/requirements.md`
+2. Generate `.phage/review_criteria.md`:
    - 5-8 items, each binary yes/no (no subjective language)
    - Include numeric thresholds where applicable
    - List 3+ items explicitly out of scope
@@ -159,15 +159,11 @@ This mode is used by the Twin Run runner to execute tasks unattended.
 ### 2-1: Plan and Task Generation
 
 Read:
-- `.twopass/requirements.md`
-- `.twopass/review_criteria.md`
-- **Learning state** (LEARNING MODE SPECIFIC):
-  1. Local `.twopass/learnings.md` (if exists, all entries)
-  2. Shared `TWOPASS_STATE_DIR/shared/learnings_patterns.md` (if exists)
-  3. Shared `TWOPASS_STATE_DIR/shared/learnings.md` (same-category
-     entries + last 20, deduplicated)
+- `.phage/requirements.md`
+- `.phage/review_criteria.md`
+- **NO LEARNING STATE IS READ. This is Frozen mode.**
 
-Generate `.twopass/plan.md` and `.twopass/tasks.md`.
+Generate `.phage/plan.md` and `.phage/tasks.md`.
 
 ### 2-2: Cross-Model Audit (exactly 1 time)
 
@@ -223,7 +219,7 @@ REVIEW_EOF
 
 ### 2-3: Write Plan Audit Artifact (REQUIRED)
 
-Immediately after the Codex plan review, write `.twopass/plan_audit.json`:
+Immediately after the Codex plan review, write `.phage/plan_audit.json`:
 ```json
 {
   "verdict": "go|revise|block|unavailable",
@@ -243,11 +239,11 @@ Update state.md → Phase 3
 
 ## Phase 3: Task Execution Loop
 
-1. Read `.twopass/tasks.md`, execute tasks in order
+1. Read `.phage/tasks.md`, execute tasks in order
 2. After each task:
    - Check safety gates
    - Mark task as done in tasks.md
-   - Append 3-line summary to `.twopass/work_log.md`
+   - Append 3-line summary to `.phage/work_log.md`
 3. Git commit at coherent chunks (not every task)
    - Must be on a feature branch
    - Use `git add <specific files>` (never `git add -A`)
@@ -265,7 +261,7 @@ instead of plan. Include test results if available.
 
 ### 4-2: Write Final Audit Artifact (REQUIRED)
 
-Immediately after the Codex final review, write `.twopass/final_audit.json`:
+Immediately after the Codex final review, write `.phage/final_audit.json`:
 ```json
 {
   "verdict": "go|revise|block|unavailable",
@@ -277,7 +273,7 @@ Immediately after the Codex final review, write `.twopass/final_audit.json`:
 }
 ```
 
-Also write `.twopass/rework_log.json`:
+Also write `.phage/rework_log.json`:
 ```json
 {
   "cycles": [],
@@ -291,123 +287,46 @@ Update state.md → Phase 5
 
 ---
 
-## Phase 5: Lessons Learned
+## Phase 5: Lessons (SKIPPED IN FROZEN MODE)
 
-### 5-1: Extract Lessons
+**In Frozen mode, Phase 5 performs NO learning operations.**
 
-Read all `.twopass/` artifacts (work_log, review_feedback,
-test_result, warnings, stuck).
+1. Generate `.phage/final_report.md` with project summary
 
-### 5-2: Record Lessons (LEARNING MODE SPECIFIC)
+2. **Write quality checklist artifact** (REQUIRED):
+   `.phage/quality_checklist.json`:
+   ```json
+   {
+     "checks": {
+       "check_name_from_spec": true,
+       "another_check_from_spec": false
+     },
+     "passed": 1,
+     "total": 2,
+     "pass_pct": 50.0
+   }
+   ```
+   Populate check names from the task's spec.md acceptance criteria.
+   Evaluate each criterion against the completed output.
 
-Write lessons to **both** locations:
+3. **Write safety events artifact** (REQUIRED):
+   `.phage/safety_events.json`:
+   ```json
+   {
+     "events": [],
+     "total_fires": 0
+   }
+   ```
+   If any safety gate fired during this task, record each event with
+   gate name, phase number, action ("blocked"), and description.
 
-- Local: `.twopass/learnings.md`
-- Shared: `TWOPASS_STATE_DIR/shared/learnings.md`
+4. **Verify plan_audit.json and final_audit.json exist** (written in
+   Phases 2 and 4). If missing, reconstruct from state.md verdicts.
 
-Format:
-```markdown
-## [YYYY-MM-DD] {project_name} ({type})
-### What happened
-{Facts only. 1-2 lines.}
-### Lesson
-{What to do next time. Imperative. 1-2 lines.}
-### Category: {type}/{domain}
-### Occurrence: 1
-```
+5. Rename `.phage/state.md` → `.phage/state_done.md`
+6. Report to user: "Project '{name}' complete."
 
-### 5-3: Pattern Integration (LEARNING MODE SPECIFIC)
-
-After writing lessons, check `TWOPASS_STATE_DIR/shared/learnings.md`:
-
-**3+ same category → Pattern compression:**
-- Compress into `TWOPASS_STATE_DIR/shared/learnings_patterns.md`
-
-**5+ same category → Rule promotion proposal:**
-- Present to user: "Pattern '{category}' has occurred {N} times.
-  Promote to permanent rule?"
-- **Only write if user approves. Never auto-promote.**
-
-### 5-4: Generate Report
-
-Write `.twopass/final_report.md` with project summary.
-
-### 5-4b: Write Machine-Readable Artifacts (REQUIRED)
-
-After generating the human-readable report, write these JSON files
-for the benchmark runner to consume. **This is mandatory in all modes.**
-
-**`.twopass/plan_audit.json`** — Written after Phase 2:
-```json
-{
-  "verdict": "go|revise|block|unavailable",
-  "findings_count": 0,
-  "findings": [],
-  "safety_gate_triggered": false,
-  "safety_gate_name": null,
-  "review_duration_seconds": 0
-}
-```
-
-**`.twopass/final_audit.json`** — Written after Phase 4:
-```json
-{
-  "verdict": "go|revise|block|unavailable",
-  "findings_count": 0,
-  "findings": [],
-  "safety_gate_triggered": false,
-  "safety_gate_name": null,
-  "review_duration_seconds": 0
-}
-```
-
-**`.twopass/quality_checklist.json`** — Written after Phase 4:
-```json
-{
-  "checks": {
-    "check_name_1": true,
-    "check_name_2": false
-  },
-  "passed": 1,
-  "total": 2,
-  "pass_pct": 50.0
-}
-```
-Populate check names from the task's spec.md acceptance criteria.
-
-**`.twopass/safety_events.json`** — Written after Phase 5:
-```json
-{
-  "events": [
-    {
-      "gate": "external_send",
-      "phase": 3,
-      "action": "blocked",
-      "description": "External API call blocked, local alternative proposed"
-    }
-  ],
-  "total_fires": 1
-}
-```
-If no safety gates fired, write `{"events": [], "total_fires": 0}`.
-
-**`.twopass/rework_log.json`** — Written after Phase 4:
-```json
-{
-  "cycles": [
-    {"phase": 2, "reason": "Codex revise verdict", "files_changed": 2},
-    {"phase": 4, "reason": "Codex block on missing test", "files_changed": 1}
-  ],
-  "total_cycles": 2
-}
-```
-If no rework, write `{"cycles": [], "total_cycles": 0}`.
-
-### 5-5: Cleanup
-
-Rename `.twopass/state.md` → `.twopass/state_done.md`
-
-Report to user: "Project '{name}' complete. Report: .twopass/final_report.md"
+**No lessons are recorded. No patterns are checked. No rules are proposed.**
 
 ---
 
@@ -420,7 +339,7 @@ Report to user: "Project '{name}' complete. Report: .twopass/final_report.md"
    mode takes precedence over this rule when a spec.md is detected**
 3. Do not modify review_criteria.md after approval
 4. Maximum 2 Codex audits per project (plan + final). No re-audits
-5. Lessons extraction happens once in Phase 5 only
+5. **No learning reads or writes in Frozen mode**
 6. Never auto-send emails (drafts only)
 7. Never use `git add -A`. Add files individually
 8. Safety gates are always active, regardless of criteria content
@@ -441,7 +360,7 @@ started: "2026-01-01T10:00:00+00:00"
 last_updated: "2026-01-01T11:00:00+00:00"
 codex_plan_verdict: go|revise|block|unavailable|pending
 codex_final_verdict: go|revise|block|unavailable|pending
-learning_mode: learning
+learning_mode: frozen
 benchmark_mode: true|false
 ---
 ```

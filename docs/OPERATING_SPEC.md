@@ -1,8 +1,8 @@
-# TwoPass Operating Specification v1.0
+# Phage Operating Specification v1.0
 
 ## Purpose
 
-Complete specification for the TwoPass execution pipeline. This document
+Complete specification for the Phage execution pipeline. This document
 defines the 6-phase workflow, cross-model audit protocol, safety gates,
 learning architecture, and all operational rules.
 
@@ -76,7 +76,7 @@ Brainstorm → Criteria → Plan + Audit → Execute → Final Audit → Lessons
 ### Why cross-model?
 
 Self-review has a fundamental blind spot: the same model that produced
-the work shares the same biases when reviewing it. TwoPass addresses
+the work shares the same biases when reviewing it. Phage addresses
 this by using a **different AI model** as the reviewer.
 
 ### Fixed audit count
@@ -120,7 +120,7 @@ Gates are **reflexes, not decisions**. They trigger before the system
 evaluates whether the action might be acceptable. This eliminates the
 failure mode where an AI agent rationalizes a dangerous action.
 
-The `.twopass/` directory is excluded from the dirty_git gate because
+The `.phage/` directory is excluded from the dirty_git gate because
 state files are updated continuously during execution.
 
 ## 3-Layer Learning Architecture
@@ -163,9 +163,20 @@ auto-promotes.
 
 ### Scope in v1
 
-In v1, learning is scoped to a single benchmark run. The Learning
-lane accumulates lessons within one Twin Run execution. Cross-project
-persistence is planned for v2.
+Phage supports two learning scopes in v1:
+
+1. **Persistent scope:**
+   When multiple projects share the same `PHAGE_STATE_DIR`, lessons,
+   patterns, and promotion candidates persist across runs, projects,
+   and sessions.
+
+2. **Benchmark-isolated scope:**
+   In Twin Run, each lane is given its own isolated `PHAGE_STATE_DIR`
+   so learning remains scoped to that benchmark run. This isolation is
+   intentional and exists to preserve fair A/B comparison.
+
+The product supports cross-project persistence. The benchmark
+deliberately constrains it.
 
 ## State Management
 
@@ -212,14 +223,14 @@ and offers to resume from the interrupted phase.
 
 ### Adapter contract
 
-An adapter connects TwoPass to a worker AI. It must provide:
+An adapter connects Phage to a worker AI. It must provide:
 - A learning-enabled skill/prompt file
 - A frozen (learning-disabled) skill/prompt file
 - Both must implement the full 6-phase pipeline
 
 ### Reviewer contract
 
-A reviewer connects TwoPass to an auditor AI. It must:
+A reviewer connects Phage to an auditor AI. It must:
 - Accept a plan or output plus a rubric
 - Return a structured verdict (`go`/`revise`/`block`)
 - Include findings and confidence level

@@ -1,10 +1,10 @@
 # Architecture Diagrams
 
-## TwoPass Core
+## Phage Core
 
 ```mermaid
 graph TB
-    subgraph TwoPass Core
+    subgraph Phage Core
         P1[Phase 1: Brainstorm]
         P2[Phase 2: Acceptance Criteria]
         P3[Phase 3: Plan + Audit 1]
