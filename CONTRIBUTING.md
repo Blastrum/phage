@@ -1,4 +1,4 @@
-# Contributing to TwoPass
+# Contributing to Phage
 
 ## Running the benchmark
 
@@ -35,7 +35,7 @@ To update the public snapshot: copy selected outputs to `results/latest/`.
 
 ## Adding an adapter
 
-An adapter connects TwoPass to a worker AI (the agent that builds code).
+An adapter connects Phage to a worker AI (the agent that builds code).
 
 ### Minimal contract
 
@@ -44,8 +44,8 @@ An adapter directory must contain:
 ```
 adapters/<name>/
   README.md            # Setup instructions
-  twopass-frozen.md    # Skill/prompt with learning disabled
-  twopass-learning.md  # Skill/prompt with learning enabled
+  phage-frozen.md    # Skill/prompt with learning disabled
+  phage-learning.md  # Skill/prompt with learning enabled
 ```
 
 The frozen variant must:
@@ -54,7 +54,7 @@ The frozen variant must:
 - Otherwise behave identically to the learning variant
 
 The learning variant must:
-- Read from `TWOPASS_STATE_DIR/shared/learnings.md`
+- Read from `PHAGE_STATE_DIR/shared/learnings.md`
 - Write to the same path
 - Support pattern compression at 3 same-category occurrences
 
@@ -64,7 +64,7 @@ The learning variant must:
 
 ## Adding a reviewer
 
-A reviewer connects TwoPass to an auditor AI (the model that reviews
+A reviewer connects Phage to an auditor AI (the model that reviews
 the worker's output).
 
 ### Minimal contract

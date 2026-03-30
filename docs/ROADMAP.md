@@ -4,14 +4,13 @@
 
 - [x] 6-phase pipeline with fixed 2-audit protocol
 - [x] 6 immutable safety gates
-- [x] 3-layer learning (run-scoped)
-- [x] Twin Run benchmark with A/B comparison
+- [x] 3-layer learning with cross-project persistence
+- [x] Twin Run benchmark with A/B comparison and run-scoped isolation
 - [x] Claude Code adapter + Codex CLI reviewer
 
 ## v2 (planned)
 
-- [ ] Cross-project learning persistence
-- [ ] CLI entrypoint (`twopass init`, `twopass run`, `twopass report`)
+- [ ] CLI entrypoint (`phage init`, `phage run`, `phage report`)
 - [ ] Configurable benchmark task packs
 - [ ] Parallel lane execution (two sessions simultaneously)
 - [ ] User-defined safety gate plugins

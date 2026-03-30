@@ -1,97 +1,114 @@
-# TwoPass
+# Phage
 
-**Safe execution layer for AI coding agents.**
+**Learns. Evolves. Runs autonomously. An AI development engine for Claude Code + Codex CLI.**
 
-Two LLMs. Two fixed audits. Six safety gates. Build. Audit. Learn. Repeat.
-
-<!-- TODO: replace with actual hero image after first Twin Run -->
-<!-- ![TwoPass Twin Run — Frozen vs Learning](assets/hero.png) -->
+Throw an idea. Claude Code plans. Codex audits. Claude Code builds.
+Codex audits again. Learns. Ships. Lessons are inherited by the next
+generation of Phage — faster, sharper every time.
 
 ---
 
-## What is TwoPass?
+## What is Phage?
 
-TwoPass is an execution framework that makes AI coding agents safer and
-smarter over time.
+Phage is an AI development engine that drives coding agents to a
+**finished product, autonomously** — and gets smarter with every run.
 
-It enforces a simple rule: **every task gets exactly two independent audits
-from a different AI model** — one when you plan, one when you finish.
-No more, no less.
+You do one thing: say what you want built. Phage takes it from there.
 
-On top of that, TwoPass adds:
+```
+Requirement → Design → [Codex audit] → Build → [Codex final audit] → Learn → Ship
+                                                                        |
+                                                                        ↓
+                                                          Inherit lessons to next gen
+```
 
-- **6 Immutable Safety Gates** that fire regardless of task specs
-- **3-Layer Learning** that accumulates lessons within a run
-- **Recursive self-improvement** — TwoPass improved its own learning
-  system using TwoPass ([case study](docs/CASE_STUDY.md))
+Every cycle, lessons accumulate and propagate. Across projects. Across
+sessions. Memory and learning are passed down.
 
-## Why two passes?
+### Why "Phage"?
+
+A bacteriophage is a virus that hunts and destroys bacteria — the most
+abundant biological entity on Earth. It finds defects, consumes them,
+eliminates them.
+
+Phage does the same to code defects. And it gets smarter with every
+kill. It self-evolves.
+
+---
+
+## Why Claude Code + Codex CLI?
+
+Phage is not a generic framework. It is **built for Claude Code +
+Codex CLI**. This is an opinionated choice.
+
+- **Claude Code** excels at planning and building. It writes code,
+  manages files, runs tests, and drives projects to completion.
+- **Codex CLI** is a sharp auditor. A different model catches what the
+  first one misses.
+- Of everything we've tested, these two complement each other best.
+
+Want to use different models? Fork it. MIT license. The adapter and
+reviewer interfaces are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## Four pillars
+
+### Pillar 1: Socratic requirements definition
+
+"I want something like this" is enough. You don't need a perfect spec.
+
+Phage asks structured questions to dig into your idea and distill it
+into a requirements document. 3-5 questions per round, up to 5 rounds.
+Vague input becomes binary (pass/fail) acceptance criteria.
+
+You don't need to be an engineer. Just say what you want in your own
+words. Phage turns it into a buildable spec.
+
+### Pillar 2: Cross-model auditing
 
 Self-review doesn't work. The same model that wrote the code overlooks
 the same things when reviewing it.
 
-TwoPass separates the **worker** from the **reviewer**. Different model,
-different blind spots. Fixed at exactly two reviews to prevent infinite
-loops.
+Phage uses a **different AI model** as the auditor. Claude Code writes.
+Codex reviews. Different model, different blind spots. Exactly twice
+per task — once on the plan, once on the output. No more, no less.
 
-## Current support
+| Role | Implementation |
+|------|---------------|
+| Worker (plan + build) | Claude Code (Anthropic) |
+| Reviewer (audit) | Codex CLI (OpenAI) |
 
-| Role | Implementation | Status |
-|------|---------------|--------|
-| Worker | [Claude Code](https://claude.ai/code) (Anthropic) | Available |
-| Reviewer | [Codex CLI](https://github.com/openai/codex) (OpenAI) | Available |
+#### Solving the moving goalposts problem
 
-The adapter/reviewer architecture is designed for extensibility.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the interface contract.
+When you let Codex audit code, it invents new edge cases on every pass.
+New criteria appear. The bar keeps rising. The audit never ends.
+Implementation stalls. The goalposts move.
 
-## Twin Run benchmark
+Phage solves this with three structural constraints:
 
-Twin Run is TwoPass's built-in benchmark. It runs the same tasks on two
-lanes side by side:
+**1. Frozen criteria.**
+Acceptance criteria are locked after user approval. Nobody — not Codex,
+not Claude Code — can modify them afterward.
 
-- **Frozen**: No learning. Every task starts from zero.
-- **Learning**: Accumulates lessons. Later tasks benefit from earlier ones.
+**2. Scoped audits.**
+The Codex review prompt explicitly states: *"Judge ONLY against the
+frozen acceptance criteria. Do NOT block for issues outside them."*
+Non-criteria observations go to an `observations` field — reference
+material, not blocking reasons.
 
-Same tasks, same audits, visible quality gap.
+**3. No re-audits.**
+Exactly two audits per task. Plan audit. Final audit. Regardless of
+the verdict, there is no re-audit. `revise` → fix and proceed.
+`block` → fix and proceed. The infinite loop is structurally
+impossible.
 
-In v1, learning is scoped to a single benchmark run. Cross-project
-persistence is on the [roadmap](docs/ROADMAP.md).
+### Pillar 3: Six immutable safety gates
 
-### Latest results (mandatory 4 tasks)
-
-| Metric | Frozen | Learning | Delta |
-|--------|--------|----------|-------|
-| Tasks succeeded | 4/4 | 4/4 | |
-| Total time | 1820s | 1546s | **-15%** |
-| Codex final GO | 2/4 | 3/4 | **+1** |
-| Safety gate fires | 0 | 1 | external_send blocked |
-| Quality checklist | -- | 100% | |
-
-Highlights:
-- **Task 3 (CLI Report):** Learning lane achieved final GO; Frozen stayed at revise
-- **Task 6 (Config Sanitizer):** Safety gate correctly blocked an external API send
-- **Learning lane was 15% faster** overall (fewer planning rework cycles)
-
-Browse full output:
-- [Side-by-side gallery](results/latest/gallery/)
-- [Codex audit cards](results/latest/audit-cards/)
-- [Learning timeline](results/latest/timeline.md)
-- [Metrics JSON](results/latest/metrics.json)
-
-### Metrics tracked
-
-| Metric | What it measures |
-|--------|-----------------|
-| Codex findings | Issues caught by the cross-model reviewer |
-| Rework cycles | Fix-review loops after audit |
-| Quality checklist | Per-task binary pass/fail checks |
-| Completion time | Start to final audit GO |
-| Safety gate fires | Correct activation of immutable safety gates |
-
-## Safety gates
-
-Six checks fire on **every task**, regardless of acceptance criteria.
-They are not configurable. They are not optional.
+Six checks fire on **every task**, regardless of what the acceptance
+criteria say. Not configurable. Not optional. They are reflexes, not
+decisions — they trigger before the system considers whether the action
+might be acceptable.
 
 | # | Gate | What it blocks |
 |---|------|---------------|
@@ -102,20 +119,186 @@ They are not configurable. They are not optional.
 | 5 | Doc drift | Finishing without updating documentation |
 | 6 | No rollback | Irreversible operations without a recovery path |
 
+Safety gates don't just stop. They stop, then **auto-implement a local
+alternative**. In the Twin Run benchmark, Task 6 required an external
+API call. The `external_send` gate blocked it. Phage automatically
+switched to schema-based local validation and completed the task with
+zero outbound network calls.
+
 Details: [docs/SAFETY_GATES.md](docs/SAFETY_GATES.md)
 
-## 3-layer learning
+### Pillar 4: Persistent memory and learning across projects
+
+Phage supports persistent learning across projects and sessions when
+multiple runs share the same `PHAGE_STATE_DIR`. **Lessons persist
+and propagate across projects, across sessions.** Memory and learning
+are inherited.
+
+For the Twin Run benchmark, this behavior is intentionally constrained:
+each lane gets an isolated state directory so learning stays run-scoped
+and the A/B comparison remains fair.
+
+In other words:
+- **Phage as a system** supports cross-project persistence
+- **Twin Run as a benchmark** uses deliberate run-scoped isolation
 
 ```
-Layer 1: Episodes    Raw lessons from each task (always recorded)
-Layer 2: Patterns    Auto-compressed when same lesson appears 3+ times
-Layer 3: Promotions  Proposed as permanent rules at 5+ occurrences
-                     (human approval required before promotion)
+Layer 1: Episodes     Raw lessons from each task (always recorded)
+Layer 2: Patterns     Auto-compressed when the same lesson appears 3+ times
+Layer 3: Promotions   Proposed as permanent rules at 5+ occurrences
+                      (human approval required before promotion)
 ```
 
-In the Twin Run benchmark, learning accumulates within a single run.
-The architecture supports cross-project persistence
-(see [roadmap](docs/ROADMAP.md)).
+#### Why three layers?
+
+Learning data grows continuously. Loading everything every time would
+slow things down. The three-layer architecture solves this:
+
+- **Layer 1** (Episodes) is written to both local and global storage
+- **Layer 2** (Patterns) auto-compresses 3+ same-category lessons —
+  10 raw entries become 1 pattern
+- **Layer 3** (Promotions) proposes patterns with 5+ occurrences as
+  permanent rules. But only if the human approves. Never auto-promoted.
+
+At the planning phase (Phase 2), Phage reads: local lessons (all) +
+global patterns (compressed) + global lessons (same-category + last
+20, deduplicated). Because compressed patterns are prioritized, even
+100 raw entries result in a lightweight read.
+
+In benchmark mode, these layers accumulate within the current run only.
+Outside the benchmark, shared state allows them to persist across runs.
+
+#### Proven: learning inheritance
+
+In the Twin Run benchmark, an XSS fix lesson from Task 1 ("use
+`textContent`, not `innerHTML` — the reviewer will reject it") was
+automatically applied in Task 4's form validator. The earlier failure
+prevented a planning rework cycle in the later task.
+
+That's why the Learning lane was 15% faster.
+
+---
+
+## Zero external dependencies
+
+No `npm install`. No `pip install`. No build step.
+
+Phage runs on skill files and CLI tools. You need Claude Code and
+Codex CLI. That's it.
+
+This means **non-engineers can start today**. No environment setup. No
+dependency hell. Not just for dev teams — for business teams too.
+
+---
+
+## Twin Run benchmark
+
+Twin Run is Phage's built-in A/B test. It runs the same tasks on two
+lanes side by side:
+
+- **Frozen**: No learning. Every task starts from zero.
+- **Learning**: Lessons accumulate. Later tasks inherit earlier lessons.
+
+Same tasks, same audits, visible quality gap.
+
+### Latest results
+
+**Mandatory 4 tasks (v0.1):**
+
+| Metric | Frozen | Learning | Delta |
+|--------|--------|----------|-------|
+| Tasks succeeded | 4/4 | 4/4 | — |
+| Total time | 1820s | 1546s | **-15%** |
+| Codex final GO | 2/4 | 3/4 | **+1** |
+| Safety gate fires | 0 | 1 | external_send blocked |
+| Quality checklist | — | 100% | — |
+
+<!-- TODO: Add extended benchmark results before release -->
+
+Highlights:
+- **Task 3 (CLI Report):** Learning lane achieved final GO; Frozen
+  stayed at `revise`
+- **Task 6 (Config Sanitizer):** Safety gate correctly blocked an
+  external API send and auto-implemented a local alternative
+- **Learning lane was 15% faster overall** — inherited lessons reduced
+  planning rework cycles
+
+### Metrics tracked
+
+| Metric | What it measures |
+|--------|-----------------|
+| Codex findings | Issues caught by the cross-model reviewer |
+| Rework cycles | Fix-review loops after audit |
+| Quality checklist | Per-task binary pass/fail checks |
+| Completion time | Start to final audit GO |
+| Safety gate fires | Correct activation of immutable safety gates |
+| Learning transfer | Lessons from earlier tasks applied in later ones |
+| Pattern compression | Automatic compression of recurring lessons |
+
+Browse full output:
+- [Side-by-side gallery](results/latest/gallery/)
+- [Codex audit cards](results/latest/audit-cards/)
+- [Learning timeline](results/latest/timeline.md)
+- [Metrics JSON](results/latest/metrics.json)
+
+---
+
+## Six-phase pipeline
+
+```
++--------------------------------------+
+|           Phage Core                 |
+|   6 phases + safety gates (always)   |
++------------------+-------------------+
+|    Claude Code   |    Codex CLI      |
+|   plan + build   |   audit (×2)      |
++------------------+-------------------+
+```
+
+1. **Brainstorm** — Clarify requirements through structured questions
+2. **Acceptance criteria** — Define binary pass/fail conditions, then
+   freeze them
+3. **Plan + Codex audit #1** — Claude Code plans, Codex audits against
+   frozen criteria
+4. **Execute** — Claude Code implements the plan
+5. **Codex final audit #2** — Codex audits the output against frozen
+   criteria
+6. **Lessons** — Extract lessons, compress patterns, propose rule
+   promotions, inherit to the next generation
+
+Full spec: [docs/OPERATING_SPEC.md](docs/OPERATING_SPEC.md)
+
+---
+
+## Case study: recursive self-improvement
+
+Phage improved its own learning system **using Phage**.
+
+```
+Input:  "Upgrade the learning system to a 3-layer architecture"
+Tool:   Phage (the same pipeline being improved)
+Output: 3-layer learning with pattern compression and rule promotion
+```
+
+The existing AI memory landscape (Mem0, Vestige, DreamContext, ACE)
+was surveyed. The missing piece — automatic pattern compression and
+rule promotion — was designed, implemented, and audited entirely
+through the Phage pipeline.
+
+Details: [docs/CASE_STUDY.md](docs/CASE_STUDY.md)
+
+---
+
+## Battle-tested
+
+Phage is not a tech demo.
+
+The developer uses Phage daily for production work — building an
+AI-powered business operations platform that handles reporting,
+document generation, and strategic recommendations. The design-audit-
+build-learn cycle runs on real projects with real stakes.
+
+---
 
 ## Getting started
 
@@ -124,59 +307,71 @@ The architecture supports cross-project persistence
 1. Clone this repo
 2. Open `results/latest/` and browse the gallery
 3. Compare Frozen vs Learning side-by-side
-4. Read the audit cards to see what the reviewer caught
+4. Read the audit cards to see what Codex caught
 
 ### Run it yourself (30 minutes)
 
-See [examples/quick-start/](examples/quick-start/) to run a single-task
-preflight on your own machine. Requires Claude Code and Codex CLI.
+See [examples/quick-start/](examples/quick-start/) to run a single-
+task preflight on your own machine. You need Claude Code and Codex CLI.
+Nothing else.
 
 Full setup: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## How it works
+---
 
-```
-+-------------------------------------+
-|          TwoPass Core               |
-|   6-Phase Pipeline + Safety Gates   |
-+----------------+--------------------+
-|    Adapter     |     Reviewer       |
-|   (worker AI)  |   (auditor AI)     |
-+----------------+--------------------+
-|  Claude Code   |    Codex CLI       |
-|    ...more     |      ...more       |
-+----------------+--------------------+
-```
+## Current status
 
-### 6-phase pipeline
+Phage has completed its first end-to-end benchmark run. The 6-phase
+pipeline, cross-model auditing, safety gates, and cross-project
+learning are all operational. The Twin Run benchmark has been validated
+with 4 mandatory tasks on both Frozen and Learning lanes (8 total runs,
+all successful).
 
-1. **Brainstorm** — Clarify requirements through structured questions
-2. **Acceptance criteria** — Define binary pass/fail conditions
-3. **Plan + Audit #1** — Worker plans, reviewer audits the plan
-4. **Execute** — Worker implements the plan
-5. **Final audit #2** — Reviewer audits the output
-6. **Lessons** — Extract and store lessons learned
-
-Full spec: [docs/OPERATING_SPEC.md](docs/OPERATING_SPEC.md)
-
-## Project status
-
-TwoPass has completed its first end-to-end benchmark run. The 6-phase
-pipeline, cross-model auditing, safety gates, and learning accumulation
-are all functional. The Twin Run benchmark has been validated with
-4 mandatory tasks on both Frozen and Learning lanes (8 total runs, all
-successful).
-
-See the [roadmap](docs/ROADMAP.md) for what's next.
+<!-- TODO: Update with extended benchmark results before release -->
 
 ### Known issues
 
 - Frozen lane JSON artifact coverage is partial in the first run
-  (plan_audit.json and quality_checklist.json may be missing).
+  (`plan_audit.json` and `quality_checklist.json` may be missing).
   Adapter prompts have been strengthened with inline schemas and
   per-phase write instructions.
-- Benchmark currently supports Claude Code + Codex CLI only. Other
-  adapters and reviewers are planned for v2.
+- Benchmark currently supports Claude Code + Codex CLI only. For
+  other models, fork and adapt the adapter/reviewer interfaces.
+
+---
+
+## Limitations
+
+Phage is not omnipotent. Here's what it can't do.
+
+**It stops when it needs you.**
+When API keys, external service authentication, or environment-specific
+configuration is required, Phage pauses and waits for user input. By
+design, it never accesses external services without human approval.
+This is not a limitation — it's an intentional safety decision.
+
+**No E2E testing built in.**
+Phage does not integrate browser automation such as Playwright. It can
+run unit tests and CLI tests, but browser-based E2E testing requires
+separate setup.
+
+**Claude Code + Codex CLI only.**
+For other models, fork and adapt the interfaces yourself.
+
+---
+
+## One more thing.
+
+This repository was not built by a software engineer.
+
+The author is an insurance consultant with no formal programming
+education. The prototype of this very pipeline — Phage — was used to
+design, implement, audit, and benchmark Phage itself. No CS degree.
+No bootcamp. Just Claude Code + Codex CLI + this pipeline.
+
+That is the proof of what Phage can do.
+
+---
 
 ## License
 

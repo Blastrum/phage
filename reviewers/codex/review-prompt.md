@@ -1,8 +1,8 @@
-# TwoPass Review Prompt — Codex CLI
+# Phage Review Prompt — Codex CLI
 
 ## Overview
 
-This file defines the review prompt template used when TwoPass invokes
+This file defines the review prompt template used when Phage invokes
 Codex CLI as the cross-model reviewer. There are two review points per
 task: plan audit (Phase 2) and final audit (Phase 4).
 

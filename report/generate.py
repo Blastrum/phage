@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TwoPass Report Generator
+Phage Report Generator
 
 Reads Twin Run results and generates comparison artifacts with all 5 metrics.
 
@@ -242,7 +242,7 @@ def main():
     output_dir = REPO_ROOT / "results" / "latest"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"TwoPass Report Generator")
+    print(f"Phage Report Generator")
     print(f"Run: {results['run_id']}")
     print(f"Output: {output_dir}\n")
 

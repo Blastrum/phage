@@ -11,7 +11,7 @@ Reviewer implementation using [Codex CLI](https://github.com/openai/codex)
 
 ## How it works
 
-TwoPass calls Codex CLI at exactly two points per task:
+Phage calls Codex CLI at exactly two points per task:
 
 1. **Plan audit** (after Phase 2): Reviews the implementation plan
 2. **Final audit** (after Phase 4): Reviews the completed output
@@ -69,7 +69,7 @@ Final audit responses also include:
 
 ## Invocation method
 
-TwoPass calls Codex via `codex exec` through Bash, not through MCP
+Phage calls Codex via `codex exec` through Bash, not through MCP
 tools. This is the verified safe execution path.
 
 ```bash

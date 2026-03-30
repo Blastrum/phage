@@ -7,7 +7,7 @@
 ## What this will do (once available)
 
 Run Task 1 (Landing Page Fix) on both Frozen and Learning lanes.
-This is the fastest way to see TwoPass in action on your own machine.
+This is the fastest way to see Phage in action on your own machine.
 
 ## Prerequisites (for when the runner is ready)
 

@@ -1,15 +1,15 @@
 # Case Study: Recursive Self-Improvement
 
-> TwoPass improved its own learning system using TwoPass.
+> Phage improved its own learning system using Phage.
 > This documents how and why.
 
 ## Background
 
-A solo practitioner built TwoPass to automate the repetitive workflow
+A solo practitioner built Phage to automate the repetitive workflow
 of creating AI tools: brainstorm, define requirements, plan, implement,
 review, extract lessons. Six steps, manually orchestrated every time.
 
-TwoPass automates this pipeline with two key additions: cross-model
+Phage automates this pipeline with two key additions: cross-model
 auditing (a different AI reviews the work) and immutable safety gates
 (hard stops that fire regardless of task specs).
 
@@ -24,20 +24,20 @@ system:
    more weight than one that appeared once.
 
 > **Note on scope:** The internal prototype that inspired this case study
-> used global cross-project learning. TwoPass v1 ships with run-scoped
-> learning (accumulation within a single benchmark run). The 3-layer
-> architecture described below is designed to support both scopes — v1
-> validates it at run scope, with cross-project persistence planned for v2.
+> used cross-project learning. Phage v1 supports cross-project
+> persistence through shared state, but the Twin Run benchmark shown in
+> this repository uses run-scoped isolation on purpose so Frozen vs
+> Learning can be compared fairly.
 
 ## The recursive step
 
-The improvement to the learning system was itself a TwoPass project.
-TwoPass was used to improve TwoPass.
+The improvement to the learning system was itself a Phage project.
+Phage was used to improve Phage.
 
 ```
 Input:  "Upgrade the learning system to a 3-layer architecture"
-Tool:   TwoPass (the same pipeline being improved)
-Output: Improved TwoPass with structured learning (3-layer architecture),
+Tool:   Phage (the same pipeline being improved)
+Output: Improved Phage with structured learning (3-layer architecture),
         pattern compression, and rule promotion
 ```
 
@@ -77,7 +77,7 @@ Always include validation as an explicit task."
 
 ### Layer 3: Rule promotion
 
-When a pattern reaches 5+ occurrences, TwoPass proposes promoting it
+When a pattern reaches 5+ occurrences, Phage proposes promoting it
 to a permanent rule. **Human approval is required** — the system never
 auto-promotes.
 
@@ -109,7 +109,7 @@ between dangerous and safe changes.
 
 The 3-layer architecture maps to established models of human memory:
 
-| TwoPass component | Cognitive analog |
+| Phage component | Cognitive analog |
 |-------------------|-----------------|
 | Phase 0 (brainstorm) | Prefrontal cortex (goal setting) |
 | Phase 2/4 (cross-model audit) | External auditor + amygdala (safety check) |

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TwoPass Privacy Scan
+Phage Privacy Scan
 
 Scans the repository for private information before public release.
 Part of the launch gate checklist.
@@ -163,7 +163,7 @@ def scan_directory(directory: Path) -> list[dict]:
 def main():
     scan_dir = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO_ROOT
 
-    print(f"TwoPass Privacy Scan")
+    print(f"Phage Privacy Scan")
     print(f"Scanning: {scan_dir}")
     print(f"Patterns: {len(PATTERNS)}")
     print()
