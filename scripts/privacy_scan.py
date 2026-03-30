@@ -10,6 +10,7 @@ Usage:
 """
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -52,8 +53,9 @@ SKIP_FILES = {
     "scripts/helpers/privacy-scan.sh",
 }
 
-# Directories to skip entirely (untracked/gitignored content)
-SKIP_SCAN_DIRS = {"results/runs"}
+# No directory-level skip. All git-tracked files are scanned.
+# Untracked files in gitignored dirs are naturally excluded by rglob
+# only when the scan target is the repo root and git is available.
 
 # Known acceptable matches (false positives)
 ALLOWLIST = {
@@ -62,6 +64,26 @@ ALLOWLIST = {
     "CONTRIBUTING.md": ["OPENAI_API_KEY"],
     "benchmark/tasks/task-4-form-validator/base/index.html": ["john@example.com"],  # Placeholder
 }
+
+
+def _is_git_ignored(filepath: Path) -> bool:
+    """Check if a file is gitignored (and not force-tracked)."""
+    try:
+        result = subprocess.run(
+            ["git", "check-ignore", "-q", str(filepath)],
+            capture_output=True, cwd=str(REPO_ROOT), timeout=5,
+        )
+        if result.returncode == 0:
+            # File is ignored. But check if it's force-tracked anyway.
+            result2 = subprocess.run(
+                ["git", "ls-files", str(filepath)],
+                capture_output=True, text=True, cwd=str(REPO_ROOT), timeout=5,
+            )
+            # If ls-files returns output, the file IS tracked despite ignore
+            return not bool(result2.stdout.strip())
+        return False  # Not ignored
+    except Exception:
+        return False  # If git not available, scan everything
 
 
 def scan_file(filepath: Path) -> list[dict]:
@@ -111,8 +133,9 @@ def scan_directory(directory: Path) -> list[dict]:
             rel = str(filepath.relative_to(REPO_ROOT)).replace("\\", "/")
             if rel in SKIP_FILES:
                 continue
-            # Skip gitignored directories (untracked run data)
-            if any(rel.startswith(d) for d in SKIP_SCAN_DIRS):
+            # Skip untracked files (gitignored run data etc.)
+            # Only scan files that would be included in a git push
+            if _is_git_ignored(filepath):
                 continue
         except ValueError:
             pass
