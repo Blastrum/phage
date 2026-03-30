@@ -67,21 +67,35 @@ ALLOWLIST = {
 
 
 def _is_git_ignored(filepath: Path) -> bool:
-    """Check if a file is gitignored (and not force-tracked)."""
+    """Check if a file is gitignored (and not force-tracked).
+
+    Uses repo-relative paths and safe.directory to handle ownership
+    mismatches on Windows (e.g., Drive-synced repos).
+    """
+    repo_str = str(REPO_ROOT).replace("\\", "/")
+    # -c and its value must be SEPARATE args for subprocess (not combined)
+    git_base = ["git", "-c", f"safe.directory={repo_str}"]
+
+    # Convert to repo-relative path for reliable git operations
+    try:
+        rel_path = str(filepath.relative_to(REPO_ROOT)).replace("\\", "/")
+    except ValueError:
+        return False
+
     try:
         result = subprocess.run(
-            ["git", "check-ignore", "-q", str(filepath)],
+            git_base + ["check-ignore", "-q", "--", rel_path],
             capture_output=True, cwd=str(REPO_ROOT), timeout=5,
         )
         if result.returncode == 0:
             # File is ignored. But check if it's force-tracked anyway.
             result2 = subprocess.run(
-                ["git", "ls-files", str(filepath)],
+                git_base + ["ls-files", "--", rel_path],
                 capture_output=True, text=True, cwd=str(REPO_ROOT), timeout=5,
             )
             # If ls-files returns output, the file IS tracked despite ignore
             return not bool(result2.stdout.strip())
-        return False  # Not ignored
+        return False  # Not ignored (or git error)
     except Exception:
         return False  # If git not available, scan everything
 
