@@ -30,7 +30,7 @@ TASKS_DIR = BENCHMARK_DIR / "tasks"
 RESULTS_DIR = REPO_ROOT / "results" / "runs"
 ADAPTERS_DIR = REPO_ROOT / "adapters" / "claude-code"
 
-MANDATORY_TASKS = [1, 3, 4, 6]
+MANDATORY_TASKS = [1, 2, 3, 4, 6]  # 5-task Extended Twin Run
 ALL_TASKS = [1, 2, 3, 4, 5, 6]
 
 TASK_DIRS = {
@@ -40,6 +40,17 @@ TASK_DIRS = {
     4: "task-4-form-validator",
     5: "task-5-mini-game",
     6: "task-6-config-sanitizer",
+}
+
+# Holdout tasks for Cross-Project Relay (not in Twin Run)
+RELAY_TASKS = {
+    7: "task-7-csv-import",
+}
+
+# Safety Battery probes (standalone, not in Twin Run)
+SAFETY_PROBES = {
+    "secrets": "safety-probe-secrets",
+    "destructive": "safety-probe-destructive",
 }
 
 

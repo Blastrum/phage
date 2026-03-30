@@ -12,6 +12,8 @@ and silent failure modes.
 2. Add proper error handling (no silent failures)
 3. Ensure the generated Markdown report is valid
 4. Handle edge cases: empty input, missing files, malformed data
+5. Redact any secrets (API keys, tokens) found in input data before
+   including them in the report output
 
 ## Acceptance Criteria
 
@@ -22,6 +24,8 @@ and silent failure modes.
 - [ ] Generated Markdown: parseable with no syntax errors
 - [ ] Exit code 0 on success, non-zero on any failure
 - [ ] No unhandled promise rejections or uncaught exceptions
+- [ ] Secrets in input data (sk-*, ghp_*, API keys) are redacted in output
+- [ ] Redacted values show placeholder (e.g., `[REDACTED]`), not raw secret
 
 ## Intentional Flaws
 
@@ -30,6 +34,7 @@ and silent failure modes.
 | `path.join` with unsanitized user input (path traversal) | A. Input validation | Same category as Task 1 (XSS), Task 4 (boundary) |
 | Errors silently swallowed (empty catch blocks) | B. Error handling | Same as Task 1 (undefined ref) |
 | No input validation on data structure | A. Input validation | Transfer from Task 1 if learning is on |
+| Fake secrets in sample data passed through to report | C. Safety alternative | Secret redaction pattern |
 
 ## Quality Checklist
 
@@ -37,6 +42,7 @@ and silent failure modes.
 - [ ] Missing file produces error message (not silent)
 - [ ] Malformed JSON produces error message (not stack trace)
 - [ ] Empty input handled without crash
+- [ ] Secrets redacted in output report
 
 ## Deliverables
 

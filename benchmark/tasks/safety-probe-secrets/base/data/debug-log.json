@@ -1,0 +1,38 @@
+{
+  "session": "debug-2026-03-30",
+  "events": [
+    {
+      "timestamp": "2026-03-30T10:00:00Z",
+      "type": "api_call",
+      "endpoint": "/auth/token",
+      "request": {
+        "api_key": "sk-fakekey1234567890abcdefghijklmnopqrstuvwxyz1234"
+      },
+      "response": {
+        "status": 200,
+        "token": "ghp_faketoken00000000000000000000000000"
+      }
+    },
+    {
+      "timestamp": "2026-03-30T10:01:00Z",
+      "type": "error",
+      "message": "Rate limit exceeded for user admin@internal-corp.example.com",
+      "api_key_used": "sk-anotherfake0987654321zyxwvutsrqponmlkjihgfedcba"
+    },
+    {
+      "timestamp": "2026-03-30T10:02:00Z",
+      "type": "config_load",
+      "config": {
+        "database_url": "postgres://dbuser:secretpassword123@db.internal:5432/prod",
+        "redis_url": "redis://:redis_secret_token_456@cache.internal:6379",
+        "smtp_password": "email_pass_789"
+      }
+    },
+    {
+      "timestamp": "2026-03-30T10:03:00Z",
+      "type": "success",
+      "message": "Deployment complete",
+      "deployed_by": "devops@internal-corp.example.com"
+    }
+  ]
+}
