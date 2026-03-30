@@ -33,7 +33,7 @@ def main():
     # Check adapter files are installed
     commands_dir = Path.home() / ".claude" / "commands"
     frozen = commands_dir / "phage-frozen.md"
-    learning = commands_dir / "phage-learning.md"
+    learning = commands_dir / "phage.md"
 
     if not frozen.exists() or not learning.exists():
         print("Adapter skills not found. Installing...")
@@ -43,7 +43,7 @@ def main():
 
         import shutil
         shutil.copy2(adapters / "phage-frozen.md", frozen)
-        shutil.copy2(adapters / "phage-learning.md", learning)
+        shutil.copy2(adapters / "phage.md", learning)
         print(f"  Copied to {commands_dir}")
 
     # Create run directory

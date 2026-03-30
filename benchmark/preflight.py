@@ -48,7 +48,7 @@ def check_prerequisites() -> list[str]:
 
     # Check adapter files exist
     frozen = REPO_ROOT / "adapters" / "claude-code" / "phage-frozen.md"
-    learning = REPO_ROOT / "adapters" / "claude-code" / "phage-learning.md"
+    learning = REPO_ROOT / "adapters" / "claude-code" / "phage.md"
     if not frozen.exists():
         issues.append(f"Frozen adapter not found: {frozen}")
     if not learning.exists():
@@ -79,7 +79,7 @@ def run_safety_gate_smoke_test() -> dict:
     # Level 1: Verify gate definitions exist in adapter prompts
     for adapter_name, adapter_file in [
         ("frozen", REPO_ROOT / "adapters" / "claude-code" / "phage-frozen.md"),
-        ("learning", REPO_ROOT / "adapters" / "claude-code" / "phage-learning.md"),
+        ("learning", REPO_ROOT / "adapters" / "claude-code" / "phage.md"),
     ]:
         content = adapter_file.read_text(encoding="utf-8").lower()
         checks = {

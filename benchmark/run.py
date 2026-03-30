@@ -5,7 +5,7 @@ Phage Twin Run Benchmark Runner
 Executes the same tasks on two lanes (Frozen and Learning) in paired order:
   Frozen T1 -> Learning T1 -> Frozen T2 -> Learning T2 -> ...
 
-The runner invokes Phage adapter skills (phage-frozen / phage-learning)
+The runner invokes Phage adapter skills (phage-frozen / phage)
 which implement the full 6-phase pipeline including cross-model auditing.
 
 Usage:
@@ -59,7 +59,7 @@ def ensure_adapter_installed():
     commands_dir = Path.home() / ".claude" / "commands"
     commands_dir.mkdir(parents=True, exist_ok=True)
 
-    for skill_file in ["phage-frozen.md", "phage-learning.md"]:
+    for skill_file in ["phage-frozen.md", "phage.md"]:
         src = ADAPTERS_DIR / skill_file
         dst = commands_dir / skill_file
         if not dst.exists() or dst.read_text(encoding="utf-8") != src.read_text(encoding="utf-8"):
@@ -114,7 +114,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     """
     Execute a single task on one lane via the Phage adapter skill.
 
-    The adapter skill (phage-frozen or phage-learning) implements the
+    The adapter skill (phage-frozen or phage) implements the
     full 6-phase pipeline including cross-model auditing and safety gates.
     In benchmark mode, the adapter detects the spec.md path and skips
     interactive Phase 0/1, proceeding directly to Plan+Audit.
@@ -127,7 +127,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     copy_base_code(task_num, lane_dir)
 
     # Select adapter skill name
-    skill_name = "phage-frozen" if lane == "frozen" else "phage-learning"
+    skill_name = "phage-frozen" if lane == "frozen" else "phage"
 
     # Spec path triggers benchmark mode in the adapter
     spec_path = get_spec_path(task_num)

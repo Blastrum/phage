@@ -11,7 +11,7 @@ Worker adapter for [Claude Code](https://claude.ai/code) (Anthropic).
 2. Copy the skill files to your Claude Code commands directory:
    ```bash
    cp phage-frozen.md ~/.claude/commands/
-   cp phage-learning.md ~/.claude/commands/
+   cp phage.md ~/.claude/commands/
    ```
 3. The benchmark runner will call these skills via `claude -p`
 
@@ -19,8 +19,8 @@ Worker adapter for [Claude Code](https://claude.ai/code) (Anthropic).
 
 | File | Purpose | Status |
 |------|---------|--------|
-| `phage-frozen.md` | Skill with learning disabled (Frozen lane) | Placeholder |
-| `phage-learning.md` | Skill with learning enabled (Learning lane) | Placeholder |
+| `phage.md` | Public command `/phage` — learning enabled (default) | Implemented |
+| `phage-frozen.md` | Internal benchmark command `/phage-frozen` — learning disabled | Implemented |
 | `templates/` | Shared templates for requirements and criteria | Planned |
 
 ## How it works
@@ -38,7 +38,7 @@ The difference is in Phase 2 (learning read) and Phase 5
 | Requirement | Status |
 |-------------|--------|
 | `phage-frozen.md` present | Yes |
-| `phage-learning.md` present | Yes |
+| `phage.md` present | Yes |
 | Frozen skips learning reads | Yes |
 | Frozen skips learning writes | Yes |
 | Learning reads from shared state | Yes |

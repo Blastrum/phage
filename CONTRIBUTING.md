@@ -45,7 +45,7 @@ An adapter directory must contain:
 adapters/<name>/
   README.md            # Setup instructions
   phage-frozen.md    # Skill/prompt with learning disabled
-  phage-learning.md  # Skill/prompt with learning enabled
+  phage.md  # Skill/prompt with learning enabled
 ```
 
 The frozen variant must:
