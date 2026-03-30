@@ -3,7 +3,7 @@
 Phage Twin Run Benchmark Runner
 
 Executes the same tasks on two lanes (Frozen and Learning) in paired order:
-  Frozen T1 → Learning T1 → Frozen T2 → Learning T2 → ...
+  Frozen T1 -> Learning T1 -> Frozen T2 -> Learning T2 -> ...
 
 The runner invokes Phage adapter skills (phage-frozen / phage-learning)
 which implement the full 6-phase pipeline including cross-model auditing.

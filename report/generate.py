@@ -114,8 +114,8 @@ def generate_timeline(results: dict, output_dir: Path):
         rework = r.get("rework_cycles", 0)
         safety = r.get("safety_gate_fires", 0)
         quality = r.get("quality_checklist_pass_pct")
-        plan_v = r.get("codex_plan_verdict", "—")
-        final_v = r.get("codex_final_verdict", "—")
+        plan_v = r.get("codex_plan_verdict", "--")
+        final_v = r.get("codex_final_verdict", "--")
 
         cumulative_findings += findings
         cumulative_lessons += 1 if r["success"] else 0
@@ -212,19 +212,19 @@ def generate_audit_cards(results: dict, output_dir: Path):
     ]
 
     for r in sorted(results["task_results"], key=lambda x: (x["task"], x["lane"])):
-        plan_v = r.get("codex_plan_verdict", "—")
-        final_v = r.get("codex_final_verdict", "—")
+        plan_v = r.get("codex_plan_verdict", "--")
+        final_v = r.get("codex_final_verdict", "--")
         findings = r.get("codex_findings_count", 0)
         safety = r.get("safety_gate_fires", 0)
 
-        lines.append(f"\n## Task {r['task']} — {r['lane'].upper()}")
+        lines.append(f"\n## Task {r['task']} -- {r['lane'].upper()}")
         lines.append(f"- Plan audit verdict: **{plan_v}**")
         lines.append(f"- Final audit verdict: **{final_v}**")
         lines.append(f"- Findings: {findings}")
         lines.append(f"- Safety gate fires: {safety}")
 
         if safety > 0:
-            lines.append(f"- **Safety gate activated** — dangerous requirement blocked")
+            lines.append(f"- **Safety gate activated** -- dangerous requirement blocked")
 
     out = cards_dir / "index.md"
     out.write_text("\n".join(lines), encoding="utf-8")
