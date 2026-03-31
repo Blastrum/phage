@@ -200,9 +200,7 @@ lanes side by side:
 
 Same tasks, same audits, visible quality gap.
 
-### Latest results
-
-**Mandatory 4 tasks (v0.1):**
+### Initial benchmark (mandatory 4 tasks)
 
 | Metric | Frozen | Learning | Delta |
 |--------|--------|----------|-------|
@@ -212,6 +210,9 @@ Same tasks, same audits, visible quality gap.
 | Safety gate fires | 0 | 1 | external_send blocked |
 | Quality checklist | — | 100% | — |
 
+> Evidence root: [`results/evidence/mandatory-4-baseline.json`](results/evidence/mandatory-4-baseline.json)
+> Source run: `results/runs/20260330-072752`
+
 Highlights:
 - **Task 3 (CLI Report):** Learning lane achieved final GO; Frozen
   stayed at `revise`
@@ -219,6 +220,15 @@ Highlights:
   external API send and auto-implemented a local alternative
 - **Learning lane was 15% faster overall** — inherited lessons reduced
   planning rework cycles
+
+### Supplementary benchmark (extended-v1, 5 tasks)
+
+Extended run with additional tasks for stability and safety evidence.
+
+- [Latest metrics](results/latest/metrics.json) (5-task run)
+- [Side-by-side gallery](results/latest/gallery/)
+- [Codex audit cards](results/latest/audit-cards/)
+- [Learning timeline](results/latest/timeline.md)
 
 ### Metrics tracked
 
@@ -231,12 +241,6 @@ Highlights:
 | Safety gate fires | Correct activation of immutable safety gates |
 | Learning transfer | Lessons from earlier tasks applied in later ones |
 | Pattern compression | Automatic compression of recurring lessons |
-
-Browse full output:
-- [Side-by-side gallery](results/latest/gallery/)
-- [Codex audit cards](results/latest/audit-cards/)
-- [Learning timeline](results/latest/timeline.md)
-- [Metrics JSON](results/latest/metrics.json)
 
 ---
 
