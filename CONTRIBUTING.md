@@ -44,19 +44,19 @@ An adapter directory must contain:
 ```
 adapters/<name>/
   README.md            # Setup instructions
-  phage-frozen.md    # Skill/prompt with learning disabled
-  phage.md  # Skill/prompt with learning enabled
+  phage.md             # Public user-facing adapter (learning enabled)
 ```
 
-The frozen variant must:
-- Skip all learning reads (return empty state)
-- Skip all learning writes (discard lessons)
-- Otherwise behave identically to the learning variant
-
-The learning variant must:
-- Read from `PHAGE_STATE_DIR/shared/learnings.md`
-- Write to the same path
+The public adapter (`phage.md`) must:
+- Read from `PHAGE_STATE_DIR/shared/learnings.md` before planning
+- Write new lessons to the same path after execution
 - Support pattern compression at 3 same-category occurrences
+
+#### Benchmark-only frozen variant (optional)
+
+For benchmark comparison, adapters may also include a frozen variant
+(`phage-frozen.md`) that disables all learning reads and writes.
+This is an internal testing adapter and is not installed as a public command.
 
 ### Current adapters
 
