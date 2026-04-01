@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "Markdown table cell escaping (pipes, newlines) not addressed — criterion 5 at risk",
+    "unhandledRejection guard missing — criterion 7 at risk without process.on handlers or sync-only declaration"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 15
+}
