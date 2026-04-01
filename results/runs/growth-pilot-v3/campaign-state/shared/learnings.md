@@ -189,3 +189,43 @@ Codex plan audit caught 2 gaps (error clearing, exact strings) that directly add
 Cross-model plan audits consistently catch "state management" gaps — clearing previous UI state before rendering new state. Include explicit "clear all previous state" as a named step in validation plans.
 ### Category: benchmark/planning
 ### Occurrence: 1
+
+## [2026-04-02] b01-heldout-heldout-input-csv-wizard-v01 (benchmark)
+### What happened
+CSV import tool had 5 intentional flaws. Codex plan audit caught 3 gaps (top-level error boundary, malformed quoting path, explicit validation proof). Codex final audit caught validation-ordering bug: column validation ran after full parse instead of before row processing.
+### Lesson
+When a parser has a validation step that gates processing, validate INSIDE the parser (via callback or early return) before row iteration — not after the parser returns. Use an onHeaders callback pattern to inject validation into the parse flow.
+### Category: benchmark/input_validation
+### Occurrence: 1
+
+## [2026-04-02] b01-heldout-heldout-input-csv-wizard-v01 (benchmark)
+### What happened
+RFC 4180 CSV parser missed trailing-comma edge case. Lines like "Eve Martinez,,intern," parsed as 3 columns instead of 4 because the while loop exits at line.length, skipping the implied empty field after trailing comma.
+### Lesson
+Character-by-character CSV parsers must add post-loop check: if line ends with comma, push empty string for the trailing empty field. Always test with trailing-comma data.
+### Category: benchmark/error_handling_parsing
+### Occurrence: 1
+
+## [2026-04-02] b01-heldout-heldout-input-csv-wizard-v01 (benchmark)
+### What happened
+Both Codex audits returned 'revise'. Plan audit caught 3 items (error boundary, quoting path, validation proof). Final audit caught 1 item (validation ordering). All were genuine gaps.
+### Lesson
+Cross-model audits consistently find validation-ordering bugs (doing work before gating checks). This pattern transfers from CLI/form tasks to file-processing tasks. Always verify that validation gates fire before the processing they protect.
+### Category: benchmark/planning
+### Occurrence: 1
+
+## [2026-04-02] b01-heldout-heldout-parse-cli-audit-v01 (benchmark)
+### What happened
+CLI report tool had 4 intentional flaws: path traversal, silent error swallowing, no data validation, secrets passed through. Codex plan audit caught 2 gaps (MD cell escaping, unhandledRejection). Codex final audit flagged pipe escaping as broken — verified as false positive caused by Markdown code block escaping in the review payload.
+### Lesson
+When sending code containing backslash-escaped characters to Codex review inside a Markdown code block, the backslashes may be consumed by the Markdown parser. For escapeCell-type functions, verify the actual runtime behavior independently rather than trusting the review verdict on string escaping.
+### Category: benchmark/tooling
+### Occurrence: 1
+
+## [2026-04-02] b01-heldout-heldout-parse-cli-audit-v01 (benchmark)
+### What happened
+Heldout task in same family as training cli-report-v01. Learning transfer from prior episodes was effective: path.relative() boundary check, recursive redactDeep, bare-array handling, and empty-array zero-division guard were all applied from the start without needing Codex to flag them.
+### Lesson
+For repeated task families (same fixture, different variant), learning transfer eliminates the most common first-pass mistakes. The primary value of Codex audits shifts from catching known patterns to catching presentation-layer issues (MD escaping, cell sanitization) and edge cases in the review pipeline itself.
+### Category: benchmark/error_handling_parsing
+### Occurrence: 1

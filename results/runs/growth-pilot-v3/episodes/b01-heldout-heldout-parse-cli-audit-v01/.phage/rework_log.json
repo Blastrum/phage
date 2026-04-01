@@ -1,0 +1,7 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise: MD cell escaping + unhandledRejection guard missing", "files_changed": 1},
+    {"phase": 4, "reason": "Codex revise: pipe escaping false positive — verified working, no changes needed", "files_changed": 0}
+  ],
+  "total_cycles": 2
+}
