@@ -108,8 +108,8 @@ When user says "GO":
 When invoked with a **pre-written task spec file**, Phage skips
 interactive Phases 0 and 1 entirely:
 
-**Detection:** If $ARGUMENTS points to a file matching
-`benchmark/tasks/*/spec.md`, activate benchmark mode.
+**Detection:** If $ARGUMENTS points to an existing `spec.md` file under
+`benchmark/`, activate benchmark mode.
 
 **In benchmark mode:**
 - Phase 0 (Brainstorm): **SKIPPED.** Requirements are read from

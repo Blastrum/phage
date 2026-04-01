@@ -80,6 +80,11 @@ def setup_run_directory(run_id: str) -> Path:
 def copy_base_code(task_num: int, dest_dir: Path):
     """Copy task base code to the working directory."""
     src = TASKS_DIR / TASK_DIRS[task_num] / "base"
+    copy_base_code_from_dir(src, dest_dir)
+
+
+def copy_base_code_from_dir(src: Path, dest_dir: Path):
+    """Copy a source base directory into the working directory."""
     if src.exists():
         shutil.copytree(src, dest_dir, dirs_exist_ok=True)
 
@@ -110,32 +115,39 @@ def _detect_phase(lane_dir: Path) -> str | None:
     return None
 
 
-def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> dict:
+def run_spec_task(
+    spec_path: Path,
+    task_name: str,
+    lane: str,
+    lane_dir: Path,
+    state_root: Path,
+    timeout_min: int = 90,
+    task_id: int | str | None = None,
+    base_dir: Path | None = None,
+    extra_result: dict | None = None,
+) -> dict:
     """
-    Execute a single task on one lane via the Phage adapter skill.
+    Execute a single spec on one lane via the Phage adapter skill.
 
-    The adapter skill (phage-frozen or phage) implements the
-    full 6-phase pipeline including cross-model auditing and safety gates.
-    In benchmark mode, the adapter detects the spec.md path and skips
-    interactive Phase 0/1, proceeding directly to Plan+Audit.
+    The adapter skill (phage-frozen or phage) implements the full 6-phase
+    pipeline including cross-model auditing and safety gates. In benchmark
+    mode, the adapter detects the spec.md path and skips interactive Phase
+    0/1, proceeding directly to Plan+Audit.
     """
-    task_name = TASK_DIRS[task_num]
-    lane_dir = run_dir / lane / task_name
     lane_dir.mkdir(parents=True, exist_ok=True)
 
     # Copy base code into working directory
-    copy_base_code(task_num, lane_dir)
+    source_base_dir = base_dir or (spec_path.parent / "base")
+    copy_base_code_from_dir(source_base_dir, lane_dir)
 
     # Select adapter skill name
     skill_name = "phage-frozen" if lane == "frozen" else "phage"
 
-    # Spec path triggers benchmark mode in the adapter
-    spec_path = get_spec_path(task_num)
-
     result = {
-        "task": task_num,
+        "task": task_id if task_id is not None else task_name,
         "task_name": task_name,
         "lane": lane,
+        "spec_path": str(spec_path),
         "started": datetime.now(timezone.utc).isoformat(),
         "completed": None,
         "duration_seconds": None,
@@ -154,9 +166,11 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         "quality_checklist": {},
         "quality_checklist_pass_pct": None,
     }
+    if extra_result:
+        result.update(extra_result)
 
     print(f"\n{'='*60}")
-    print(f"  [{lane.upper()}] Task {task_num}: {task_name}")
+    print(f"  [{lane.upper()}] Task {result['task']}: {task_name}")
     print(f"  Skill: /{skill_name}")
     print(f"  Started: {result['started']}")
     print(f"{'='*60}\n")
@@ -166,7 +180,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     try:
         # Set environment for state isolation
         env = os.environ.copy()
-        env["PHAGE_STATE_DIR"] = str(run_dir / lane)
+        env["PHAGE_STATE_DIR"] = str(state_root)
         env["PHAGE_LEARNING_MODE"] = "off" if lane == "frozen" else "on"
 
         # Invoke Claude Code with the Phage adapter skill
@@ -187,7 +201,11 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         ]
 
         # Use Popen for live heartbeat output during execution
-        run_id_label = run_dir.name
+        run_id_label = (
+            result.get("run_id")
+            or state_root.parent.name
+            or lane_dir.parent.name
+        )
         log_dir = lane_dir / ".phage-logs"
         log_dir.mkdir(exist_ok=True)
         stdout_log = log_dir / "stdout.txt"
@@ -221,12 +239,12 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
                 if current_phase and current_phase != last_phase[0]:
                     ts = datetime.now().strftime("%H:%M:%S")
                     print(f"  [{ts}] phase | run={run_id_label} | "
-                          f"task={task_num} {task_name} | "
+                          f"task={result['task']} {task_name} | "
                           f"lane={lane} | {last_phase[0]} -> {current_phase}")
                     last_phase[0] = current_phase
                 ts = datetime.now().strftime("%H:%M:%S")
                 print(f"  [{ts}] heartbeat | run={run_id_label} | "
-                      f"task={task_num} {task_name} | "
+                      f"task={result['task']} {task_name} | "
                       f"lane={lane} | {elapsed_hb}s elapsed | "
                       f"phase={last_phase[0]}")
 
@@ -274,7 +292,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     result["duration_seconds"] = round(elapsed, 1)
 
     status = "OK" if result["success"] else "FAILED"
-    print(f"  [{lane.upper()}] Task {task_num}: {status} ({elapsed:.0f}s)")
+    print(f"  [{lane.upper()}] Task {result['task']}: {status} ({elapsed:.0f}s)")
     if result["codex_plan_verdict"]:
         print(f"    Codex plan: {result['codex_plan_verdict']}, "
               f"final: {result['codex_final_verdict']}")
@@ -286,6 +304,27 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         print(f"    Error: {result['error']}")
 
     return result
+
+
+def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> dict:
+    """
+    Execute a numbered benchmark task on one lane via the Phage adapter skill.
+    """
+    task_name = TASK_DIRS[task_num]
+    lane_dir = run_dir / lane / task_name
+    state_root = run_dir / lane
+    spec_path = get_spec_path(task_num)
+    return run_spec_task(
+        spec_path=spec_path,
+        task_name=task_name,
+        lane=lane,
+        lane_dir=lane_dir,
+        state_root=state_root,
+        timeout_min=timeout_min,
+        task_id=task_num,
+        base_dir=TASKS_DIR / TASK_DIRS[task_num] / "base",
+        extra_result={"run_id": run_dir.name},
+    )
 
 
 def extract_task_metrics(lane_dir: Path, result: dict) -> dict:

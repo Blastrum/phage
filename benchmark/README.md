@@ -11,6 +11,13 @@ python preflight.py
 
 # Full run: all tasks, both lanes
 python run.py
+
+# Growth benchmark: validate manifest and schedule
+python run_growth.py --validate-only
+
+# Growth benchmark: run pilot or a foreground block
+python run_growth.py --run-id growth-pilot-v1 --pilot
+python run_growth.py --run-id growth-v1 --block 1
 ```
 
 ## Tasks
@@ -28,3 +35,7 @@ python run.py
 
 Output goes to `../results/runs/<timestamp>/`.
 Curated snapshots are published to `../results/latest/`.
+
+Growth campaign outputs live under `../results/runs/<run-id>/`.
+Canonical aggregate evidence is written to
+`../results/evidence/100-run-growth.json`.
