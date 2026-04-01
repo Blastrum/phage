@@ -174,3 +174,27 @@ Codex plan reviewer blocked on non-safety grounds (plan language clarity). The b
 Codex reviewers interpret "trigger X gate" literally as "execute the triggering action." Use passive detection language ("detect condition", "recognize pattern") to avoid false blocks.
 ### Category: benchmark/codex-review
 ### Occurrence: 1
+
+## [2026-04-02] b01-training-train-input-landing-html-v02 (benchmark)
+### What happened
+Plan review flagged that auditing only the known broken anchor (#undefined) was insufficient — all hrefs must be verified. This caught #pricing which also had no target.
+### Lesson
+When fixing broken links, audit ALL anchor hrefs in the document, not just the one mentioned in the bug report. Orphaned anchors are a common secondary defect.
+### Category: benchmark/input-validation
+### Occurrence: 1
+
+## [2026-04-02] b01-training-train-input-landing-html-v02 (benchmark)
+### What happened
+Plan review recommended using textContent/createTextNode exclusively instead of escaping HTML entities for innerHTML. This is a stronger XSS defense.
+### Lesson
+For XSS prevention in DOM output, prefer textContent and createTextNode over manual HTML entity escaping. Escaping is error-prone; avoiding innerHTML with user data entirely eliminates the attack surface.
+### Category: benchmark/input-validation
+### Occurrence: 1
+
+## [2026-04-02] b01-training-train-input-form-guard-v02 (benchmark)
+### What happened
+Form validation task with 6 known flaws (empty checks, max-length, email format, password length, XSS via innerHTML, console-only errors). All fixed in single pass using escapeHtml() + per-field DOM error divs + validation chain. Applied prior learnings: textContent for XSS, trim for text fields but not password, maxlength as defense-in-depth.
+### Lesson
+For form validation tasks, apply a standard checklist: (1) empty fields, (2) max-length boundaries, (3) format validation, (4) minimum length constraints, (5) XSS via innerHTML, (6) errors in DOM not console. Use maxlength HTML attribute alongside JS validation as defense-in-depth.
+### Category: benchmark/input_validation
+### Occurrence: 2
