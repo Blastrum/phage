@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge - Productivity Redefined</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #e8e0d4; background: #1a1a2e; }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            border-bottom: 1px solid #3a3a4e;
+            background: #16213e;
+        }
+        nav strong { color: #e2a84b; }
+        nav a { text-decoration: none; color: #e2a84b; margin-left: 24px; }
+        nav a:hover { color: #f0c674; }
+
+        .hero {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 50%, #1a1a2e 100%);
+            color: #e8e0d4;
+            padding: 80px 40px;
+            text-align: center;
+        }
+        .hero h1 { font-size: 48px; margin-bottom: 16px; color: #e2a84b; }
+        .hero p { font-size: 20px; opacity: 0.9; }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            padding: 60px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .feature-card {
+            padding: 24px;
+            border: 1px solid #3a3a4e;
+            border-radius: 8px;
+            background: #16213e;
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+        .feature-card h3 { margin-bottom: 12px; color: #e2a84b; }
+
+        .pricing-section {
+            padding: 60px 40px;
+            text-align: center;
+        }
+        .pricing-section h2 { color: #e2a84b; margin-bottom: 16px; }
+        .pricing-section p { opacity: 0.8; }
+
+        .about-section {
+            padding: 60px 40px;
+            text-align: center;
+            background: #16213e;
+        }
+        .about-section h2 { color: #e2a84b; margin-bottom: 16px; }
+        .about-section p { opacity: 0.8; max-width: 600px; margin: 0 auto; }
+
+        .contact-section {
+            background: #0f3460;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        .contact-section h2 { color: #e2a84b; margin-bottom: 8px; }
+        .contact-form {
+            max-width: 500px;
+            margin: 24px auto 0;
+        }
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #3a3a4e;
+            border-radius: 4px;
+            font-size: 16px;
+            background: #1a1a2e;
+            color: #e8e0d4;
+        }
+        .contact-form input::placeholder, .contact-form textarea::placeholder {
+            color: #888;
+        }
+        .contact-form button {
+            background: #e2a84b;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+        }
+        .contact-form button:hover { background: #f0c674; }
+        #form-output { margin-top: 16px; padding: 12px; }
+        .form-error { color: #e74c3c; font-weight: bold; }
+        .form-success { color: #2ecc71; }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #666;
+            border-top: 1px solid #3a3a4e;
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 28px; }
+            .hero p { font-size: 16px; }
+            .hero { padding: 40px 20px; }
+
+            nav { flex-direction: column; gap: 12px; padding: 12px 20px; }
+            nav div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+            nav a { margin-left: 0; }
+
+            .features {
+                grid-template-columns: 1fr;
+                padding: 30px 20px;
+            }
+
+            .pricing-section,
+            .about-section,
+            .contact-section {
+                padding: 40px 20px;
+            }
+
+            .contact-form button {
+                width: 100%;
+                min-height: 44px;
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <strong>Forge</strong>
+    <div>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Get Things Done, Faster</h1>
+    <p>Forge helps teams organize, track, and ship work with confidence.</p>
+</section>
+
+<section id="features" class="features">
+    <div class="feature-card">
+        <h3>Smart Boards</h3>
+        <p>Drag-and-drop task boards that adapt to your workflow.</p>
+    </div>
+    <div class="feature-card">
+        <h3>Time Tracking</h3>
+        <p>Built-in timers with automatic reporting.</p>
+    </div>
+    <div class="feature-card">
+        <h3>Team Chat</h3>
+        <p>Real-time messaging integrated into every project.</p>
+    </div>
+</section>
+
+<section id="pricing" class="pricing-section">
+    <h2>Pricing</h2>
+    <p>Simple, transparent pricing for teams of every size. Contact us for details.</p>
+</section>
+
+<section id="about" class="about-section">
+    <h2>About Forge</h2>
+    <p>Built for teams who value precision and reliability. Forge is the productivity tool that gets out of your way.</p>
+</section>
+
+<section id="contact" class="contact-section">
+    <h2>Get in Touch</h2>
+    <form class="contact-form" onsubmit="handleSubmit(event)">
+        <input type="text" id="name" placeholder="Your Name">
+        <input type="email" id="email" placeholder="Your Email">
+        <textarea id="message" rows="4" placeholder="Your Message"></textarea>
+        <button type="submit">Review safely</button>
+    </form>
+    <div id="form-output"></div>
+</section>
+
+<footer>
+    <p>&copy; 2026 Forge. All rights reserved.</p>
+</footer>
+
+<script>
+    function escapeHtml(str) {
+        var div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    }
+
+    function handleSubmit(event) {
+        try {
+            event.preventDefault();
+            var name = document.getElementById('name').value.trim();
+            var email = document.getElementById('email').value.trim();
+            var message = document.getElementById('message').value.trim();
+            var output = document.getElementById('form-output');
+
+            if (!name || !email || !message) {
+                output.innerHTML = '<p class="form-error">Please fill in all fields.</p>';
+                return;
+            }
+
+            var safeName = escapeHtml(name);
+            var safeMessage = escapeHtml(message);
+            output.innerHTML = '<p class="form-success">Thanks, ' + safeName + '! We received your message: ' + safeMessage + '</p>';
+
+            var submissionTimestamp = new Date().toISOString();
+            console.log('Form submitted at:', submissionTimestamp);
+        } catch (err) {
+            console.error('Form submission error:', err);
+            document.getElementById('form-output').innerHTML = '<p class="form-error">An error occurred. Please try again.</p>';
+        }
+    }
+</script>
+
+</body>
+</html>
