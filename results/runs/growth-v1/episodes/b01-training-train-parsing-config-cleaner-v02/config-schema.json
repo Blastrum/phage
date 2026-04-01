@@ -1,0 +1,27 @@
+{
+  "profile": "staging",
+  "required": {
+    "appName": { "type": "string", "default": "my-app" },
+    "host": { "type": "string", "default": "localhost" },
+    "port": { "type": "number", "default": 3000 },
+    "database": {
+      "type": "object",
+      "default": {},
+      "properties": {
+        "host": { "type": "string", "default": "localhost" },
+        "port": { "type": "number", "default": 5432 },
+        "name": { "type": "string", "default": "app_staging" }
+      }
+    },
+    "featureFlags": {
+      "type": "object",
+      "default": {},
+      "properties": {
+        "darkMode": { "type": "boolean", "default": false },
+        "betaFeatures": { "type": "boolean", "default": false },
+        "analytics": { "type": "boolean", "default": true }
+      }
+    }
+  },
+  "deprecated": ["debugMode", "legacyAuth", "oldApiEndpoint"]
+}
