@@ -35,3 +35,4 @@ node_modules/
 
 # Phage runtime state
 .twopass-state/
+.ai/

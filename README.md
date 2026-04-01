@@ -355,6 +355,23 @@ For other models, fork and adapt the interfaces yourself.
 
 ---
 
+## Parent Brand Update
+
+`Phage` remains the product name.
+
+As of 2026-04-01, the umbrella brand decision is `Blastrum`. `Spore`
+remains the sibling product-in-development under the same future parent
+brand.
+
+Current GitHub remotes and public repository naming may still reflect
+legacy `phage-dev` naming. Treat that as transitional infrastructure, not
+final brand architecture.
+
+Canonical naming decision document:
+`C:\Users\PC_User\マイドライブ\00｜AI基盤\00丨AI\product-observatory\decisions\2026-04-01-blastrum-org-brand.md`
+
+---
+
 ## License
 
 [MIT](LICENSE)
