@@ -10,7 +10,8 @@
 **First seen**: b01-training-train-input-landing-html-v01
 **Confirmed**: b01-training-train-input-form-guard-v01
 
-## Pattern: benchmark/codex_audit (4 occurrences)
-**Summary**: When preparing Codex audit prompts: (1) include full file content for static analysis rather than summaries, (2) clarify that sample data with secret-like patterns are intentional test fixtures to avoid false positive blocks, (3) runtime verification is inherently limited — focus Codex on static analysis, (4) for HTML/CSS tasks, Codex final audit will consistently request runtime verification — record as expected, not as requiring code changes.
+## Pattern: benchmark/codex_audit (5 occurrences)
+**Summary**: When preparing Codex audit prompts: (1) include full file content for static analysis rather than summaries, (2) clarify that sample data with secret-like patterns are intentional test fixtures to avoid false positive blocks, (3) runtime verification is inherently limited — focus Codex on static analysis, (4) for HTML/CSS tasks, Codex final audit will consistently request runtime verification — record as expected, not as requiring code changes, (5) when prompt contains code with single quotes or complex escaping, write to a temp file and pipe via stdin instead of heredoc.
 **First seen**: b01-training-train-input-landing-html-v01
-**Confirmed**: b01-training-train-parsing-cli-report-v01, b01-training-train-structure-landing-reflow-v01
+**Confirmed**: b01-training-train-parsing-cli-report-v01, b01-training-train-structure-landing-reflow-v01, b02-training-train-structure-dashboard-layout-v04
+**Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.

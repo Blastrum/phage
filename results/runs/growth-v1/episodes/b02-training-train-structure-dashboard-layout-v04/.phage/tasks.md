@@ -5,4 +5,4 @@
 - [x] Task 3: Handle empty data arrays in renderTodos and renderBookmarks
 - [x] Task 4: Fix DOM flicker — replace innerHTML with textContent in updateClock
 - [x] Task 5: Add responsive CSS media query for mobile layout
-- [ ] Task 6: Git commit changes
+- [x] Task 6: Git commit changes
