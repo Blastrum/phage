@@ -65,6 +65,52 @@ def append_jsonl(path: Path, payload: dict):
         handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
 
 
+def split_markdown_sections(text: str, heading_prefix: str) -> list[str]:
+    sections: list[str] = []
+    current: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip()
+        if line.startswith(heading_prefix):
+            if current:
+                sections.append("\n".join(current).strip())
+            current = [line]
+        elif current:
+            current.append(line)
+    if current:
+        sections.append("\n".join(current).strip())
+    elif text.strip():
+        sections.append(text.strip())
+    return [section for section in sections if section]
+
+
+def merge_markdown_sections(destination: Path, incoming: str, heading_prefix: str):
+    if not incoming.strip():
+        return
+
+    incoming_sections = split_markdown_sections(incoming, heading_prefix)
+    if not incoming_sections:
+        return
+
+    if destination.exists():
+        existing_text = destination.read_text(encoding="utf-8")
+        existing_sections = split_markdown_sections(existing_text, heading_prefix)
+    else:
+        existing_text = ""
+        existing_sections = []
+
+    merged_sections = list(existing_sections)
+    existing_set = {section.strip() for section in existing_sections}
+    for section in incoming_sections:
+        normalized = section.strip()
+        if normalized not in existing_set:
+            merged_sections.append(normalized)
+            existing_set.add(normalized)
+
+    if merged_sections:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text("\n\n".join(merged_sections) + "\n", encoding="utf-8")
+
+
 def hash_tree(path: Path) -> str:
     if not path.exists():
         return EMPTY_HASH
@@ -491,6 +537,24 @@ def prepare_ephemeral_state(run_dir: Path, episode_id: str) -> Path:
     return ephemeral_root
 
 
+def sync_shared_learning_state(work_dir: Path, state_root: Path, track: str):
+    if track != "training":
+        return
+
+    phage_dir = work_dir / ".phage"
+    local_learnings = phage_dir / "learnings.md"
+    if not local_learnings.exists():
+        return
+
+    shared_dir = state_root / "shared"
+    shared_dir.mkdir(parents=True, exist_ok=True)
+    merge_markdown_sections(
+        shared_dir / "learnings.md",
+        local_learnings.read_text(encoding="utf-8"),
+        "## [",
+    )
+
+
 def record_checkpoint(run_dir: Path, block_number: int, state: dict):
     campaign_state_root = run_dir / "campaign-state"
     checkpoint_dir = run_dir / "checkpoints"
@@ -532,8 +596,9 @@ def recover_campaign_state(run_dir: Path, state: dict):
     campaign_state_root = run_dir / "campaign-state"
 
     if checkpoint_block == 0:
-        if campaign_state_root.exists():
-            shutil.rmtree(campaign_state_root)
+        # Before the first checkpoint there is no durable restore point.
+        # Preserve any in-progress learned state across resume instead of
+        # wiping campaign-state on every restart.
         (campaign_state_root / "shared").mkdir(parents=True, exist_ok=True)
         return
 
@@ -612,6 +677,7 @@ def execute_episode(run_dir: Path, run_id: str, episode: dict, timeout_min: int)
             break
         print(f"  [RETRY] {episode['episode_id']} retrying once after transient failure...")
 
+    sync_shared_learning_state(work_dir, state_root, episode["track"])
     shared_state_hash_after = hash_tree(state_root)
     status = "completed" if final_result.get("success") and has_required_artifacts(work_dir) else "failed"
 

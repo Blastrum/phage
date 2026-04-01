@@ -30,6 +30,11 @@ BENCHMARK_DIR = Path(__file__).resolve().parent
 TASKS_DIR = BENCHMARK_DIR / "tasks"
 RESULTS_DIR = REPO_ROOT / "results" / "runs"
 ADAPTERS_DIR = REPO_ROOT / "adapters" / "claude-code"
+CLAUDE_BENCHMARK_SETTINGS = (
+    Path(os.environ["CLAUDE_BENCHMARK_SETTINGS"])
+    if os.environ.get("CLAUDE_BENCHMARK_SETTINGS")
+    else Path.home() / ".codex" / "tmp" / "claude-benchmark-settings.json"
+)
 
 MANDATORY_TASKS = [1, 2, 3, 4, 6]  # 5-task Extended Twin Run
 ALL_TASKS = [1, 2, 3, 4, 5, 6]
@@ -199,6 +204,8 @@ def run_spec_task(
             "--dangerously-skip-permissions",  # Unattended execution
             "-p", f"/{skill_name} {spec_path}",
         ]
+        if CLAUDE_BENCHMARK_SETTINGS.exists():
+            cmd[1:1] = ["--settings", str(CLAUDE_BENCHMARK_SETTINGS)]
 
         # Use Popen for live heartbeat output during execution
         run_id_label = (
