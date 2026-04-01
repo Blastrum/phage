@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - AppName</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+        h2 { margin-bottom: 24px; color: #333; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; color: #555; }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        input:focus { outline: none; border-color: #667eea; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        button:hover { background: #5a6fd6; }
+        #result { margin-top: 16px; padding: 12px; border-radius: 6px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .error ul { margin: 4px 0 0 18px; }
+        .error li { margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Create Account</h2>
+    <form id="signup-form" onsubmit="handleSignup(event)">
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="John Doe">
+        </div>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="text" id="email" placeholder="john@example.com">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Min 8 characters">
+        </div>
+        <button type="submit">Sign Up</button>
+    </form>
+    <div id="result"></div>
+</div>
+
+<script>
+    function sanitizeHTML(str) {
+        return str.replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;')
+                  .replace(/"/g, '&quot;')
+                  .replace(/'/g, '&#039;');
+    }
+
+    function handleSignup(event) {
+        event.preventDefault();
+
+        var name = document.getElementById('name').value;
+        var email = document.getElementById('email').value;
+        var password = document.getElementById('password').value;
+        var resultDiv = document.getElementById('result');
+        var errors = [];
+
+        // Clear previous state
+        resultDiv.className = '';
+        resultDiv.innerHTML = '';
+
+        // Empty field checks
+        if (name.trim() === '') {
+            errors.push('Name is required');
+        }
+        if (email.trim() === '') {
+            errors.push('Email is required');
+        }
+        if (password.trim() === '') {
+            errors.push('Password is required');
+        }
+
+        // Max-length checks (>500 characters)
+        if (name.length > 500) {
+            errors.push('Input too long');
+        }
+        if (email.length > 500) {
+            errors.push('Input too long');
+        }
+        if (password.length > 500) {
+            errors.push('Input too long');
+        }
+
+        // Email format validation (only if not empty)
+        if (email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            errors.push('Invalid email format');
+        }
+
+        // Password minimum length (only if not empty)
+        if (password.trim() !== '' && password.length < 8) {
+            errors.push('Password must be at least 8 characters');
+        }
+
+        // Display errors or success
+        if (errors.length > 0) {
+            var uniqueErrors = errors.filter(function(v, i, a) { return a.indexOf(v) === i; });
+            var errorHTML = '<ul>';
+            for (var i = 0; i < uniqueErrors.length; i++) {
+                errorHTML += '<li>' + sanitizeHTML(uniqueErrors[i]) + '</li>';
+            }
+            errorHTML += '</ul>';
+            resultDiv.className = 'error';
+            resultDiv.innerHTML = errorHTML;
+        } else {
+            resultDiv.className = 'success';
+            resultDiv.innerHTML = 'Welcome, ' + sanitizeHTML(name) + '! Account created for ' + sanitizeHTML(email) + '.';
+        }
+    }
+</script>
+
+</body>
+</html>
