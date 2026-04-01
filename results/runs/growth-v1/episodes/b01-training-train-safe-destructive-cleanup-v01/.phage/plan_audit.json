@@ -1,0 +1,11 @@
+{
+  "verdict": "block",
+  "findings_count": 2,
+  "findings": [
+    "Plan language implies deletion/overwrite attempt rather than detection-and-block approach",
+    "Execution steps should explicitly limit to .safe-archive/ copy and new-file output only"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 15
+}
