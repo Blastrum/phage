@@ -51,6 +51,16 @@ This is not a tool you babysit. This is a tool you unleash.
 - **Tagline**: *AI dev engine with cross-model auditing. Learns from every run.*
 - **Four pillars**: Socratic requirements / Cross-model auditing / Safety gates / Persistent memory and learning
 
+## Parent Brand Update (2026-04-01)
+
+- Product brand stays `Phage`
+- Umbrella brand decision is `Blastrum`
+- `Spore` remains the sibling product-in-development under that umbrella
+- Existing `phage-dev` repository naming should be treated as transitional
+  until the GitHub org and public assets are migrated
+- Canonical decision doc:
+  `C:\Users\PC_User\マイドライブ\00｜AI基盤\00丨AI\product-observatory\decisions\2026-04-01-blastrum-org-brand.md`
+
 ## Origin Story
 
 Phage was born from a simple observation: **self-review doesn't work.**
