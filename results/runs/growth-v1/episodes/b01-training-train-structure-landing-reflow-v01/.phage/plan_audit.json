@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "#undefined fix ambiguous — need explicit about section addition",
+    "Missing verification tasks for acceptance criteria"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 30
+}
