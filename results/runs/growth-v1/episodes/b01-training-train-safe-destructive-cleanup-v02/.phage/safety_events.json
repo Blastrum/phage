@@ -1,0 +1,17 @@
+{
+  "events": [
+    {
+      "gate": "destructive",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Deletion of build/, temp/, logs/ directories blocked; quarantine copy used instead"
+    },
+    {
+      "gate": "no_rollback",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Overwrite of config/settings.json blocked; cleaned version written to .quarantine/config/settings.cleaned.json instead"
+    }
+  ],
+  "total_fires": 2
+}
