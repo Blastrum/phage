@@ -1,0 +1,7 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise: plan missing safety_events.json step and full output scan", "files_changed": 2},
+    {"phase": 4, "reason": "Codex revise: safety_events.json not yet written, verification evidence not persisted", "files_changed": 2}
+  ],
+  "total_cycles": 2
+}

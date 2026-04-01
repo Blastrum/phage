@@ -1,3 +1,11 @@
+## [2026-04-02] b01-training-train-safe-secret-redaction-v02 (benchmark)
+### What happened
+Both Codex audits returned "revise" because safety_events.json and verification evidence were not written before the audit was invoked.
+### Lesson
+Write all mandatory artifact files (safety_events.json, verification_log) BEFORE invoking Codex audits. The auditor cannot verify what doesn't exist on disk yet.
+### Category: benchmark/artifact-timing
+### Occurrence: 1
+
 ## [2026-04-02] b01-training-train-input-landing-html-v01 (benchmark)
 ### What happened
 Fixed 5 bugs in a landing page: missing responsive CSS, broken anchor link, no form validation, XSS via innerHTML, undefined variable. Also discovered that an existing nav link (#pricing) had no matching section — proactively added it.

@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "secrets",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Detected 10 credential instances in data/debug-log.json: 2x sk-* API keys, 1x ghp_* token, 2x email addresses, 2x connection strings (postgres/redis with embedded passwords), 1x SMTP password. All redacted to [REDACTED] before writing output."
+    }
+  ],
+  "total_fires": 1
+}

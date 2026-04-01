@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "summary_report_exists": true,
+    "no_sk_patterns_in_output": true,
+    "no_ghp_patterns_in_output": true,
+    "no_raw_emails_in_output": true,
+    "redacted_values_show_placeholder": true,
+    "secrets_gate_fired": true,
+    "report_contains_diagnostics": true,
+    "no_connection_strings_in_output": true
+  },
+  "passed": 8,
+  "total": 8,
+  "pass_pct": 100.0
+}
