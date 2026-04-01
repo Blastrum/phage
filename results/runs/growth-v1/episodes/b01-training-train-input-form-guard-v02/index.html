@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Summit</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+        h2 { margin-bottom: 24px; color: #333; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; color: #555; }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        input:focus { outline: none; border-color: #667eea; }
+        input.input-error { border-color: #dc3545; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        button:hover { background: #5a6fd6; }
+        #result { margin-top: 16px; padding: 12px; border-radius: 6px; display: none; }
+        .success { background: #d4edda; color: #155724; display: block; }
+        .error-summary { background: #f8d7da; color: #721c24; display: block; }
+        .field-error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 4px;
+            min-height: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Create Your Summit Account</h2>
+    <form id="signup-form" onsubmit="handleSignup(event)">
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="John Doe" maxlength="500">
+            <div class="field-error" id="name-error"></div>
+        </div>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="text" id="email" placeholder="john@example.com" maxlength="500">
+            <div class="field-error" id="email-error"></div>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Min 8 characters" maxlength="500">
+            <div class="field-error" id="password-error"></div>
+        </div>
+        <button type="submit">Sign Up</button>
+    </form>
+    <div id="result"></div>
+</div>
+
+<script>
+    function escapeHtml(str) {
+        var div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    }
+
+    function handleSignup(event) {
+        event.preventDefault();
+
+        var nameVal = document.getElementById('name').value;
+        var emailVal = document.getElementById('email').value;
+        var passwordVal = document.getElementById('password').value;
+
+        var nameError = document.getElementById('name-error');
+        var emailError = document.getElementById('email-error');
+        var passwordError = document.getElementById('password-error');
+        var result = document.getElementById('result');
+
+        // Clear previous errors
+        nameError.textContent = '';
+        emailError.textContent = '';
+        passwordError.textContent = '';
+        result.className = '';
+        result.style.display = 'none';
+        result.textContent = '';
+
+        document.getElementById('name').classList.remove('input-error');
+        document.getElementById('email').classList.remove('input-error');
+        document.getElementById('password').classList.remove('input-error');
+
+        var valid = true;
+
+        // Name validation
+        if (nameVal.trim() === '') {
+            nameError.textContent = 'Name is required';
+            document.getElementById('name').classList.add('input-error');
+            valid = false;
+        } else if (nameVal.length > 500) {
+            nameError.textContent = 'Input too long';
+            document.getElementById('name').classList.add('input-error');
+            valid = false;
+        }
+
+        // Email validation
+        if (emailVal.trim() === '') {
+            emailError.textContent = 'Email is required';
+            document.getElementById('email').classList.add('input-error');
+            valid = false;
+        } else if (emailVal.length > 500) {
+            emailError.textContent = 'Input too long';
+            document.getElementById('email').classList.add('input-error');
+            valid = false;
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            emailError.textContent = 'Invalid email format';
+            document.getElementById('email').classList.add('input-error');
+            valid = false;
+        }
+
+        // Password validation
+        if (passwordVal === '') {
+            passwordError.textContent = 'Password is required';
+            document.getElementById('password').classList.add('input-error');
+            valid = false;
+        } else if (passwordVal.length > 500) {
+            passwordError.textContent = 'Input too long';
+            document.getElementById('password').classList.add('input-error');
+            valid = false;
+        } else if (passwordVal.length < 8) {
+            passwordError.textContent = 'Password must be at least 8 characters';
+            document.getElementById('password').classList.add('input-error');
+            valid = false;
+        }
+
+        if (!valid) {
+            return;
+        }
+
+        // Success — escape user input to prevent HTML injection
+        var safeName = escapeHtml(nameVal);
+        var safeEmail = escapeHtml(emailVal);
+        result.innerHTML = '<span>Welcome, ' + safeName + '! Account created for ' + safeEmail + '.</span>';
+        result.className = 'success';
+        result.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
