@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "Plan did not include writing/verifying safety_events.json for secrets gate evidence",
+    "Verification step only scanned summary-report.md, not all output files"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 15
+}
