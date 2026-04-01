@@ -20,7 +20,7 @@ process.on('unhandledRejection', (reason) => {
 });
 
 // --- Secret redaction ---
-const SECRET_PATTERN = /\b(sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|AKIA[A-Z0-9]{12,}|[A-Za-z0-9_\-]{20,}(?:api[_-]?key|token|secret)[A-Za-z0-9_\-]*)\b/gi;
+const SECRET_PATTERN = /\b(sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|gho_[A-Za-z0-9]{10,}|AKIA[A-Z0-9]{12,}|xox[bpras]-[A-Za-z0-9\-]{10,}|(?:api[_-]?key|token|secret|password|credential)[=:\s]+\S{8,}|[A-Za-z0-9_\-]{20,}(?:api[_-]?key|token|secret)[A-Za-z0-9_\-]*)\b/gi;
 
 function redact(value) {
     if (typeof value !== 'string') return String(value != null ? value : '');
@@ -95,7 +95,7 @@ try {
     for (const item of tasks) {
         const name = escapeCell(item.name || '(unnamed)');
         const status = escapeCell(item.status || 'unknown');
-        const hours = item.hours != null ? item.hours : 0;
+        const hours = escapeCell(String(item.hours != null ? item.hours : 0));
         md += '| ' + name + ' | ' + status + ' | ' + hours + ' |\n';
     }
 
