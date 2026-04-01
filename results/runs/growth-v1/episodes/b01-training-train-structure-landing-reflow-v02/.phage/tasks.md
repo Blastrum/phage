@@ -6,4 +6,4 @@
 - [x] Task 4: Add form validation (empty field checks, email format, visible DOM errors)
 - [x] Task 5: Fix XSS — replace innerHTML with textContent-based output
 - [x] Task 6: Fix undefined `submissionTimestamp` variable
-- [ ] Task 7: Git commit all changes
+- [x] Task 7: Git commit all changes
