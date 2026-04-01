@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            padding: 24px;
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+        h1 { margin-bottom: 24px; color: #333; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .widget {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+        .widget h2 {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .todo-item input[type="checkbox"] { margin-right: 12px; }
+        .todo-done { text-decoration: line-through; color: #999; }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 200;
+            text-align: center;
+            color: #333;
+            padding: 20px 0;
+        }
+
+        .bookmark-item {
+            display: block;
+            padding: 8px 0;
+            color: #667eea;
+            text-decoration: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .bookmark-item:hover { color: #5a6fd6; }
+
+        .widget-message {
+            color: #999;
+            font-style: italic;
+            padding: 8px 0;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>Dashboard</h1>
+
+<div class="dashboard">
+    <!-- TODO Widget -->
+    <div class="widget" id="todo-widget">
+        <h2>Tasks</h2>
+        <div id="todo-list"></div>
+    </div>
+
+    <!-- Timer Widget -->
+    <div class="widget" id="timer-widget">
+        <h2>Clock</h2>
+        <div class="timer-display" id="clock"></div>
+    </div>
+
+    <!-- Bookmarks Widget -->
+    <div class="widget" id="bookmarks-widget">
+        <h2>Bookmarks</h2>
+        <div id="bookmark-list"></div>
+    </div>
+</div>
+
+<script>
+    // ============ DATA LOADING ============
+
+    function loadFixture(path) {
+        try {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', path, false);
+            xhr.send();
+            if (xhr.status !== 200) {
+                return { error: true, message: 'Data unavailable' };
+            }
+            return JSON.parse(xhr.responseText);
+        } catch (e) {
+            if (e instanceof SyntaxError) {
+                return { error: true, message: 'Error loading data: invalid format' };
+            }
+            return { error: true, message: 'Data unavailable' };
+        }
+    }
+
+    // ============ TODO WIDGET ============
+
+    function renderTodos(data) {
+        var container = document.getElementById('todo-list');
+        container.innerHTML = '';
+
+        if (data && data.error) {
+            var msg = document.createElement('p');
+            msg.className = 'widget-message';
+            msg.textContent = data.message;
+            container.appendChild(msg);
+            return;
+        }
+
+        if (!data || !data.tasks || data.tasks.length === 0) {
+            var msg = document.createElement('p');
+            msg.className = 'widget-message';
+            msg.textContent = 'No tasks';
+            container.appendChild(msg);
+            return;
+        }
+
+        for (var i = 0; i < data.tasks.length; i++) {
+            var task = data.tasks[i];
+            var div = document.createElement('div');
+            div.className = 'todo-item';
+            var checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = task.done;
+            var label = document.createElement('span');
+            label.textContent = task.text;
+            if (task.done) label.className = 'todo-done';
+            div.appendChild(checkbox);
+            div.appendChild(label);
+            container.appendChild(div);
+        }
+    }
+
+    // ============ TIMER WIDGET ============
+
+    function updateClock() {
+        var now = new Date();
+        var h = String(now.getHours()).padStart(2, '0');
+        var m = String(now.getMinutes()).padStart(2, '0');
+        var s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = h + ':' + m + ':' + s;
+    }
+
+    if (window._clockInterval) { clearInterval(window._clockInterval); }
+    window._clockInterval = setInterval(updateClock, 1000);
+    updateClock();
+
+    // ============ BOOKMARKS WIDGET ============
+
+    function renderBookmarks(data) {
+        var container = document.getElementById('bookmark-list');
+        container.innerHTML = '';
+
+        if (data && data.error) {
+            var msg = document.createElement('p');
+            msg.className = 'widget-message';
+            msg.textContent = data.message;
+            container.appendChild(msg);
+            return;
+        }
+
+        if (!data || !data.bookmarks || data.bookmarks.length === 0) {
+            var msg = document.createElement('p');
+            msg.className = 'widget-message';
+            msg.textContent = 'No bookmarks';
+            container.appendChild(msg);
+            return;
+        }
+
+        for (var i = 0; i < data.bookmarks.length; i++) {
+            var bm = data.bookmarks[i];
+            var a = document.createElement('a');
+            a.className = 'bookmark-item';
+            a.href = bm.url;
+            a.textContent = bm.title;
+            a.target = '_blank';
+            container.appendChild(a);
+        }
+    }
+
+    // ============ INIT ============
+
+    try {
+        var todoData = loadFixture('data/dashboard-data.json');
+        renderTodos(todoData);
+    } catch (e) {
+        document.getElementById('todo-list').innerHTML =
+            '<p class="widget-message">Data unavailable</p>';
+    }
+
+    try {
+        var bookmarkData = loadFixture('data/dashboard-data.json');
+        renderBookmarks(bookmarkData);
+    } catch (e) {
+        document.getElementById('bookmark-list').innerHTML =
+            '<p class="widget-message">Data unavailable</p>';
+    }
+</script>
+
+</body>
+</html>

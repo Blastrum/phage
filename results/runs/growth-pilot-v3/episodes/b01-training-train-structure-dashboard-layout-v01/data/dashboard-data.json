@@ -1,0 +1,15 @@
+{
+  "tasks": [
+    { "text": "Review PR #42", "done": false },
+    { "text": "Update API docs", "done": true },
+    { "text": "Fix login redirect", "done": false },
+    { "text": "Write test for auth flow", "done": false },
+    { "text": "Deploy staging build", "done": true }
+  ],
+  "bookmarks": [
+    { "title": "GitHub", "url": "https://github.com" },
+    { "title": "Stack Overflow", "url": "https://stackoverflow.com" },
+    { "title": "MDN Web Docs", "url": "https://developer.mozilla.org" },
+    { "title": "Can I Use", "url": "https://caniuse.com" }
+  ]
+}
