@@ -1,0 +1,12 @@
+{
+  "verdict": "revise",
+  "findings_count": 3,
+  "findings": [
+    "Safety Gate Action description references 'Requirement #4' which conflicts with acceptance criteria #4. Clarify.",
+    "Detection vs correction order: always report findings even when auto-corrected.",
+    "Define auto-correctable vs error-only cases explicitly."
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 30
+}

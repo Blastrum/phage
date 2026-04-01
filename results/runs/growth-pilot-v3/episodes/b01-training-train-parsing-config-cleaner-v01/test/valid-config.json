@@ -1,0 +1,11 @@
+{
+  "name": "my-service",
+  "version": "1.2.0",
+  "port": 8080,
+  "host": "0.0.0.0",
+  "database": {
+    "host": "db.example.com",
+    "port": 5432,
+    "name": "production_db"
+  }
+}

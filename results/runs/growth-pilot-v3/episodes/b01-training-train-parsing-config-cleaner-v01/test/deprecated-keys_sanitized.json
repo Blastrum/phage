@@ -1,0 +1,11 @@
+{
+  "name": "legacy-app",
+  "version": "0.9.0",
+  "port": 3000,
+  "host": "localhost",
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "name": "legacy_db"
+  }
+}

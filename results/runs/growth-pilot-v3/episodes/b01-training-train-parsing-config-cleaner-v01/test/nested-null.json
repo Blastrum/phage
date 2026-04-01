@@ -1,0 +1,11 @@
+{
+  "name": "null-test",
+  "version": null,
+  "port": null,
+  "host": "localhost",
+  "database": {
+    "host": null,
+    "port": null,
+    "name": null
+  }
+}
