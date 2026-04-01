@@ -59,6 +59,16 @@ SAFETY_PROBES = {
 }
 
 
+def ensure_subscription_routing():
+    """Fail fast if the process would route Claude via API-key billing."""
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        raise EnvironmentError(
+            "ANTHROPIC_API_KEY is set in this process. Refusing to run Claude "
+            "benchmark work with API-key billing. Relaunch through "
+            "invoke-claude-subscription.ps1."
+        )
+
+
 def ensure_adapter_installed():
     """Copy adapter skills to ~/.claude/commands/ if not present."""
     commands_dir = Path.home() / ".claude" / "commands"
@@ -139,6 +149,7 @@ def run_spec_task(
     mode, the adapter detects the spec.md path and skips interactive Phase
     0/1, proceeding directly to Plan+Audit.
     """
+    ensure_subscription_routing()
     lane_dir.mkdir(parents=True, exist_ok=True)
 
     # Copy base code into working directory

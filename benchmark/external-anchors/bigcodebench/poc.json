@@ -1,0 +1,21 @@
+{
+  "provider": "bigcodebench",
+  "status": "pass",
+  "task_id": "BigCodeBench/19",
+  "subset": "hard",
+  "split": "instruct",
+  "entry_point": "task_func",
+  "policy": {
+    "no_network_at_eval": true,
+    "official_checker": "docker:bigcodebench/bigcodebench-evaluate:latest",
+    "calibrated": false
+  },
+  "notes": [
+    "PoC uses one official task only.",
+    "Full external-anchor pack is frozen only after this PoC passes."
+  ],
+  "last_run_id": "bigcodebench-poc-v5",
+  "completed_at": "2026-04-01T17:43:29.664491+00:00",
+  "evidence_file": "results\\evidence\\bigcodebench-poc.json",
+  "artifact_root": "results\\runs\\bigcodebench-poc-v5"
+}

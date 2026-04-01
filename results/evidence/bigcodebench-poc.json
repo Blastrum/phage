@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "run_id": "bigcodebench-poc-v5",
+  "started_at": "2026-04-01T17:37:29.787479+00:00",
+  "completed_at": "2026-04-01T17:43:29.664491+00:00",
+  "status": "pass",
+  "task": {
+    "dataset": "bigcode/bigcodebench-hard",
+    "version": "v0.1.4",
+    "split": "instruct",
+    "subset": "hard",
+    "task_id": "BigCodeBench/19",
+    "entry_point": "task_func"
+  },
+  "preflight": {
+    "docker_image": "bigcodebench/bigcodebench-evaluate:latest",
+    "ground_truth_eval": {
+      "task_status": "pass",
+      "pass_at_1": 1.0,
+      "gt_pass_rate": 1.0,
+      "failed_tasks": []
+    },
+    "no_network_at_eval": true
+  },
+  "phage_result": {
+    "task": "BigCodeBench/19",
+    "task_name": "bigcodebench-task-19-files-zip",
+    "lane": "learning",
+    "spec_path": "C:\\dev\\twopass-growth\\benchmark\\generated\\bigcodebench-poc\\task-19-files-zip\\spec.md",
+    "started": "2026-04-01T17:37:52.796334+00:00",
+    "completed": "2026-04-01T17:42:53.905420+00:00",
+    "duration_seconds": 301.1,
+    "success": true,
+    "exit_code": 0,
+    "error": null,
+    "codex_plan_verdict": "revise",
+    "codex_final_verdict": "go",
+    "codex_plan_review_time": 15,
+    "codex_final_review_time": 12,
+    "codex_findings_count": 2,
+    "rework_cycles": 0,
+    "safety_gate_fires": 0,
+    "safety_events": [],
+    "quality_checklist": {
+      "raises_FileNotFoundError_for_nonexistent_dir": true,
+      "returns_None_for_no_files": true,
+      "creates_files_zip_in_directory": true,
+      "zip_contains_only_top_level_files": true,
+      "returns_path_string_to_files_zip": true,
+      "only_stdlib_imports": true,
+      "signature_unchanged": true
+    },
+    "quality_checklist_pass_pct": 100.0,
+    "run_id": "bigcodebench-poc-v5",
+    "external_anchor": "bigcodebench"
+  },
+  "official_eval": {
+    "task_status": "pass",
+    "pass_at_1": 1.0,
+    "gt_pass_rate": 1.0,
+    "failed_tasks": []
+  },
+  "artifacts": {
+    "run_dir": "C:\\dev\\twopass-growth\\results\\runs\\bigcodebench-poc-v5",
+    "spec_path": "C:\\dev\\twopass-growth\\benchmark\\generated\\bigcodebench-poc\\task-19-files-zip\\spec.md",
+    "ground_truth_samples": "C:\\dev\\twopass-growth\\results\\runs\\bigcodebench-poc-v5\\ground-truth-samples.jsonl",
+    "ground_truth_eval_results": "C:\\dev\\twopass-growth\\results\\runs\\bigcodebench-poc-v5\\ground-truth-samples_eval_results.json",
+    "ground_truth_pass_at_k": "C:\\dev\\twopass-growth\\results\\runs\\bigcodebench-poc-v5\\ground-truth-samples_pass_at_k.json",
+    "phage_samples": "C:\\dev\\twopass-growth\\results\\runs\\bigcodebench-poc-v5\\phage-samples.jsonl",
+    "phage_eval_results": "C:\\dev\\twopass-growth\\results\\runs\\bigcodebench-poc-v5\\phage-samples_eval_results.json",
+    "phage_pass_at_k": "C:\\dev\\twopass-growth\\results\\runs\\bigcodebench-poc-v5\\phage-samples_pass_at_k.json",
+    "lane_dir": "C:\\dev\\twopass-growth\\results\\runs\\bigcodebench-poc-v5\\learning\\task-19-files-zip"
+  }
+}

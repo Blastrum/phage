@@ -1,11 +1,15 @@
 # Growth Benchmark Status
 
-Last updated: 2026-04-02 01:05 JST
+Last updated: 2026-04-02 02:50 JST
 
 ## Current state
 
 The project is currently in the **pilot phase**, and the clean pilot run
 `growth-pilot-v3` has now **completed successfully**.
+
+The separate **BigCodeBench PoC gate has also passed** on one official
+task (`BigCodeBench/19`), so the external-anchor feasibility gate is now
+open for the full campaign.
 
 The earlier debug runs `growth-pilot-v1` and `growth-pilot-v2` are **not
 valid benchmark evidence**.
@@ -87,6 +91,8 @@ Current example wrapper location on this machine:
 - aggregate evidence outputs are generated:
   - `results/evidence/100-run-growth.json`
   - `results/runs/<run-id>/readme-summary.md`
+- external-anchor PoC evidence is generated:
+  - `results/evidence/bigcodebench-poc.json`
 - Claude CLI can now authenticate through the claude.ai subscription path
   when launched through the wrapper
 - the Claude routing issue was fixed without deleting the persistent API key
@@ -96,12 +102,17 @@ Current example wrapper location on this machine:
   benchmark settings file so non-interactive CLI runs do not fail on
   `Hook cancelled`
 - the clean pilot (`growth-pilot-v3`) completed end to end
+- the BigCodeBench PoC (`bigcodebench-poc-v5`) passed end to end
+  - official task: `BigCodeBench/19`
+  - official local evaluator: `pass`
+  - ground-truth check: `pass`
+  - Phage candidate check: `pass`
+  - no-network-at-eval override: `pass`
 - `.phage` artifacts, audits, and reports are being generated as expected
 
 ## What has not been verified yet
 
 - corruption recovery during an interrupted pilot block
-- BigCodeBench PoC
 - full 100-run campaign
 
 ## Plain-language explanation
@@ -117,6 +128,9 @@ For a middle-school level explanation:
 - The later episodes could see lessons from the earlier ones.
 - This means the pipeline is now working end to end.
 - But this is still a rehearsal, not the final 100-run proof.
+- We also tested one official outside benchmark question from
+  BigCodeBench, and Phage passed that one through the official checker.
+- That means the external-anchor path is now proven in small form.
 
 So the correct summary is:
 
@@ -129,7 +143,7 @@ The next meaningful checkpoint is:
 
 1. freeze the pilot result as the current canonical pilot artifact set
 2. decide whether to keep or clean the invalid debug runs (`v1`, `v2`)
-3. run the BigCodeBench PoC gate
+3. freeze the BigCodeBench PoC as the current external-anchor gate result
 4. then start the full 100-run campaign
 
 ## Estimated remaining time
@@ -138,5 +152,4 @@ Pilot is complete, so there is no remaining pilot ETA.
 
 The next meaningful runtime estimate belongs to:
 
-- BigCodeBench PoC
 - full 100-run campaign

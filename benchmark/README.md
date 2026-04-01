@@ -18,6 +18,9 @@ python run_growth.py --validate-only
 # Growth benchmark: run pilot or a foreground block
 python run_growth.py --run-id growth-pilot-v1 --pilot
 python run_growth.py --run-id growth-v1 --block 1
+
+# External anchor PoC: one-task BigCodeBench gate
+python run_bigcodebench_poc.py --run-id bigcodebench-poc-v1
 ```
 
 ## Tasks
@@ -39,5 +42,7 @@ Curated snapshots are published to `../results/latest/`.
 Growth campaign outputs live under `../results/runs/<run-id>/`.
 Canonical aggregate evidence is written to
 `../results/evidence/100-run-growth.json`.
+BigCodeBench PoC evidence is written to
+`../results/evidence/bigcodebench-poc.json`.
 Current growth-campaign progress is summarized in
 `../docs/GROWTH_STATUS.md`.
