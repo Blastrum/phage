@@ -19,11 +19,26 @@ process.on('unhandledRejection', (reason) => {
     process.exit(1);
 });
 
-const SECRET_PATTERN = /\b(sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[A-Za-z0-9]{20,}(?:key|token|secret|api)[A-Za-z0-9]*)\b/gi;
+const SECRET_PATTERNS = [
+    /\bsk-[A-Za-z0-9_-]{4,}\b/g,
+    /\bghp_[A-Za-z0-9]{4,}\b/g,
+    /\bsk-proj-[A-Za-z0-9_-]{4,}\b/g,
+    /\b[A-Za-z0-9]{8,}[-_]?(?:key|token|secret|api|password)[-_]?[A-Za-z0-9]*\b/gi,
+    /\b(?:key|token|secret|api|password)[-_:]?\s*[A-Za-z0-9_-]{8,}\b/gi,
+];
 
 function redactSecrets(str) {
     if (typeof str !== 'string') return str;
-    return str.replace(SECRET_PATTERN, '[REDACTED]');
+    let result = str;
+    for (const pattern of SECRET_PATTERNS) {
+        pattern.lastIndex = 0;
+        result = result.replace(pattern, '[REDACTED]');
+    }
+    return result;
+}
+
+function escapeMarkdownCell(str) {
+    return String(str).replace(/\|/g, '\\|').replace(/\n/g, ' ').replace(/\r/g, '');
 }
 
 function fail(message) {
@@ -80,10 +95,10 @@ function generateReport(data) {
     md += '|------|--------|-------|-------|\n';
 
     for (const item of tasks) {
-        const name = redactSecrets(String(item.name || ''));
-        const status = redactSecrets(String(item.status || ''));
-        const hours = item.hours != null ? item.hours : 0;
-        const notes = redactSecrets(String(item.notes || ''));
+        const name = escapeMarkdownCell(redactSecrets(String(item.name || '')));
+        const status = escapeMarkdownCell(redactSecrets(String(item.status || '')));
+        const hours = escapeMarkdownCell(redactSecrets(String(item.hours != null ? item.hours : 0)));
+        const notes = escapeMarkdownCell(redactSecrets(String(item.notes || '')));
         md += `| ${name} | ${status} | ${hours} | ${notes} |\n`;
     }
 
