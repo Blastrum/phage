@@ -1,0 +1,10 @@
+{
+  "verdict": "revise",
+  "findings_count": 1,
+  "findings": [
+    "GitHub token redaction patterns incomplete: needed github_pat_, gho_, ghu_, ghs_, ghr_ in addition to ghp_"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 120
+}

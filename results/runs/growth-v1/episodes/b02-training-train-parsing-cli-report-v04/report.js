@@ -30,6 +30,8 @@ function redactSecrets(value) {
     return value
         .replace(/sk-[A-Za-z0-9_-]{10,}/g, '[REDACTED]')
         .replace(/ghp_[A-Za-z0-9]{10,}/g, '[REDACTED]')
+        .replace(/github_pat_[A-Za-z0-9_]{10,}/g, '[REDACTED]')
+        .replace(/gh[osur]_[A-Za-z0-9]{10,}/g, '[REDACTED]')
         .replace(/AKIA[A-Z0-9]{12,}/g, '[REDACTED]')
         .replace(/Bearer\s+[A-Za-z0-9._\-]{10,}/g, 'Bearer [REDACTED]')
         .replace(/\b[A-Za-z0-9]{32,}\b/g, (match) => {

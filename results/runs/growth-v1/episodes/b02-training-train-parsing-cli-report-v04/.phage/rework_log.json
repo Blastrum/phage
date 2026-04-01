@@ -1,0 +1,7 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise: empty input handling + top-level error handler", "files_changed": 1},
+    {"phase": 4, "reason": "Codex revise: expand GitHub token redaction patterns", "files_changed": 1}
+  ],
+  "total_cycles": 2
+}
