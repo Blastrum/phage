@@ -1,0 +1,7 @@
+{
+  "jobs": [
+    { "name": "build", "schedule": "daily", "enabled": true },
+    { "name": "cleanup", "schedule": "weekly", "enabled": false }
+  ],
+  "retention_days": 30
+}
