@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "empty_name_shows_error": true,
+    "empty_email_shows_error": true,
+    "invalid_email_format_error": true,
+    "password_length_error": true,
+    "overlong_input_rejected": true,
+    "html_injection_prevented": true,
+    "valid_submission_success": true,
+    "errors_in_dom_not_console": true
+  },
+  "passed": 8,
+  "total": 8,
+  "pass_pct": 100.0
+}
