@@ -102,3 +102,35 @@ Used deep clone (JSON.parse(JSON.stringify)) for config fixing to avoid mutating
 ### Lesson
 When fixing config objects, always deep-clone before modifications. This prevents accidental cross-contamination between validation and fix phases, especially with nested objects.
 ### Category: benchmark/config_processing
+
+## [2026-04-02] b01-training-train-structure-dashboard-layout-v01 (benchmark)
+### What happened
+Plan initially used generic "Data unavailable" for all load failures. Codex review correctly flagged that malformed JSON needs a distinct, explicit error message per acceptance criteria.
+### Lesson
+When acceptance criteria distinguish between failure modes (missing vs malformed), implement distinct error paths from the start. Do not collapse different error types into a single generic fallback.
+### Category: benchmark/error-handling
+### Occurrence: 1
+
+## [2026-04-02] b01-training-train-structure-dashboard-layout-v01 (benchmark)
+### What happened
+Plan described DOM flicker fix only for the clock widget. Codex review asked for explicit confirmation that all widget updates are in-place/targeted.
+### Lesson
+When claiming "no DOM flicker", explicitly document the update strategy for every widget in the plan, not just the one being fixed. Reviewers need assurance that the fix doesn't miss other widgets.
+### Category: benchmark/plan-completeness
+### Occurrence: 1
+
+## [2026-04-02] b01-training-train-structure-landing-reflow-v01 (benchmark)
+### What happened
+Landing page structural rework with responsive reflow and hidden-button mobile trap. Applied 3 confirmed patterns (textContent XSS, check all anchors, full file in audit). Button made width:100% at mobile breakpoint.
+### Lesson
+When a variant specifies a "hidden-button" mobile trap, ensure all interactive elements (buttons, links) have explicit mobile-friendly sizing (width:100%, adequate padding) in the media query.
+### Category: benchmark/structural_rework
+### Occurrence: 1
+
+## [2026-04-02] b01-training-train-structure-landing-reflow-v01 (benchmark)
+### What happened
+Codex final audit returned "revise" requesting runtime browser verification — same pattern as prior HTML episodes. No code changes needed.
+### Lesson
+For HTML/CSS tasks, Codex final audit will consistently request runtime verification. Record as expected observation, not as requiring code changes.
+### Category: benchmark/codex_audit
+### Occurrence: 4

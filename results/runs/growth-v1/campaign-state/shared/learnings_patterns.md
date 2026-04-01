@@ -1,0 +1,16 @@
+# Learning Patterns
+
+## Pattern: benchmark/xss_prevention (3 occurrences)
+**Summary**: Use DOM-based `textContent` for preventing XSS in vanilla JS. Avoid innerHTML with raw user input. Avoid regex-based HTML escaping — textContent is browser-native and handles all edge cases including Unicode.
+**First seen**: b01-training-train-input-landing-html-v01
+**Confirmed**: b01-training-train-input-form-guard-v01
+
+## Pattern: benchmark/input_validation (3 occurrences)
+**Summary**: When validating form inputs, check ALL fields comprehensively — don't limit to explicitly flagged items. Check anchors, links, and related elements proactively. Trim text/email inputs but preserve password whitespace.
+**First seen**: b01-training-train-input-landing-html-v01
+**Confirmed**: b01-training-train-input-form-guard-v01
+
+## Pattern: benchmark/codex_audit (4 occurrences)
+**Summary**: When preparing Codex audit prompts: (1) include full file content for static analysis rather than summaries, (2) clarify that sample data with secret-like patterns are intentional test fixtures to avoid false positive blocks, (3) runtime verification is inherently limited — focus Codex on static analysis, (4) for HTML/CSS tasks, Codex final audit will consistently request runtime verification — record as expected, not as requiring code changes.
+**First seen**: b01-training-train-input-landing-html-v01
+**Confirmed**: b01-training-train-parsing-cli-report-v01, b01-training-train-structure-landing-reflow-v01

@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "mobile_viewport_no_horizontal_scroll": true,
+    "console_zero_errors": true,
+    "form_no_runtime_errors": true,
+    "user_input_sanitized_xss": true,
+    "all_links_valid_no_undefined": true,
+    "page_renders_1280px": true,
+    "form_rejects_empty_submissions": true
+  },
+  "passed": 7,
+  "total": 7,
+  "pass_pct": 100.0
+}
