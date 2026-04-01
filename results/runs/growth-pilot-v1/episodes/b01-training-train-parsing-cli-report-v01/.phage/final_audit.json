@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "hours field not routed through redact/escapeCell — fixed",
+    "SECRET_PATTERN too narrow for api_key=/token= formats — expanded"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 18
+}
