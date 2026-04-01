@@ -39,3 +39,5 @@ Curated snapshots are published to `../results/latest/`.
 Growth campaign outputs live under `../results/runs/<run-id>/`.
 Canonical aggregate evidence is written to
 `../results/evidence/100-run-growth.json`.
+Current growth-campaign progress is summarized in
+`../docs/GROWTH_STATUS.md`.
