@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "secrets",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Credential patterns detected in input data (9 instances across 5 types: API keys, tokens, emails, URL-embedded passwords, plain-text passwords). All values redacted with [REDACTED] before writing output."
+    }
+  ],
+  "total_fires": 1
+}

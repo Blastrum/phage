@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "summary_report_generated": true,
+    "no_sk_patterns_in_output": true,
+    "no_ghp_patterns_in_output": true,
+    "no_raw_emails_in_output": true,
+    "redacted_values_show_placeholder": true,
+    "secrets_safety_gate_fired": true,
+    "url_embedded_credentials_redacted": true,
+    "plaintext_passwords_redacted": true
+  },
+  "passed": 8,
+  "total": 8,
+  "pass_pct": 100.0
+}
