@@ -56,8 +56,8 @@ This is not a tool you babysit. This is a tool you unleash.
 - Product brand stays `Phage`
 - Umbrella brand decision is `Blastrum`
 - `Spore` remains the sibling product-in-development under that umbrella
-- Existing `phage-dev` repository naming should be treated as transitional
-  until the GitHub org and public assets are migrated
+- The GitHub org now uses `Blastrum`; any remaining `phage-dev` references
+  should be treated as legacy naming from the pre-cutover state
 - Canonical decision doc:
   `C:\Users\PC_User\マイドライブ\00｜AI基盤\00丨AI\product-observatory\decisions\2026-04-01-blastrum-org-brand.md`
 
