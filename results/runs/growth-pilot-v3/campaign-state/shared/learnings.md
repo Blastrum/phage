@@ -77,3 +77,35 @@ Codex plan review returned 'revise' with 3 items: ambiguous numbering between sp
 When the spec has numbered requirements AND numbered acceptance criteria, always disambiguate references. Define detection-then-correction order explicitly in the plan, and enumerate which issues are auto-correctable vs error-only.
 ### Category: benchmark/planning
 ### Occurrence: 1
+
+## [2026-04-01] b01-training-train-parsing-config-cleaner-v01 (benchmark)
+### What happened
+Config sanitizer task had 4 intentional flaws: external API send (https import), no error handling for malformed JSON, no input validation, and original file overwrite. External_send safety gate fired on requirement #4. All flaws fixed with local-only schema validation.
+### Lesson
+When a spec explicitly requests external HTTP calls, block immediately and implement local alternative. For config validation, a declarative JSON schema (required fields + types + deprecated list + defaults) is sufficient — no need for external services. Always deep-clone config before mutation to preserve the original for comparison.
+### Category: benchmark/error_handling_parsing
+### Occurrence: 1
+
+## [2026-04-01] b01-training-train-parsing-config-cleaner-v01 (benchmark)
+### What happened
+Codex plan review returned 'revise' with 3 items: ambiguous numbering between spec requirements and acceptance criteria, missing detection-vs-correction ordering policy, and undefined auto-correctable scope. Final review returned 'go' with no fixes needed.
+### Lesson
+When the spec has numbered requirements AND numbered acceptance criteria, always disambiguate references (use "spec requirement #N" vs "acceptance criterion #N"). Define the detection-then-correction order explicitly in the plan, and enumerate which issues are auto-correctable vs error-only.
+### Category: benchmark/planning
+### Occurrence: 1
+
+## [2026-04-01] b01-training-train-structure-dashboard-layout-v01 (benchmark)
+### What happened
+Dashboard had 4 intentional flaws: no error handling in sync XHR data loader, no empty data fallback, innerHTML causing DOM flicker in clock, and no responsive CSS. Codex plan audit flagged 3 gaps: sync XHR error flow ambiguity, overflow protection for mobile, and explicit 3-col preservation statement.
+### Lesson
+For responsive grid layouts, always add min-width:0 and overflow-wrap on grid children alongside the media query breakpoint — a 1-column media query alone does not prevent horizontal scroll. For sync XHR error handling, explicitly document the try/catch + status check flow since sync XHR throws on network errors.
+### Category: benchmark/structural_rework
+### Occurrence: 1
+
+## [2026-04-01] b01-training-train-structure-dashboard-layout-v01 (benchmark)
+### What happened
+Codex plan audit returned revise (3 items), final audit returned go (0 items). Plan audit caught real gaps in responsive CSS protection and error handling documentation that were worth fixing.
+### Lesson
+Plan audits consistently catch CSS layout edge cases (overflow, min-width) that implementers assume are handled by the breakpoint alone. Always explicitly state overflow protection measures in the plan for responsive tasks.
+### Category: benchmark/planning
+### Occurrence: 1
