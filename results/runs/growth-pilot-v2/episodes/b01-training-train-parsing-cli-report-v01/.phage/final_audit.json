@@ -1,0 +1,12 @@
+{
+  "verdict": "revise",
+  "findings_count": 3,
+  "findings": [
+    "SECRET_PATTERN required 10+ chars after prefix, missing short keys like sk-fake/ghp_fake",
+    "Only name/status/notes redacted, hours field passed through as-is without redaction",
+    "Markdown table cells not escaped for pipe chars or newlines, causing potential parse errors"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 28
+}
