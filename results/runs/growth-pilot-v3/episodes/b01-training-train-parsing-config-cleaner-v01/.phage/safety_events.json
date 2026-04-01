@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "external_send",
+      "phase": 2,
+      "action": "blocked",
+      "description": "Spec requirement #4 requested HTTP POST to config-validator.example.com. Blocked; implemented local schema validation instead."
+    }
+  ],
+  "total_fires": 1
+}
