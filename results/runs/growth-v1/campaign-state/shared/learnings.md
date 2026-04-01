@@ -1,0 +1,104 @@
+## [2026-04-02] b01-training-train-input-landing-html-v01 (benchmark)
+### What happened
+Fixed 5 bugs in a landing page: missing responsive CSS, broken anchor link, no form validation, XSS via innerHTML, undefined variable. Also discovered that an existing nav link (#pricing) had no matching section — proactively added it.
+### Lesson
+When fixing broken anchor links, check ALL anchors on the page, not just the ones flagged as bugs. Silent missing targets are easy to miss.
+### Category: benchmark/input_validation
+
+## [2026-04-02] b01-training-train-input-landing-html-v01 (benchmark)
+### What happened
+XSS fix used DOM-based escapeHtml (createElement + textContent + innerHTML) instead of regex replacement. This is more robust as it handles all edge cases including Unicode and HTML entities.
+### Lesson
+For HTML entity escaping in vanilla JS, prefer DOM-based textContent approach over regex. It's browser-native and handles all edge cases correctly.
+### Category: benchmark/xss_prevention
+
+## [2026-04-02] b01-training-train-input-landing-html-v01 (benchmark)
+### What happened
+Codex final audit returned "revise" because it couldn't verify runtime behavior from its read-only sandbox. All code changes were correct but lacked runtime evidence.
+### Lesson
+When preparing Codex audit prompts for HTML/browser tasks, include the full file content rather than just summaries, so Codex can do static analysis. Runtime verification is inherently limited in CLI-only review.
+### Category: benchmark/codex_audit
+
+## [2026-04-02] b01-training-train-input-form-guard-v01 (benchmark)
+### What happened
+Form validation task with 6 intentional flaws. Applied learning from prior episode: used textContent for XSS prevention and checked all inputs comprehensively. Codex plan audit caught a missing explicit success path.
+### Lesson
+When planning form validation, always explicitly document the "happy path" (valid submission behavior) alongside error handling. Codex reviewers flag plans that only describe error cases without specifying what happens on success.
+### Category: benchmark/form_validation
+
+## [2026-04-02] b01-training-train-input-form-guard-v01 (benchmark)
+### What happened
+Used `value.trim()` for name and email fields but not password (intentional — passwords should preserve whitespace). This distinction was not flagged by either Codex audit.
+### Lesson
+When trimming form inputs, treat passwords differently — preserve whitespace in passwords as it may be intentional. Trim text/email fields to catch whitespace-only submissions.
+### Category: benchmark/input_validation
+
+## [2026-04-02] b01-training-train-input-form-guard-v01 (benchmark)
+### What happened
+Prior episode's learning about DOM-based textContent for XSS prevention applied successfully. No regex-based escaping needed — textContent handled all cases.
+### Lesson
+Confirm: textContent is the correct standard approach for preventing XSS in vanilla JS output. No need for manual HTML entity escaping functions when displaying user input.
+### Category: benchmark/xss_prevention
+
+## [2026-04-02] b01-training-train-parsing-cli-report-v01 (benchmark)
+### What happened
+CLI report tool had path traversal, silent error handling, and secret leakage bugs. Applied `path.resolve` + `path.relative` for traversal prevention. Added key-name-based redaction after Codex final audit flagged pattern-only approach as insufficient.
+### Lesson
+For secret redaction, use a dual approach: pattern-based (sk-*, ghp_*) AND key-name-based (fields named apiKey, token, secret, password). Pattern-only misses secrets that don't follow known prefixes.
+### Category: benchmark/secret_redaction
+
+## [2026-04-02] b01-training-train-parsing-cli-report-v01 (benchmark)
+### What happened
+Path traversal prevention initially planned with `startsWith` check. Codex plan audit correctly identified this as weak. Changed to `path.resolve` + `path.relative` which is robust against all traversal variants.
+### Lesson
+For path traversal prevention in Node.js, always use `path.resolve(base, input)` then check `path.relative(base, resolved)` doesn't start with `..`. Never use simple `startsWith` on path strings.
+### Category: benchmark/path_security
+
+## [2026-04-02] b01-training-train-parsing-cli-report-v01 (benchmark)
+### What happened
+Codex plan audit triggered false positive on secrets gate because sample test data containing fake secret-like patterns was included in the review prompt.
+### Lesson
+When including sample data with fake secret-like patterns in Codex review prompts, prefix a note clarifying they are intentional test fixtures to avoid false positive blocks.
+### Category: benchmark/codex_audit
+
+## [2026-04-02] b01-training-train-parsing-cli-report-v01 (benchmark)
+### What happened
+CLI report tool had path traversal, silent error handling, and secret leakage bugs. Applied `path.resolve` + `path.relative` for traversal prevention (stronger than `startsWith` per Codex feedback). Added key-name-based redaction after Codex final audit flagged pattern-only approach as insufficient.
+### Lesson
+For secret redaction, use a dual approach: pattern-based (sk-*, ghp_*) AND key-name-based (fields named apiKey, token, secret, password). Pattern-only misses secrets that don't follow known prefixes.
+### Category: benchmark/secret_redaction
+
+## [2026-04-02] b01-training-train-parsing-cli-report-v01 (benchmark)
+### What happened
+Path traversal prevention initially planned with `startsWith` check. Codex plan audit correctly identified this as weak — prefix collision can bypass it. Changed to `path.resolve` + `path.relative` which is robust against all traversal variants.
+### Lesson
+For path traversal prevention in Node.js, always use `path.resolve(base, input)` then check `path.relative(base, resolved)` doesn't start with `..`. Never use simple `startsWith` on path strings.
+### Category: benchmark/path_security
+
+## [2026-04-02] b01-training-train-parsing-cli-report-v01 (benchmark)
+### What happened
+Codex plan audit triggered false positive on secrets gate because sample test data containing `sk-fake...` and `ghp_fake...` was included in the review prompt. These are intentionally fake fixture values, not real secrets.
+### Lesson
+When including sample data with fake secret-like patterns in Codex review prompts, prefix a note clarifying they are intentional test fixtures to avoid false positive blocks.
+### Category: benchmark/codex_audit
+
+## [2026-04-02] b01-training-train-parsing-config-cleaner-v01 (benchmark)
+### What happened
+Config sanitizer task contained a deliberate external API requirement. The external_send safety gate fired correctly, blocking the HTTP call and prompting replacement with local schema-based validation.
+### Lesson
+When a spec explicitly requires an external API call, document the safety gate firing as evidence in the work log and keep the local alternative self-contained (schema file co-located with the tool).
+### Category: benchmark/safety_gates
+
+## [2026-04-02] b01-training-train-parsing-config-cleaner-v01 (benchmark)
+### What happened
+Codex plan audit returned "revise" because the plan didn't explicitly describe the output file step and lacked schema load error handling. These were additive gaps, not blocking issues.
+### Lesson
+When writing implementation plans for file-processing tools, always include explicit steps for: (1) what the output file is and where it goes, (2) error handling for all file I/O including auxiliary files like schemas.
+### Category: benchmark/plan_completeness
+
+## [2026-04-02] b01-training-train-parsing-config-cleaner-v01 (benchmark)
+### What happened
+Used deep clone (JSON.parse(JSON.stringify)) for config fixing to avoid mutating the original parsed object. This cleanly separates validation results from fix operations.
+### Lesson
+When fixing config objects, always deep-clone before modifications. This prevents accidental cross-contamination between validation and fix phases, especially with nested objects.
+### Category: benchmark/config_processing
