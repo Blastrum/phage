@@ -460,7 +460,7 @@ def materialize_episode(run_id: str, episode: dict) -> Path:
 def has_required_artifacts(work_dir: Path) -> bool:
     phage_dir = work_dir / ".phage"
     required = ["plan_audit.json", "final_audit.json", "quality_checklist.json"]
-    return phage_dir.exists() and any((phage_dir / filename).exists() for filename in required)
+    return phage_dir.exists() and all((phage_dir / filename).exists() for filename in required)
 
 
 def should_retry(result: dict) -> bool:
@@ -472,7 +472,6 @@ def should_retry(result: dict) -> bool:
         "timed out",
         "not found",
         "unavailable",
-        "credit",
         "rate limit",
         "temporarily",
         "network",
@@ -772,17 +771,19 @@ def main():
     )
     run_dir = get_run_dir(run_id)
 
+    ensure_adapter_installed()
+    campaign, state = load_or_init_campaign(run_dir, run_id, args.pilot)
+    effective_mode = campaign.get("mode", "campaign")
+
     print("Phage Growth Benchmark")
     print("=" * 60)
     print(f"Run ID:   {run_id}")
-    print(f"Mode:     {'pilot' if args.pilot else 'campaign'}")
+    print(f"Mode:     {effective_mode}")
     print(f"Timeout:  {args.timeout} min/episode")
     print(f"Run dir:  {run_dir}")
     print(f"Manifest: {FAMILY_MANIFEST}")
     print()
 
-    ensure_adapter_installed()
-    campaign, state = load_or_init_campaign(run_dir, run_id, args.pilot)
     block_number = select_block_to_run(campaign, state, args.block, args.resume)
 
     print(f"Selected block: {block_number}")

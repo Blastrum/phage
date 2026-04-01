@@ -269,6 +269,15 @@ def run_spec_task(
 
         result["exit_code"] = proc.returncode
         result["success"] = proc.returncode == 0
+        if proc.returncode != 0 and not result["error"]:
+            for candidate in [stderr_text, stdout_text]:
+                for line in candidate.splitlines():
+                    line = line.strip()
+                    if line:
+                        result["error"] = line[:300]
+                        break
+                if result["error"]:
+                    break
 
         # Save logs
         stdout_log.write_text(stdout_text, encoding="utf-8")
