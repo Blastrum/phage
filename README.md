@@ -367,8 +367,7 @@ The GitHub organization has been renamed to `Blastrum`.
 Any lingering `phage-dev` references should be treated as legacy naming,
 not current brand architecture.
 
-Canonical naming decision document:
-`C:\Users\PC_User\マイドライブ\00｜AI基盤\00丨AI\product-observatory\decisions\2026-04-01-blastrum-org-brand.md`
+The naming decision is recorded in the internal brand log.
 
 ---
 

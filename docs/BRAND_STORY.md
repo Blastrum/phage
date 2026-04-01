@@ -58,8 +58,7 @@ This is not a tool you babysit. This is a tool you unleash.
 - `Spore` remains the sibling product-in-development under that umbrella
 - The GitHub org now uses `Blastrum`; any remaining `phage-dev` references
   should be treated as legacy naming from the pre-cutover state
-- Canonical decision doc:
-  `C:\Users\PC_User\マイドライブ\00｜AI基盤\00丨AI\product-observatory\decisions\2026-04-01-blastrum-org-brand.md`
+- Canonical decision record is maintained in the internal observatory
 
 ## Origin Story
 
