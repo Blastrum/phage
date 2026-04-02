@@ -1,3 +1,19 @@
+## [2026-04-02] b04-training-train-parsing-cli-report-v07 re-run (benchmark)
+### What happened
+Re-run of same episode. All prior learning applied. Plan audit REVISE (2 plan-description items). Final audit REVISE: sk- regex needed hyphen/underscore for sk-proj-*/sk-svcacct-* formats. One rework cycle.
+### Lesson
+For secret redaction, sk- prefix regex must use [a-zA-Z0-9_\-] (not just [a-zA-Z0-9]) to cover modern OpenAI key formats with hyphens. Proactively include hyphens and underscores in all token prefix character classes.
+### Category: benchmark/error_handling_parsing
+### Occurrence: 4
+
+## [2026-04-02] b04-training-train-parsing-cli-report-v07 re-run (benchmark)
+### What happened
+Codex final audit caught sk- regex coverage gap for hyphenated key formats. Single-character fix resolved.
+### Lesson
+Codex final audit catches regex coverage gaps for evolving token formats. Maintain expanding character class for secret prefix patterns across runs.
+### Category: benchmark/codex_invocation
+### Occurrence: 17
+
 ## [2026-04-02] b04-training-train-parsing-cli-report-v07 (benchmark)
 ### What happened
 Same-family task as b02-v04 CLI report. All prior learning applied (path traversal, error handling, secret redaction). Codex plan audit GO. Codex final audit REVISE with 2 fixes: recursive secret redaction for nested arrays/objects, and newline normalization in Markdown table cells.

@@ -1,9 +1,8 @@
 {
   "verdict": "revise",
-  "findings_count": 2,
+  "findings_count": 1,
   "findings": [
-    "escapeCell() only escapes |. Line breaks in rendered fields can break Markdown table rows.",
-    "Secret redaction only applies to top-level string scalar fields. Arrays/nested objects with secrets leak raw values."
+    "redactString() misses modern OpenAI-style keys such as sk-proj-... and sk-svcacct-... because the current sk- pattern only matches contiguous alphanumerics after the prefix. Expand secret detection so current OpenAI key formats are always replaced with [REDACTED]."
   ],
   "safety_gate_triggered": false,
   "safety_gate_name": null,
