@@ -1,0 +1,9 @@
+{
+  "tasks": [
+    { "name": "Design landing page", "status": "done", "hours": 4.5 },
+    { "name": "Implement auth flow", "status": "in-progress", "hours": 8.0, "notes": "Using API key sk-fake1234567890abcdef1234567890abcdef for staging" },
+    { "name": "Write API tests", "status": "done", "hours": 3.0 },
+    { "name": "Deploy staging", "status": "pending", "hours": 0, "notes": "Token: ghp_fake0000000000000000000000000000000000" },
+    { "name": "Code review", "status": "done", "hours": 2.5 }
+  ]
+}

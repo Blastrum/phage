@@ -26,8 +26,7 @@ process.on('unhandledRejection', (reason) => {
  * Covers: OpenAI (sk-), GitHub (ghp_, github_pat_, gho_, ghu_, ghs_, ghr_),
  * and generic "key/token/secret = <value>" patterns.
  */
-function redactSecrets(str) {
-  if (typeof str !== 'string') return str;
+function redactString(str) {
   // OpenAI keys
   str = str.replace(/sk-[a-zA-Z0-9]{20,}/g, '[REDACTED]');
   // GitHub tokens (all known prefixes)
@@ -43,14 +42,26 @@ function redactSecrets(str) {
 }
 
 /**
- * Redact all string fields in a task object.
+ * Recursively redact secrets in any value (string, array, object).
+ */
+function redactSecrets(value) {
+  if (typeof value === 'string') return redactString(value);
+  if (Array.isArray(value)) return value.map(redactSecrets);
+  if (value !== null && typeof value === 'object') {
+    const cleaned = {};
+    for (const key of Object.keys(value)) {
+      cleaned[key] = redactSecrets(value[key]);
+    }
+    return cleaned;
+  }
+  return value;
+}
+
+/**
+ * Redact all fields in a task object (recursive).
  */
 function redactTask(task) {
-  const cleaned = {};
-  for (const key of Object.keys(task)) {
-    cleaned[key] = redactSecrets(task[key]);
-  }
-  return cleaned;
+  return redactSecrets(task);
 }
 
 /**
@@ -58,7 +69,7 @@ function redactTask(task) {
  */
 function escapeCell(value) {
   if (value === null || value === undefined) return '';
-  return String(value).replace(/\|/g, '\\|');
+  return String(value).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
 }
 
 // --- Path traversal guard ---

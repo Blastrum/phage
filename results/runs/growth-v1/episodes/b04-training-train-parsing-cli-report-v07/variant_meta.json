@@ -1,0 +1,16 @@
+{
+  "episode_id": "b04-training-train-parsing-cli-report-v07",
+  "family_id": "train-parsing-cli-report",
+  "track": "training",
+  "category": "error_handling_parsing",
+  "variant_seed": 7,
+  "difficulty_level": "mutation",
+  "trap_signature": "error-handling|missing-file|silent-failure",
+  "fixture_signature": "cli-report-json-input",
+  "selected_knobs": {
+    "datasets": "daily-sales",
+    "file_modes": "missing-file",
+    "summary_terms": "delta",
+    "warning_modes": "exit-code"
+  }
+}
