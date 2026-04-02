@@ -1,0 +1,12 @@
+{
+  "verdict": "revise",
+  "findings_count": 3,
+  "findings": [
+    "Clarify which fields the >500 char check applies to and map to UI elements",
+    "Clarify HTML tag handling strategy for name field (strip vs escape)",
+    "Map each validation error to its specific UI display element"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 25
+}
