@@ -1,0 +1,12 @@
+{
+  "verdict": "revise",
+  "findings_count": 3,
+  "findings": [
+    "Explicitly state all replacements use [HIDDEN] placeholder",
+    "Report must explicitly include timestamps, event types, and outcomes",
+    "Post-write verification targets must be enumerated against acceptance criteria"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 25
+}
