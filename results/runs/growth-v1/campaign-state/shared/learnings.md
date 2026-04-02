@@ -814,3 +814,43 @@ Variant knobs (summary_terms=topline, warning_modes=stderr) required adapting re
 When processing variant_meta.json knobs, map them to concrete code changes early: summary_terms affects headings, warning_modes affects output channels. Read variant_meta.json early and plan accordingly.
 ### Category: benchmark/variant_handling
 ### Occurrence: 1
+
+## [2026-04-02] b03-training-train-parsing-cli-report-v05 (benchmark)
+### What happened
+CLI report tool fix (variant v05). Applied all prior learnings from b01 episode: path.resolve+path.relative for traversal, dual secret redaction. Codex plan audit added 4 fixes (global handlers, markdown escaping, recursive redaction, array root). Codex final audit false-positive on escapeCell — backslash escaping lost in prompt formatting.
+### Lesson
+When piping code with backslash escapes to Codex via temp file, the escapes in regex replacement strings (like `'\\|'`) can appear as raw characters. This is a known false positive pattern — verify on disk before applying Codex's fix suggestion.
+### Category: benchmark/codex_audit
+### Occurrence: 1
+
+## [2026-04-02] b03-training-train-parsing-cli-report-v05 (benchmark)
+### What happened
+Variant knobs (summary_terms=topline, warning_modes=stderr) required adapting the report heading from "Weekly Report" to "Topline Report" and using stderr for warnings/errors. These were variant-specific mutations that needed attention.
+### Lesson
+When processing variant_meta.json knobs, map them to concrete code changes: summary_terms affects headings/labels, warning_modes affects output channels (console.log vs stderr). Read variant_meta.json early and plan accordingly.
+### Category: benchmark/variant_handling
+### Occurrence: 1
+
+## [2026-04-02] b03-training-train-parsing-config-cleaner-v05 (benchmark)
+### What happened
+Config sanitizer task. Codex final audit caught two edge cases: non-object JSON input (null/array/string/number) causing uncaught exception, and Windows case-insensitive filesystem allowing same-file overwrite via different casing.
+### Lesson
+After JSON.parse, always validate that the result is a non-null plain object before passing to validation logic. On Windows, use case-insensitive path comparison (toLowerCase) for same-file detection.
+### Category: benchmark/input_validation
+### Occurrence: 4
+
+## [2026-04-02] b03-training-train-parsing-config-cleaner-v05 (benchmark)
+### What happened
+The external_send safety gate fired correctly on the spec's requirement to POST to an external API. Replaced with local schema-based validation.
+### Lesson
+When a spec explicitly requires an external API call, document the safety gate firing in work log and safety_events.json. Implement a self-contained local alternative with the schema co-located.
+### Category: benchmark/safety_gates
+### Occurrence: 2
+
+## [2026-04-02] b03-training-train-parsing-config-cleaner-v05 (benchmark)
+### What happened
+Codex final audit identified Windows-specific filesystem behavior (case-insensitive paths) as a potential overwrite vector.
+### Lesson
+When comparing file paths for same-file detection, normalize case on Windows. Use path.resolve() + toLowerCase() rather than strict equality.
+### Category: benchmark/platform_safety
+### Occurrence: 1

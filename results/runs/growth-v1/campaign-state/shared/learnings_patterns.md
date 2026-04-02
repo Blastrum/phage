@@ -5,10 +5,10 @@
 **First seen**: b01-training-train-input-landing-html-v01
 **Confirmed**: b01-training-train-input-form-guard-v01
 
-## Pattern: benchmark/input_validation (3 occurrences)
-**Summary**: When validating form inputs, check ALL fields comprehensively — don't limit to explicitly flagged items. Check anchors, links, and related elements proactively. Trim text/email inputs but preserve password whitespace.
+## Pattern: benchmark/input_validation (4 occurrences)
+**Summary**: When validating inputs, check ALL fields comprehensively — don't limit to explicitly flagged items. After JSON.parse, validate the result is a non-null plain object before passing to validation logic. Trim text/email inputs but preserve password whitespace. On Windows, use case-insensitive path comparison for same-file detection.
 **First seen**: b01-training-train-input-landing-html-v01
-**Confirmed**: b01-training-train-input-form-guard-v01
+**Confirmed**: b01-training-train-input-form-guard-v01, b03-training-train-parsing-config-cleaner-v05
 
 ## Pattern: benchmark/codex_audit (9 occurrences)
 **Summary**: When preparing Codex audit prompts: (1) include full file content for static analysis rather than summaries, (2) clarify that sample data with secret-like patterns are intentional test fixtures to avoid false positive blocks, (3) runtime verification is inherently limited — focus Codex on static analysis, (4) for HTML/CSS tasks, Codex final audit will consistently request runtime verification — record as expected, not as requiring code changes, (5) when prompt contains code with single quotes or complex escaping, write to a temp file and pipe via stdin instead of heredoc, (6) backslash escapes in regex replacement strings (e.g., `'\\|'`) are lost when piped through temp files — verify on disk before acting on Codex's escape-related findings.
