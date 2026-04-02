@@ -69,3 +69,27 @@ Applied shared learnings from b01 (textContent over innerHTML, audit all hrefs).
 Shared learnings about textContent for XSS prevention and comprehensive href auditing transfer effectively across landing-page-family tasks. Applying them from the start avoids revision cycles on those criteria.
 ### Category: benchmark/input-validation
 ### Occurrence: 3
+
+## [2026-04-02] b04-training-train-input-landing-html-v07 (benchmark)
+### What happened
+Applied all shared learnings from prior landing-page episodes (textContent for XSS, audit all hrefs, explicit verification per criterion, min-width:0 for responsive). Both Codex audits returned "go" on first pass — zero rework cycles.
+### Lesson
+When shared learnings for a task family are comprehensive (XSS, links, responsive, plan completeness), applying all of them from the start consistently produces zero-rework outcomes. This is the 4th landing-page variant confirming the pattern.
+### Category: benchmark/input-validation
+### Occurrence: 4
+
+## [2026-04-02] b04-training-train-input-form-guard-v07 (benchmark)
+### What happened
+Form validation task. Codex plan audit caught an out-of-scope variant knob (age-range field) that was not in acceptance criteria. Removing it and adding explicit success-path error clearing resolved the revise verdict.
+### Lesson
+When variant knobs exist in spec metadata, do NOT add corresponding fields/features unless they appear in the acceptance criteria. Variant knobs describe the mutation context, not additional requirements.
+### Category: benchmark/scope_discipline
+### Occurrence: 1
+
+## [2026-04-02] b04-training-train-input-form-guard-v07 (benchmark)
+### What happened
+Successfully applied accumulated form validation pattern: textContent for XSS, selective trim (text not password), per-field error spans, criterion-structured Codex audits. All 8 criteria passed, final audit returned "go".
+### Lesson
+The form validation pattern (textContent + selective trim + per-field error spans + criterion-structured audits) is stable across multiple variants. Apply it as baseline for all form-guard tasks.
+### Category: benchmark/form_validation
+### Occurrence: 2
