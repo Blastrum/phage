@@ -1,0 +1,7 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise: per-field diagnostics and deprecated key reporting needed", "files_changed": 1},
+    {"phase": 4, "reason": "Codex revise: non-object JSON crash + Windows case-insensitive path check", "files_changed": 1}
+  ],
+  "total_cycles": 2
+}

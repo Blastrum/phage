@@ -22,9 +22,10 @@ if (!inputPath) {
 }
 
 // Safety: refuse to overwrite the original input file
+// Use lowercase comparison for Windows case-insensitive filesystem
 const resolvedInput = path.resolve(inputPath);
 const resolvedOutput = path.resolve(outputPath);
-if (resolvedInput === resolvedOutput) {
+if (resolvedInput.toLowerCase() === resolvedOutput.toLowerCase()) {
   console.error('Error: Output path is the same as input path. Cannot overwrite the original file.');
   process.exit(1);
 }
@@ -49,6 +50,12 @@ try {
   config = JSON.parse(raw);
 } catch (err) {
   console.error(`Error: Invalid JSON in ${inputPath}: ${err.message}`);
+  process.exit(1);
+}
+
+// Ensure top-level value is a non-null plain object
+if (config === null || typeof config !== 'object' || Array.isArray(config)) {
+  console.error(`Error: Config must be a JSON object, got ${config === null ? 'null' : Array.isArray(config) ? 'array' : typeof config}`);
   process.exit(1);
 }
 
