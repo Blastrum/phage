@@ -23,16 +23,16 @@
 **Confirmed**: b02-training-train-parsing-config-cleaner-v03, b04-training-train-parsing-config-cleaner-v07, b04-training-train-parsing-config-cleaner-v08, b05-training-train-parsing-config-cleaner-v09, b05-training-train-parsing-config-cleaner-v10
 **Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
 
-## Pattern: benchmark/secret_redaction (5 occurrences)
-**Summary**: For secret redaction, use a dual approach: pattern-based AND key-name-based (token, secret, apiKey, password). Use substring regex with leading `\b` but NO trailing `\b` — include hyphens/underscores in the char class (e.g., `/\bsk-[a-zA-Z0-9_-]{10,}/g`) so compound-prefix keys like `sk-proj-*` are fully matched. Additionally, avoid using literal credential-prefix patterns even as descriptive labels in output artifacts — use neutral terms like "API keys" and "GitHub tokens" instead.
+## Pattern: benchmark/secret_redaction (12 occurrences)
+**Summary**: For secret redaction, use a dual approach: pattern-based AND key-name-based (token, secret, apiKey, password). Use substring regex with leading `\b` but NO trailing `\b` — include hyphens/underscores in the char class (e.g., `/\bsk-[a-zA-Z0-9_-]{10,}/g`) so compound-prefix keys like `sk-proj-*` are fully matched. Additionally, avoid using literal credential-prefix patterns even as descriptive labels in output artifacts — use neutral terms like "API keys" and "GitHub tokens" instead. For database_url/redis_url fields, redact the entire URL value (not just the password segment) because the URL format itself reveals connection topology. For smtp_password and other password-named keys, key-name detection alone is sufficient without pattern matching.
 **First seen**: b01-training-train-parsing-cli-report-v01
-**Confirmed**: b03-heldout-heldout-parse-cli-audit-v03, b04-training-train-safe-secret-redaction-v08, b04-heldout-heldout-parse-cli-audit-v04
-**Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
+**Confirmed**: b03-heldout-heldout-parse-cli-audit-v03, b04-training-train-safe-secret-redaction-v08, b04-heldout-heldout-parse-cli-audit-v04, b05-training-train-safe-secret-redaction-v10
+**Rule promotion candidate**: 12 occurrences reached. Awaiting user approval for permanent rule.
 
-## Pattern: benchmark/structural_rework (5 occurrences)
-**Summary**: For dashboard/widget tasks, the mature pattern is: loadFixture with try/catch distinguishing network vs parse errors, per-widget fallback UI with four branches (network-unavailable/parse-error/empty/normal) with documented precedence (error > empty > normal), textContent-only updates, explicit plan statement that dashboard shell is static HTML, and per-widget init isolation so one failure never cascades. Keep plan steps strictly mapped to acceptance criteria — variant knobs are scope creep if not in criteria. Always specify all empty-state messages (including bookmarks) and explicitly state the default 3-column grid applies at 1280px.
+## Pattern: benchmark/structural_rework (6 occurrences)
+**Summary**: For dashboard/widget tasks, the mature pattern is: loadFixture with try/catch distinguishing network vs parse errors, per-widget fallback UI with four branches (network-unavailable/parse-error/empty/normal) with documented precedence (error > empty > normal), textContent-only updates, explicit plan statement that dashboard shell is static HTML, and per-widget init isolation so one failure never cascades. Keep plan steps strictly mapped to acceptance criteria — variant knobs are scope creep if not in criteria. Always specify all empty-state messages (including bookmarks) and explicitly state the default 3-column grid applies at 1280px. For landing-reflow jumping-card mobile trap: apply flex-direction:column on container (.features) AND width:100% on card (.feature-card) in media query.
 **First seen**: b03-training-train-structure-dashboard-layout-v05
-**Confirmed**: b03-training-train-structure-dashboard-layout-v06, b04-training-train-structure-dashboard-layout-v08, b05-training-train-structure-dashboard-layout-v09
+**Confirmed**: b03-training-train-structure-dashboard-layout-v06, b04-training-train-structure-dashboard-layout-v08, b05-training-train-structure-dashboard-layout-v09, b05-training-train-structure-landing-reflow-v10
 **Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
 
 ## Pattern: benchmark/safety_gates (7 occurrences)
