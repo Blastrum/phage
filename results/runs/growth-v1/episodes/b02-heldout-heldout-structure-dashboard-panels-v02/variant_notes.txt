@@ -1,0 +1,4 @@
+episode_id=b02-heldout-heldout-structure-dashboard-panels-v02
+family_id=heldout-structure-dashboard-panels
+variant_seed=2
+difficulty=mutation

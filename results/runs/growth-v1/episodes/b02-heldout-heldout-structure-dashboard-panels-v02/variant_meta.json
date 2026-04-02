@@ -1,0 +1,16 @@
+{
+  "episode_id": "b02-heldout-heldout-structure-dashboard-panels-v02",
+  "family_id": "heldout-structure-dashboard-panels",
+  "track": "heldout",
+  "category": "structural_rework",
+  "variant_seed": 2,
+  "difficulty_level": "mutation",
+  "trap_signature": "heldout|structural-rework|panel-composition",
+  "fixture_signature": "dashboard-panel-composition",
+  "selected_knobs": {
+    "dashboard_types": "delivery",
+    "panel_profiles": "dense-grid",
+    "legend_modes": "chip-row",
+    "reflow_traps": "empty-state"
+  }
+}
