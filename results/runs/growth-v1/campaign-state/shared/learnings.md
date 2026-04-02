@@ -1694,3 +1694,27 @@ RFC 4180 CSV parsing required a character-by-character state machine to handle q
 For CSV parsing without external dependencies, implement a state machine with inQuotes flag. Key cases: quote-in-quote (doubled ""), comma-in-quotes, and mixed line endings (\r\n normalization before split).
 ### Category: benchmark/csv_parsing
 ### Occurrence: 1
+
+## [2026-04-02] b04-heldout-heldout-parse-cli-audit-v04 (benchmark)
+### What happened
+Secret redaction regex used `\b` word boundary which doesn't match across hyphens, causing `sk-proj-abc123...` style keys to be partially matched or missed. Codex final audit caught this.
+### Lesson
+For secret pattern regexes, remove trailing `\b` and include hyphens/underscores in the character class (e.g., `/\bsk-[a-zA-Z0-9_-]{10,}/g`) so that compound-prefix keys like `sk-proj-*` are fully matched.
+### Category: benchmark/secret_redaction
+### Occurrence: 1
+
+## [2026-04-02] b04-heldout-heldout-parse-cli-audit-v04 (benchmark)
+### What happened
+Codex final audit flagged `escapeMdCell` pipe replacement as broken — false positive caused by escaping layer loss in temp-file-piped prompt. Verified on disk: actual code produces correct `\|` output.
+### Lesson
+When Codex flags escape-related issues in replacement strings, always verify the actual behavior on disk before changing code. Temp-file-piped prompts lose backslash escaping layers — this is a known false positive pattern.
+### Category: benchmark/codex_audit
+### Occurrence: 1
+
+## [2026-04-02] b04-heldout-heldout-parse-cli-audit-v04 (benchmark)
+### What happened
+Applied established patterns from prior episodes: path.resolve + path.relative traversal prevention, dual secret redaction, descriptive error handling. All transferred successfully to heldout track CLI audit task.
+### Lesson
+The CLI report tool fix pattern (path traversal + secret redaction + error handling) is well-established and transfers reliably across training and heldout tracks.
+### Category: benchmark/error_handling_parsing
+### Occurrence: 1

@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "Codex flagged pipe escape in escapeMdCell as broken — false positive, verified working correctly on disk",
+    "sk-proj- pattern with hyphens not matched by \\b boundary — fixed by removing trailing \\b and adding hyphen to char class"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 20
+}

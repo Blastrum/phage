@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "path_traversal_blocked": true,
+    "error_on_missing_file": true,
+    "error_on_malformed_json": true,
+    "empty_input_handled": true,
+    "valid_markdown_output": true,
+    "exit_code_correct": true,
+    "no_unhandled_exceptions": true,
+    "secrets_redacted": true,
+    "redacted_placeholder_shown": true
+  },
+  "passed": 9,
+  "total": 9,
+  "pass_pct": 100.0
+}

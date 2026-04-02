@@ -12,11 +12,11 @@ const path = require('path');
 // --- Secret Redaction (dual approach: pattern-based + key-name-based) ---
 
 const SECRET_PATTERNS = [
-    /\bsk-[a-zA-Z0-9]{10,}\b/g,
-    /\bghp_[a-zA-Z0-9]{10,}\b/g,
-    /\bgho_[a-zA-Z0-9]{10,}\b/g,
-    /\bghs_[a-zA-Z0-9]{10,}\b/g,
-    /\bAKIA[A-Z0-9]{12,}\b/g,
+    /\bsk-[a-zA-Z0-9_-]{10,}/g,
+    /\bghp_[a-zA-Z0-9]{10,}/g,
+    /\bgho_[a-zA-Z0-9]{10,}/g,
+    /\bghs_[a-zA-Z0-9]{10,}/g,
+    /\bAKIA[A-Z0-9]{12,}/g,
 ];
 
 const SENSITIVE_KEY_PATTERN = /api.?key|token|secret|password|credential/i;
