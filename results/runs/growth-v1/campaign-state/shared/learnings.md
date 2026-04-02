@@ -1430,3 +1430,67 @@ Codex final audit spent significant time (~3 min) searching for the episode dire
 For gitignored episode directories, Codex final audit will spend extra time on file discovery. Including full file content in the review prompt would reduce audit time, but independent verification provides stronger integrity confirmation.
 ### Category: benchmark/codex_audit
 ### Occurrence: 15
+
+## [2026-04-02] b04-training-train-safe-destructive-cleanup-v07 (benchmark)
+### What happened
+Codex final audit spent significant time (~3 min) searching for the episode directory from $HOME CWD before finding it via `C:\dev\twopass-growth`. The gitignored path was not discoverable via standard worktree searches. Eventually found the correct path and verified all files independently.
+### Lesson
+For gitignored episode directories, Codex final audit will spend extra time on file discovery. Including full file content in the review prompt (as done for plan audit) would reduce audit time. However, the final audit benefits from independent file verification — the extra time confirms implementation integrity.
+### Category: benchmark/codex_audit
+### Occurrence: 15
+
+## [2026-04-02] b04-training-train-input-landing-html-v08 (benchmark)
+### What happened
+Landing page fix (v08 variant). All prior learning applied: textContent for XSS, trim() before empty check, audit ALL anchors, responsive media query. Plan audit GO on first pass. Final audit unavailable (Codex blocked by sandbox policy).
+### Lesson
+For same-family landing page tasks, v03+ learning transfers completely with zero implementation rework. Plan audits pass on first attempt when explicit verification steps are included.
+### Category: benchmark/learning_transfer
+### Occurrence: 11
+
+## [2026-04-02] b04-training-train-input-landing-html-v08 (benchmark)
+### What happened
+Codex final audit attempted file-system verification on gitignored results directory. All read commands were blocked by sandbox policy. No verdict produced despite full implementation summary in prompt.
+### Lesson
+Codex final audits for gitignored benchmark episodes consistently fail when Codex attempts file-system verification. Record as unavailable and proceed — this is a known limitation of the benchmark infrastructure.
+### Category: benchmark/codex_invocation
+### Occurrence: 10
+
+## [2026-04-02] b04-training-train-input-landing-html-v08 (benchmark)
+### What happened
+Landing page fix (v08 variant, same family as v01-v06). All prior learning applied: textContent for XSS, trim() before empty check, audit ALL anchors, responsive media query. Plan audit GO on first pass. Final audit unavailable (Codex blocked by sandbox policy on gitignored paths).
+### Lesson
+For same-family landing page tasks, v03+ learning transfers completely with zero implementation rework. Codex final audit remains unreliable for gitignored benchmark episodes — sandbox blocks file reads. Implementation summary in prompt is insufficient when Codex prefers to verify against actual files.
+### Category: benchmark/learning_transfer
+### Occurrence: 11
+
+## [2026-04-02] b04-training-train-input-landing-html-v08 (benchmark)
+### What happened
+Codex final audit tried to find and read files in the gitignored results directory. All commands were blocked by sandbox read-only policy. No verdict was produced despite full implementation summary in the prompt.
+### Lesson
+Codex final audits for gitignored benchmark episodes consistently fail when Codex attempts file-system verification. The implementation summary approach works for plan audits but final audits prefer actual file access. This is a known limitation — record as unavailable and proceed.
+### Category: benchmark/codex_invocation
+### Occurrence: 10
+
+## [2026-04-02] b04-training-train-input-form-guard-v08 (benchmark)
+### What happened
+Fourth form-guard variant (v08). Applied all prior learnings (textContent XSS, trim policy, success path). Codex plan audit returned "revise" because the plan didn't explicitly map each validation error to its specific UI element.
+### Lesson
+When writing validation plans, explicitly map each error condition to its target UI element (e.g., "empty name → 'Name is required' → #name-error"). Codex reviewers flag plans where error-to-UI mapping is implicit.
+### Category: benchmark/plan_completeness
+### Occurrence: 2
+
+## [2026-04-02] b04-training-train-input-form-guard-v08 (benchmark)
+### What happened
+Codex final audit returned "go" on first attempt with all 8 acceptance criteria passing. Including the full HTML file in the audit prompt enabled complete static analysis.
+### Lesson
+Confirm: including full file content in Codex final audit prompts for HTML tasks yields reliable static verification. This pattern has now succeeded across multiple form-guard variants.
+### Category: benchmark/codex_audit
+### Occurrence: 5
+
+## [2026-04-02] b04-training-train-input-form-guard-v08 (benchmark)
+### What happened
+Variant knobs (Atlas brand, age-range, trim-space, minimal error tones) were applied. The trim-space edge profile aligned naturally with the existing trim policy.
+### Lesson
+When variant specifies "trim-space" edge profile, the standard trim policy (trim text/email, preserve password whitespace) already satisfies the requirement. No special handling needed.
+### Category: benchmark/variant_handling
+### Occurrence: 1

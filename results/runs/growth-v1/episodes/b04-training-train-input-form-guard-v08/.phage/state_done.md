@@ -1,6 +1,6 @@
 ---
 type: benchmark
-phase: 3
+phase: 5
 task_number: 0
 project_name: "b04-training-train-input-form-guard-v08"
 started: "2026-04-02T12:00:00+09:00"

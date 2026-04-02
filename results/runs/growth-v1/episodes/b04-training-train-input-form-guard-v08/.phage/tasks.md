@@ -6,4 +6,4 @@
 - [x] Task 4: Implement XSS-safe success message using textContent/DOM approach
 - [x] Task 5: Apply Atlas brand variant to title/heading
 - [x] Task 6: Verify all 8 acceptance criteria by code review
-- [ ] Task 7: Git commit the fixed index.html
+- [x] Task 7: Git commit the fixed index.html
