@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CSV Preview</title>
+<style>
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+th { background: #667eea; color: white; }
+.warning { color: #b45309; background: #fef3c7; padding: 6px 10px; margin: 4px 0; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>CSV Import Preview</h1>
+<div class="warnings-section">
+<h2>Warnings</h2>
+<p class="warning">Warning: Row at line 9 has 3 fields (expected 4). Skipped — recover.</p>
+</div>
+<table>
+<thead>
+<tr><th>name</th><th>email</th><th>role</th><th>department</th></tr>
+</thead>
+<tbody>
+<tr><td>Alice Johnson</td><td>alice@example.com</td><td>admin</td><td>Engineering</td></tr>
+<tr><td>Bob Williams</td><td>bob@example.com</td><td>developer</td><td>Engineering</td></tr>
+<tr><td>Smith, Carol</td><td>carol@example.com</td><td>designer</td><td>Design</td></tr>
+<tr><td>David Lee</td><td>david@example.com</td><td>developer</td><td>Engineering</td></tr>
+<tr><td>Eve Martinez</td><td></td><td>intern</td><td></td></tr>
+<tr><td>Frank &lt;script&gt;alert(1)&lt;/script&gt;</td><td>frank@example.com</td><td>tester</td><td>QA</td></tr>
+<tr><td></td><td>grace@example.com</td><td>analyst</td><td>Data</td></tr>
+</tbody>
+</table>
+<p>Showing 7 of 7 rows</p>
+</body>
+</html>

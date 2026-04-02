@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "Criterion #4: Make explicit that headers are parsed and required columns validated before any row processing or row-object creation begins.",
+    "Criterion #3/#7 compatibility: Tie malformed-row detection to RFC 4180-aware parser output rather than raw line splitting, so quoted fields do not produce false warnings."
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 30
+}

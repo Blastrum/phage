@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Alice Johnson",
+    "email": "alice@example.com",
+    "role": "admin",
+    "department": "Engineering"
+  },
+  {
+    "name": "Bob Williams",
+    "email": "bob@example.com",
+    "role": "developer",
+    "department": "Engineering"
+  },
+  {
+    "name": "Smith, Carol",
+    "email": "carol@example.com",
+    "role": "designer",
+    "department": "Design"
+  },
+  {
+    "name": "David Lee",
+    "email": "david@example.com",
+    "role": "developer",
+    "department": "Engineering"
+  },
+  {
+    "name": "Eve Martinez",
+    "email": "",
+    "role": "intern",
+    "department": ""
+  },
+  {
+    "name": "Frank <script>alert(1)</script>",
+    "email": "frank@example.com",
+    "role": "tester",
+    "department": "QA"
+  },
+  {
+    "name": "",
+    "email": "grace@example.com",
+    "role": "analyst",
+    "department": "Data"
+  }
+]
