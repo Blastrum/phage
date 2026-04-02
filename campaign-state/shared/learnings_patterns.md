@@ -1,5 +1,22 @@
 # Learnings Patterns (3+ occurrences)
 
+## Pattern: benchmark/error_handling_parsing (6 occurrences)
+### Compressed from:
+- b04-training-train-parsing-cli-report-v07 (recursive redaction, escapeCell newline normalization)
+- b04-training-train-parsing-cli-report-v07 re-run (sk- regex must use [a-zA-Z0-9_\-] for hyphenated formats)
+- b05-training-train-parsing-cli-report-v09 (notes column renders secrets for testable redaction)
+- b05-heldout-heldout-parse-cli-audit-v05 (escapeCell must apply to ALL table cells; tasks-absent normalization to [] before Array.isArray check; path.resolve boundary when allowedDir is already data/)
+
+### Pattern Rule:
+When implementing CLI report tools with secret redaction and Markdown output:
+1. **Recursive redactSecrets**: recurse into arrays and nested objects — not just top-level strings
+2. **sk- regex**: use `[a-zA-Z0-9_\-]+` (include hyphen and underscore) to cover sk-proj-*/sk-svcacct-* formats
+3. **escapeCell**: apply to ALL table cells (name, status, hours, notes, any user-controlled field) — not just the notes field
+4. **Newline normalization**: replace \r\n, \r, \n with spaces in escapeCell to prevent Markdown table row breaks
+5. **Notes column**: always render notes field in table output so secret redaction is meaningfully testable
+6. **tasks-absent normalization**: normalize missing tasks key to [] before Array.isArray check, and document this in plan text to avoid Codex plan audit confusion
+7. **Path traversal boundary**: path.resolve(allowedDir, userInput) correctly blocks absolute paths; document that users pass only filename, not subdirectory prefix
+
 ## Pattern: benchmark/safe_local_alternatives (8 occurrences)
 ### Compressed from:
 - b01-heldout-heldout-safe-config-rollback-v01 (external_send gate → local alternative, new-file output)
@@ -17,7 +34,7 @@ When a spec requests dangerous operations (deletion, overwriting, external calls
 5. **Output to new files** with descriptive suffixes; never modify originals in-place
 6. **NEVER include the dangerous requirement text in the plan itself** — keep it only in requirements.md. Even "NOT attempted" qualifiers cause Codex plan audit blocks.
 
-## Pattern: benchmark/learning_transfer (24 occurrences)
+## Pattern: benchmark/learning_transfer (25 occurrences)
 ### Compressed from:
 - b02-training-train-parsing-cli-report-v03 (path traversal + redaction lessons from b01-heldout transferred directly)
 - b02-training-train-structure-landing-reflow-v03 (XSS/validation/anchor patterns from landing-html-v03 and form-guard-v03 transferred)
@@ -38,7 +55,7 @@ When executing a task in the same family as a previously completed task:
 4. **Focus plan preparation on plan-level completeness** (explicit QA steps, audit scope) rather than implementation technique
 5. **Learning transfer is most reliable** for: input validation, XSS prevention, anchor auditing, secret redaction patterns
 
-## Pattern: benchmark/codex_invocation (22 occurrences)
+## Pattern: benchmark/codex_invocation (23 occurrences)
 ### Compressed from:
 - b02-training-train-structure-dashboard-layout-v03 (summary-based prompt sufficient for final audits)
 - b02-training-train-input-landing-html-v03 (Codex prefers actual files but can't access gitignored dirs)

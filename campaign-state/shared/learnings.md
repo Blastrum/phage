@@ -854,3 +854,35 @@ Plan audit GO on first pass. All plan-level completeness items from v03/v06/v07 
 For same-family landing-reflow tasks, including explicit QA verification steps (desktop 1280px, mobile 375px, console check, XSS test, anchor audit, runtime verification) in the plan ensures Codex plan audit GO on first attempt.
 ### Category: benchmark/plan_quality
 ### Occurrence: 16
+
+## [2026-04-02] b05-heldout-heldout-parse-cli-audit-v05 (benchmark)
+### What happened
+Heldout CLI report task (v05, composition difficulty). All prior same-family learning from b02-v03, b04-v07, b05-v09 applied at plan time. Plan audit REVISE (escapeCell must apply to ALL table cells, not just notes; tasks-absent normalization clarification). Final audit GO on first pass. Zero implementation rework cycles.
+### Lesson
+For heldout CLI report tasks, same-family learning transfers completely. Pattern: path.resolve boundary check → ENOENT distinction → shape validation with tasks-absent normalization → recursive redactSecrets (sk-[a-zA-Z0-9_\-]+, ghp_[a-zA-Z0-9]+) → escapeCell on ALL table cells → notes column for testable redaction → top-level handlers. Zero rework expected.
+### Category: benchmark/learning_transfer
+### Occurrence: 25
+
+## [2026-04-02] b05-heldout-heldout-parse-cli-audit-v05 (benchmark)
+### What happened
+Codex plan audit returned REVISE: escapeCell was described as applied to notes only; Codex required it applied to all user-controlled table cells. Second finding: tasks-absent normalization must be explicit to avoid conflict with shape validation.
+### Lesson
+For CLI report task plans, explicitly state escapeCell applies to ALL table cell fields (name, status, hours, notes). Also explicitly state that absent tasks key is normalized to [] before the Array.isArray check, to avoid apparent conflict between empty-guard and shape validation.
+### Category: benchmark/plan_quality
+### Occurrence: 19
+
+## [2026-04-02] b05-heldout-heldout-parse-cli-audit-v05 (benchmark)
+### What happened
+Full report.js content + QA test results in Codex final audit prompt produced GO on first pass with zero findings.
+### Lesson
+For CLI report final audits, embedding full report.js content plus explicit QA test results (exit codes, error messages, grep checks) in the Codex prompt reliably produces GO on first pass when implementation covers all criteria.
+### Category: benchmark/codex_invocation
+### Occurrence: 23
+
+## [2026-04-02] b05-heldout-heldout-parse-cli-audit-v05 (benchmark)
+### What happened
+path.resolve(allowedDir, inputPath) correctly rejects absolute paths outside data/ (like /tmp/bad.json) because they resolve outside the allowedDir boundary. User-visible usage pattern: pass only the filename (sample.json), not data/sample.json.
+### Lesson
+For path traversal boundary checks using path.resolve(allowedDir, userInput): when allowedDir is already the data/ subdirectory, users must pass only the filename portion. Document this in usage strings. Absolute paths are correctly blocked by the startsWith check without extra logic.
+### Category: benchmark/error_handling_parsing
+### Occurrence: 6
