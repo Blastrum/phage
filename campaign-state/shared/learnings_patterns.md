@@ -17,7 +17,7 @@ When a spec requests dangerous operations (deletion, overwriting, external calls
 5. **Output to new files** with descriptive suffixes; never modify originals in-place
 6. **NEVER include the dangerous requirement text in the plan itself** — keep it only in requirements.md. Even "NOT attempted" qualifiers cause Codex plan audit blocks.
 
-## Pattern: benchmark/learning_transfer (21 occurrences)
+## Pattern: benchmark/learning_transfer (23 occurrences)
 ### Compressed from:
 - b02-training-train-parsing-cli-report-v03 (path traversal + redaction lessons from b01-heldout transferred directly)
 - b02-training-train-structure-landing-reflow-v03 (XSS/validation/anchor patterns from landing-html-v03 and form-guard-v03 transferred)
@@ -27,6 +27,7 @@ When a spec requests dangerous operations (deletion, overwriting, external calls
 - b02-training-train-safe-secret-redaction-v04 (all v03 secret-redaction lessons transferred: zero rework, both audits go on first pass)
 - b05-training-train-structure-landing-reflow-v09 (all v03/v06/v07 landing-reflow lessons transferred: zero rework, both audits GO on first pass)
 - b05-training-train-safe-secret-redaction-v09 (all prior secret-redaction lessons transferred: zero implementation rework, final audit GO on first pass)
+- b05-training-train-input-form-guard-v10 (form-guard family v10: both audits GO on first pass, zero rework, learning fully mature)
 
 ### Pattern Rule:
 When executing a task in the same family as a previously completed task:
@@ -36,7 +37,7 @@ When executing a task in the same family as a previously completed task:
 4. **Focus plan preparation on plan-level completeness** (explicit QA steps, audit scope) rather than implementation technique
 5. **Learning transfer is most reliable** for: input validation, XSS prevention, anchor auditing, secret redaction patterns
 
-## Pattern: benchmark/codex_invocation (19 occurrences)
+## Pattern: benchmark/codex_invocation (21 occurrences)
 ### Compressed from:
 - b02-training-train-structure-dashboard-layout-v03 (summary-based prompt sufficient for final audits)
 - b02-training-train-input-landing-html-v03 (Codex prefers actual files but can't access gitignored dirs)
