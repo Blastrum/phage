@@ -1,15 +1,15 @@
 # Acceptance Criteria
 
-1. Empty name field submission shows "Name is required" error in the UI
-2. Empty email field submission shows "Email is required" error in the UI
-3. Invalid email format (no @ or missing domain) shows "Invalid email format" error in the UI
-4. Password shorter than 8 characters shows length requirement error in the UI
-5. Any input field exceeding 500 characters shows "Input too long" error in the UI
-6. HTML tags entered in name field are stripped or escaped (no XSS injection possible)
-7. Valid submission (all fields correct) shows success message with no errors
-8. All error messages are visible in the DOM (not just console.log)
+1. Empty name: shows "Name is required" error
+2. Empty email: shows "Email is required" error
+3. Invalid email format: shows "Invalid email format" error
+4. Password < 8 chars: shows length requirement error
+5. Input > 500 chars: shows "Input too long" error
+6. HTML tags in name field: stripped or escaped (no injection)
+7. Valid submission: shows success message, no errors
+8. All error messages visible in the UI (not just console)
 
 ## Out of Scope
 - Server-side validation
+- Age-range field (variant knob metadata, not a requirement)
 - Password strength beyond minimum length
-- Form persistence / local storage

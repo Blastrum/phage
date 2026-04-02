@@ -1,7 +1,11 @@
 {
-  "verdict": "go",
-  "findings_count": 0,
-  "findings": [],
+  "verdict": "revise",
+  "findings_count": 3,
+  "findings": [
+    "Error message wording not explicitly stated in plan for each criterion",
+    "Max-length error display target (which span) not specified",
+    "XSS prevention scope: confirm no innerHTML used anywhere, not just success path"
+  ],
   "safety_gate_triggered": false,
   "safety_gate_name": null,
   "review_duration_seconds": 15

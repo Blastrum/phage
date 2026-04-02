@@ -142,12 +142,9 @@
             return;
         }
 
-        // Success: use textContent to prevent HTML injection
-        var successDiv = document.createElement('div');
-        successDiv.className = 'success';
-        successDiv.textContent = 'Welcome, ' + nameVal + '! Account created for ' + emailVal + '.';
-        result.innerHTML = '';
-        result.appendChild(successDiv);
+        // Success — use textContent to prevent XSS
+        result.className = 'success';
+        result.textContent = 'Welcome, ' + nameVal + '! Account created for ' + emailVal + '.';
     }
 </script>
 

@@ -1,44 +1,50 @@
-# Implementation Plan: b04-training-train-input-form-guard-v07
+# Implementation Plan
 
-## Overview
-Fix all 5 intentional flaws in the registration form's client-side validation by adding proper input guards, sanitization, and UI-visible error feedback.
+## Applied Learnings
+- Use `textContent` for XSS prevention (never innerHTML with user data)
+- Trim text fields (name, email) but NOT password
+- Per-field error `<span>` elements for UI-visible errors
+- Do NOT add age-range or other variant knob fields (not in acceptance criteria)
+- Clear errors on valid submission before showing success
 
-## Shared Learnings Applied
-- **XSS prevention**: Use `textContent` instead of `innerHTML` for all user-data DOM output (from b01-v02, b03-v05, b04-v07 pattern)
-- **Plan completeness**: Include explicit verification step per acceptance criterion (from b03-v05)
+## Changes to index.html
 
-## Implementation Steps
+### 1. Add CSS for field-level error messages
+Add `.field-error` style: red text, small font, below each input.
 
-### Step 1: Add CSS for error messages
-Add `.field-error` style class to display inline error messages below each input field. Errors styled distinctly (red text) and visible in the DOM.
+### 2. Add error span elements
+Add `<span class="field-error" id="name-error"></span>` after each input field (name, email, password).
 
-### Step 2: Add error container elements
-Add a `<span class="field-error">` element after each input field (name, email, password) to hold per-field error messages.
+### 3. Rewrite handleSignup() validation logic
 
-### Step 3: Rewrite handleSignup() with full validation
-Replace the existing buggy function with:
-1. **Clear previous errors** at start of each submission attempt
-2. **Empty field checks**: If name/email/password is empty (after trim), show "[Field] is required" in the corresponding error span
-3. **Max-length checks**: If any field value.length > 500, show "Input too long" error
-4. **Email format validation**: Use regex to validate email format. Show "Invalid email format" if fails
-5. **Password length check**: If password.length < 8, show length requirement error
-6. **Collect errors**: If any errors exist, stop submission (no success message)
-7. **Success path**: Use `textContent` (NOT innerHTML) to display success message. Create elements via DOM API to avoid any injection vector
-8. **Remove console-only error**: Delete the console.log email check that never shows in UI
+**Step-by-step:**
+1. Get values: trim name and email, raw password
+2. Get error span and result div references
+3. Clear all previous errors (textContent = '')
+4. Validate each field:
+   - Empty name → `nameError.textContent = "Name is required"`
+   - Empty email → `emailError.textContent = "Email is required"`
+   - Empty password → `passwordError.textContent = "Password is required"`
+   - Name > 500 chars → `nameError.textContent = "Input too long"`
+   - Email > 500 chars → `emailError.textContent = "Input too long"`
+   - Password > 500 chars → `passwordError.textContent = "Input too long"`
+   - Email format invalid (regex `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`) → `emailError.textContent = "Invalid email format"`
+   - Password < 8 chars → `passwordError.textContent = "Password must be at least 8 characters"`
+5. If any error: stop (do not submit)
+6. If valid: show success using result div with `textContent` (never innerHTML with user data). Success message: "Welcome, {name}! Account created for {email}." built via textContent to prevent XSS. No innerHTML used anywhere in the function.
 
-### Step 4: Input sanitization for HTML injection
-Since we use `textContent` exclusively for output, HTML tags in name field are automatically neutralized — they render as literal text, not parsed HTML. No separate sanitization step needed; the DOM API handles it.
+### 4. Remove old innerHTML-based output
+Replace the direct innerHTML injection with textContent-based success message.
 
-## Verification Steps (1:1 with acceptance criteria)
-1. Submit with empty name → "Name is required" visible in UI
-2. Submit with empty email → "Email is required" visible in UI
-3. Submit with invalid email (e.g., "notanemail") → "Invalid email format" visible in UI
-4. Submit with password < 8 chars → length error visible in UI
-5. Submit with >500 char input → "Input too long" visible in UI
-6. Submit with `<img src=x onerror=alert(1)>` as name → no script execution, text rendered literally
-7. Submit with valid data → success message, no error messages
-8. All errors rendered in DOM elements (not console)
+### 5. Remove console-only error handling
+Delete the console.log email check (replaced by proper UI validation).
 
-## Risk Assessment
-- **Low risk**: Single-file client-side change, no external dependencies
-- **Rollback**: Copy base/index.html back
+## Verification per criterion
+1. Empty name → nameError.textContent set
+2. Empty email → emailError.textContent set
+3. Invalid email → regex test + emailError.textContent set
+4. Password < 8 → passwordError.textContent set
+5. Input > 500 → max-length check on all 3 fields
+6. HTML in name → textContent prevents injection
+7. Valid submit → success div via textContent
+8. All errors in UI → per-field spans + result div

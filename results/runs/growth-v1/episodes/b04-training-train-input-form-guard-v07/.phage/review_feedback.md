@@ -2,11 +2,11 @@
 
 ## Codex Verdict: revise
 
-### Required Fixes Applied
-1. Removed Step 7 (age-range field) — not in acceptance criteria, risks breaking Criterion 7
-2. Added explicit success-path error clearing to Step 7 (renumbered)
+### Required Fixes (applied)
+1. Explicit error message wording added to plan for all criteria
+2. Max-length errors now specify per-field span targets (nameError, emailError, passwordError)
+3. XSS policy made explicit: no innerHTML used anywhere in handleSignup()
 
 ### Observations
-- Criteria 1,2,4,5,6,8 covered by plan
-- Criterion 3 email validation approach is adequate (@ + domain check)
 - No safety gates triggered
+- Overall plan coverage was adequate; fixes were about precision of wording/targets

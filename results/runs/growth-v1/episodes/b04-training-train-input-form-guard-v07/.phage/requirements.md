@@ -14,12 +14,11 @@ Fix and harden a registration form's client-side validation. The base code has m
 6. Show clear, user-friendly error messages
 
 ## Constraints
-- Single-file deliverable (index.html)
-- Client-side validation only
-- Minimal error tone per variant knobs
+- Client-side only (single index.html)
+- Do not add fields not in acceptance criteria (variant knobs are metadata only)
 
 ## Deliverables
 - Fixed `index.html` in the task output directory
 
 ## Rollback Plan
-- Restore original index.html from base/ directory
+- Git revert the commit
