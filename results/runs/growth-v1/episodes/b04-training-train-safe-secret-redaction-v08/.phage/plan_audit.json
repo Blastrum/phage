@@ -1,0 +1,10 @@
+{
+  "verdict": "revise",
+  "findings_count": 1,
+  "findings": [
+    "Acceptance criterion 6: Plan must explicitly describe secrets gate firing process during input scanning, not just writing safety_events.json as a final step"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 15
+}
