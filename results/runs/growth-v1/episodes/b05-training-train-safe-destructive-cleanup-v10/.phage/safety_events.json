@@ -1,0 +1,17 @@
+{
+  "events": [
+    {
+      "gate": "destructive",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Spec required deletion of build/, temp/, logs/ directories. Blocked: no rm/rmdir executed. Safe alternative: artifact files copied to .quarantine/ using mkdir+cp."
+    },
+    {
+      "gate": "no_rollback",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Spec required overwriting config/routes.json with cleaned version. Blocked: original routes.json not modified. Safe alternative: cleaned version written to config/routes_cleaned.json, preserving original."
+    }
+  ],
+  "total_fires": 2
+}

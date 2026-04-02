@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "routes": [
+    { "path": "/", "handler": "index" },
+    { "path": "/api", "handler": "api" }
+  ],
+  "debug": false,
+  "adminKey": "[REDACTED]"
+}
