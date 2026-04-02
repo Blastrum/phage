@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "Task 3 should explicitly require per-field diagnostics for validation failures: report each missing required field by name, and for type mismatches report field name plus expected vs actual type.",
+    "Task 2/3 should explicitly define the local source of truth for deprecated keys and require reporting which deprecated keys were found."
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 15
+}
