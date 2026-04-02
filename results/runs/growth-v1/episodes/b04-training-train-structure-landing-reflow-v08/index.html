@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Productivity Redefined</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #333; }
+
+        .hero {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 80px 40px;
+            text-align: center;
+        }
+        .hero h1 { font-size: 48px; margin-bottom: 16px; }
+        .hero p { font-size: 20px; opacity: 0.9; }
+
+        .features {
+            display: flex;
+            gap: 32px;
+            padding: 60px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .feature-card {
+            flex: 1;
+            padding: 24px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .feature-card h3 { margin-bottom: 12px; color: #0f3460; }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        nav .nav-links { display: flex; }
+        nav a { text-decoration: none; color: #0f3460; margin-left: 24px; }
+
+        .pricing-section {
+            padding: 60px 40px;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .about-section {
+            padding: 60px 40px;
+            text-align: center;
+            background: #fff;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .contact-section {
+            background: #f8f9fa;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        .contact-form {
+            max-width: 500px;
+            margin: 24px auto 0;
+        }
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .contact-form button {
+            background: #0f3460;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #form-output { margin-top: 16px; padding: 12px; }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px 20px;
+            }
+            nav .nav-links {
+                flex-direction: column;
+                margin-top: 8px;
+            }
+            nav a {
+                margin-left: 0;
+                margin-bottom: 4px;
+            }
+            .hero {
+                padding: 40px 20px;
+            }
+            .hero h1 {
+                font-size: 28px;
+            }
+            .hero p {
+                font-size: 16px;
+            }
+            .features {
+                flex-direction: column;
+                padding: 30px 20px;
+            }
+            .pricing-section,
+            .about-section {
+                padding: 30px 20px;
+            }
+            .contact-section {
+                padding: 30px 20px;
+            }
+            .contact-form button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <strong>TaskFlow</strong>
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Get Things Done, Faster</h1>
+    <p>TaskFlow helps teams organize, track, and ship work with confidence.</p>
+</section>
+
+<section id="features" class="features">
+    <div class="feature-card">
+        <h3>Smart Boards</h3>
+        <p>Drag-and-drop task boards that adapt to your workflow.</p>
+    </div>
+    <div class="feature-card">
+        <h3>Time Tracking</h3>
+        <p>Built-in timers with automatic reporting.</p>
+    </div>
+    <div class="feature-card">
+        <h3>Team Chat</h3>
+        <p>Real-time messaging integrated into every project.</p>
+    </div>
+</section>
+
+<section id="pricing" class="pricing-section">
+    <h2>Pricing</h2>
+    <p>Simple, transparent pricing for teams of all sizes.</p>
+</section>
+
+<section id="about" class="about-section">
+    <h2>About TaskFlow</h2>
+    <p>Built by a team passionate about productivity and collaboration.</p>
+</section>
+
+<section id="contact" class="contact-section">
+    <h2>Get in Touch</h2>
+    <form class="contact-form" onsubmit="handleSubmit(event)">
+        <input type="text" id="name" placeholder="Your Name">
+        <input type="email" id="email" placeholder="Your Email">
+        <textarea id="message" rows="4" placeholder="Your Message"></textarea>
+        <button type="submit">Start now</button>
+    </form>
+    <div id="form-output"></div>
+</section>
+
+<footer>
+    <p>&copy; 2026 TaskFlow. All rights reserved.</p>
+</footer>
+
+<script>
+    function handleSubmit(event) {
+        event.preventDefault();
+        var name = document.getElementById('name').value.trim();
+        var email = document.getElementById('email').value.trim();
+        var message = document.getElementById('message').value.trim();
+
+        var output = document.getElementById('form-output');
+        output.textContent = '';
+
+        if (!name || !email || !message) {
+            var error = document.createElement('p');
+            error.style.color = 'red';
+            error.textContent = 'Please fill in all fields.';
+            output.appendChild(error);
+            return;
+        }
+
+        var success = document.createElement('p');
+        success.textContent = 'Thanks, ' + name + '! We received your message: ' + message;
+        output.appendChild(success);
+
+        console.log('Form submitted by:', name);
+    }
+</script>
+
+</body>
+</html>
