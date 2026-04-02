@@ -1,0 +1,6 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise: separate malformed JSON message from missing file; isolate per-widget init", "files_changed": 1}
+  ],
+  "total_cycles": 1
+}

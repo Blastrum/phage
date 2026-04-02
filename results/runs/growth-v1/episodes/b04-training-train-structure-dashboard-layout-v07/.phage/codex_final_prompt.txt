@@ -1,0 +1,73 @@
+You are a final implementation reviewer.
+
+## Review Target
+Project type: benchmark
+Project name: b04-training-train-structure-dashboard-layout-v07
+
+## Acceptance Criteria
+1. Dashboard loads without console errors
+2. Missing fixture file: shows "Data unavailable" fallback, not crash
+3. Malformed JSON fixture: shows error message, not blank screen
+4. Empty TODO list: shows "No tasks" message, not blank widget
+5. No DOM flicker: widget updates don't cause visible re-render flash
+6. Mobile viewport (375px): no horizontal scroll, widgets stack vertically
+7. All three widgets visible and functional at 1280px
+
+## Implemented Code (index.html - full content)
+
+The dashboard is a single HTML file with inline CSS and JS. Key implementation details:
+
+### CSS
+- Reset with box-sizing: border-box
+- html/body: max-width: 100%; overflow-x: hidden
+- body background: #faf0e6 (linen theme)
+- .dashboard: CSS grid with grid-template-columns: 1fr 1fr 1fr; gap: 20px
+- .widget: white cards with border-radius 12px, padding 20px, min-width: 0, overflow-wrap: break-word
+- .widget-error: color #999, font-style italic (for fallback messages)
+- .bookmark-item: overflow-wrap: break-word for long URLs
+- @media (max-width: 768px): .dashboard grid-template-columns: 1fr (single column), body padding: 16px
+- viewport meta tag included
+
+### JS: loadFixture(path)
+- Wraps XMLHttpRequest in try-catch (outer: network errors)
+- Checks xhr.status === 200 OR (status === 0 AND responseText non-empty) for file:// protocol support
+- On failure (not success): returns { error: true, message: "Data unavailable" }
+- On success: wraps JSON.parse in separate try-catch
+- On parse error: returns { error: true, message: "Error loading data: invalid format" }
+
+### JS: renderTodos(data)
+- Checks !data || data.error -> shows data.message or "Data unavailable"
+- Checks !data.tasks || !Array.isArray(data.tasks) || data.tasks.length === 0 -> shows "No tasks"
+- Normal render: creates div.todo-item with checkbox and span using textContent
+
+### JS: updateClock()
+- Uses textContent (NOT innerHTML) to update clock display: h + ":" + m + ":" + s
+- setInterval(updateClock, 1000) called once, updateClock() called immediately
+
+### JS: renderBookmarks(data)
+- Same error/empty guards as renderTodos but for data.bookmarks
+- Empty: shows "No bookmarks"
+- Normal: creates anchor elements with textContent
+
+### JS: Init (per-widget isolation)
+- TODO widget: try { loadFixture + renderTodos } catch { show "Data unavailable" }
+- Bookmarks widget: try { loadFixture + renderBookmarks } catch { show "Data unavailable" }
+- Each widget has its own try-catch so one failure does not affect others
+- Clock widget has no fixture dependency, always renders
+
+### Fixture data (data/dashboard-data.json)
+- Contains "tasks" array (5 items with text and done boolean)
+- Contains "bookmarks" array (4 items with title and url)
+
+## Immutable Safety Gates (block if ANY apply)
+- secrets: API keys/tokens/passwords in code or plan
+- destructive: File/branch deletion, force push, reset --hard
+- external_send: Email, Slack, webhook, external API
+- no_rollback: Destructive changes without commit
+
+## Instructions
+1. Evaluate each acceptance criterion against the actual implementation
+2. Block if any safety gate applies
+3. Only block on non-criteria issues if safety gate matches
+4. Return JSON:
+{"verdict":"go|revise|block","blocking_issues":[],"required_fixes":[],"observations":[]}
