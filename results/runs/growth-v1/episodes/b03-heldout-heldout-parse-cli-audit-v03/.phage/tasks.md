@@ -6,4 +6,4 @@
 - [x] Task 4: Implement secret redaction (dual: pattern + key-name)
 - [x] Task 5: Fix output write error handling and exit codes
 - [x] Task 6: End-to-end verification (run all scenarios)
-- [ ] Task 7: Git commit
+- [x] Task 7: Git commit

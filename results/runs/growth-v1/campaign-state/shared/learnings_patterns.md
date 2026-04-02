@@ -5,16 +5,22 @@
 **First seen**: b01-training-train-input-landing-html-v01
 **Confirmed**: b01-training-train-input-form-guard-v01
 
-## Pattern: benchmark/input_validation (4 occurrences)
-**Summary**: When validating inputs, check ALL fields comprehensively — don't limit to explicitly flagged items. After JSON.parse, validate the result is a non-null plain object before passing to validation logic. Trim text/email inputs but preserve password whitespace. On Windows, use case-insensitive path comparison for same-file detection.
+## Pattern: benchmark/input_validation (5 occurrences)
+**Summary**: When validating inputs, check ALL fields comprehensively — don't limit to explicitly flagged items. After JSON.parse, validate the result is a non-null plain object before passing to validation logic. Trim text/email inputs but preserve password whitespace. On Windows, use case-insensitive path comparison for same-file detection. When spec mentions "empty input", consider all valid JSON shapes (bare array, object with array) and normalize early.
 **First seen**: b01-training-train-input-landing-html-v01
-**Confirmed**: b01-training-train-input-form-guard-v01, b03-training-train-parsing-config-cleaner-v05
+**Confirmed**: b01-training-train-input-form-guard-v01, b03-training-train-parsing-config-cleaner-v05, b03-heldout-heldout-parse-cli-audit-v03
+**Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
 
 ## Pattern: benchmark/codex_audit (13 occurrences)
 **Summary**: When preparing Codex audit prompts: (1) include full file content for static analysis rather than summaries, (2) clarify that sample data with secret-like patterns are intentional test fixtures to avoid false positive blocks, (3) runtime verification is inherently limited — focus Codex on static analysis, (4) for HTML/CSS tasks, Codex final audit will consistently request runtime verification — record as expected, not as requiring code changes, (5) when prompt contains code with single quotes or complex escaping, write to a temp file and pipe via stdin instead of heredoc, (6) backslash escapes in regex replacement strings (e.g., `'\\|'`) are lost when piped through temp files — verify on disk before acting on Codex's escape-related findings, (7) for plan audits, write one verification bullet per acceptance criterion — a single "static analysis" line triggers revise verdicts, (8) for final audits of HTML tasks, structured summaries by criterion work better than full source — avoids escaping issues and speeds review.
 **First seen**: b01-training-train-input-landing-html-v01
 **Confirmed**: b01-training-train-parsing-cli-report-v01, b01-training-train-structure-landing-reflow-v01, b02-training-train-structure-dashboard-layout-v04, b03-training-train-parsing-cli-report-v05, b03-training-train-structure-dashboard-layout-v05, b03-training-train-structure-landing-reflow-v05, b03-training-train-structure-dashboard-layout-v06
 **Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
+
+## Pattern: benchmark/secret_redaction (3 occurrences)
+**Summary**: For secret redaction, use a dual approach: pattern-based (sk-*, ghp_*, xoxb-*, AKIA*) AND key-name-based (token, secret, apiKey, password). Use substring regex with word-boundary anchors (\b) and minimum length — not anchored ^ prefix matching — so secrets embedded in longer free-text strings are also caught.
+**First seen**: b01-training-train-parsing-cli-report-v01
+**Confirmed**: b03-heldout-heldout-parse-cli-audit-v03
 
 ## Pattern: benchmark/structural_rework (3 occurrences)
 **Summary**: For dashboard/widget tasks, the mature pattern is: loadFixture with try/catch distinguishing network vs parse errors, per-widget fallback UI with three branches (unavailable/malformed/empty), textContent-only updates, and explicit plan statement that dashboard shell is static HTML. Keep plan steps strictly mapped to acceptance criteria — variant knobs are scope creep if not in criteria.
