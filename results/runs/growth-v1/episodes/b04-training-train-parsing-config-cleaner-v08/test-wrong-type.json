@@ -1,0 +1,7 @@
+{
+  "app_name": 12345,
+  "version": 1.0,
+  "port": "not-a-number",
+  "log_level": "info",
+  "environment": "staging"
+}

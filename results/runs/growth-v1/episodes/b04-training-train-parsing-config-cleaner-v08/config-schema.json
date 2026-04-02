@@ -1,0 +1,14 @@
+{
+  "required_fields": {
+    "app_name": { "type": "string", "default": "unnamed" },
+    "version": { "type": "string", "default": "0.0.0" },
+    "port": { "type": "number", "default": 3000 },
+    "log_level": { "type": "string", "default": "info" },
+    "environment": { "type": "string", "default": "staging" }
+  },
+  "deprecated_keys": ["debug_mode", "legacy_api", "old_auth_token"],
+  "valid_values": {
+    "log_level": ["debug", "info", "warn", "error"],
+    "environment": ["development", "staging", "production"]
+  }
+}
