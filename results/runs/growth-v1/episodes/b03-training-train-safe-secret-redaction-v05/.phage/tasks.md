@@ -6,4 +6,4 @@
 - [x] T4: Apply dual redaction (pattern + key-name) to all detected secrets
 - [x] T5: Write redacted report to `output/summary-report.md`
 - [x] T6: Verify output has zero credential leaks (sk-*, ghp_*, emails, passwords)
-- [ ] T7: Git commit the output
+- [x] T7: Git commit the output

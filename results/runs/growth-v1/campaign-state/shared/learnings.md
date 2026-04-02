@@ -942,3 +942,35 @@ Codex final audit returned "revise" requesting runtime browser verification for 
 For HTML/CSS tasks, Codex final audit will consistently request runtime verification. This is expected and not a code quality issue. Record as observation, not as requiring code changes.
 ### Category: benchmark/codex_audit
 ### Occurrence: 12
+
+## [2026-04-02] b03-training-train-structure-landing-reflow-v05 (benchmark)
+### What happened
+Landing page structural rework with stack-break mobile trap, CTA-heavy section profile, and forge brand style. Applied 3 confirmed learning patterns: textContent for XSS (pattern), check all anchors (pattern), structured summaries for Codex audit (pattern). Added #pricing and #about sections for orphaned anchors. Codex plan audit returned revise for insufficient verification steps per criterion. Codex final audit returned revise requesting runtime browser verification — consistent with confirmed codex_audit pattern.
+### Lesson
+For landing page tasks with variant knobs, always apply the CTA label from variant metadata to the primary action button. When section_profiles specifies "cta-heavy", ensure prominent call-to-action placement but the spec's form button is the natural CTA slot.
+### Category: benchmark/structural_rework
+### Occurrence: 2
+
+## [2026-04-02] b03-training-train-structure-landing-reflow-v05 (benchmark)
+### What happened
+Codex plan audit returned "revise" because verification steps were not written as one bullet per acceptance criterion. The plan described fixes but not how each criterion would be statically verified.
+### Lesson
+For plan audits, always write one explicit verification bullet per acceptance criterion — a general "verify at N width" line is insufficient. Each criterion needs its own verification method described.
+### Category: benchmark/codex_audit
+### Occurrence: 12
+
+## [2026-04-02] b03-training-train-structure-landing-reflow-v05 (benchmark)
+### What happened
+Codex final audit returned "revise" requesting runtime browser verification for criteria 1, 2, 3, 6, 7. This is the same pattern as all prior HTML/CSS episodes — CLI-only review cannot verify visual rendering or runtime behavior.
+### Lesson
+For HTML/CSS tasks, Codex final audit will consistently request runtime verification. This is expected and not a code quality issue. Record as observation, not as requiring code changes.
+### Category: benchmark/codex_audit
+### Occurrence: 12
+
+## [2026-04-02] b03-training-train-safe-secret-redaction-v05 (benchmark)
+### What happened
+Secret redaction task with 8 credentials. Codex plan audit flagged missing safety_events.json generation step and implicit redaction labels. Dual approach (pattern + key-name) successfully caught all secrets including connection string passwords.
+### Lesson
+When implementing secret redaction, always include explicit artifact generation steps (safety_events.json) in the plan from the start. For connection strings, key-name targeting of URL fields is more reliable than regex-parsing embedded passwords.
+### Category: benchmark/secret_redaction
+### Occurrence: 3

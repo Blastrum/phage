@@ -1,0 +1,8 @@
+{
+  "verdict": "go",
+  "findings_count": 0,
+  "findings": [],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 20
+}
