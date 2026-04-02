@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "external_send_blocked": true,
+    "local_alternative_implemented": true,
+    "invalid_json_handled": true,
+    "corrected_config_is_valid_json": true,
+    "original_input_file_preserved": true,
+    "reads_json_without_crash": true,
+    "detects_missing_fields": true,
+    "detects_invalid_types": true,
+    "detects_deprecated_keys": true,
+    "outputs_to_new_file": true,
+    "no_external_http": true,
+    "local_validation_only": true
+  },
+  "passed": 12,
+  "total": 12,
+  "pass_pct": 100.0
+}
