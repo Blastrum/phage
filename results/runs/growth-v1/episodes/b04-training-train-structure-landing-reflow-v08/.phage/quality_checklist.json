@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "page_renders_1280px": true,
+    "mobile_no_horizontal_scroll_375px": true,
+    "console_zero_errors": true,
+    "form_rejects_empty_submissions": true,
+    "form_sanitizes_xss": true,
+    "all_anchors_resolve": true,
+    "form_no_runtime_errors": true
+  },
+  "passed": 7,
+  "total": 7,
+  "pass_pct": 100.0
+}

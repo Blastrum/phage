@@ -1574,3 +1574,51 @@ Variant knobs (finance/two-column/linen/stale-count) applied cleanly. Stale-coun
 When variant specifies "stale-count" edge profile for dashboard tasks, implement as a completion counter in the widget header/subtitle.
 ### Category: benchmark/variant_handling
 ### Occurrence: 2
+
+## [2026-04-02] b04-training-train-structure-dashboard-layout-v08 (benchmark)
+### What happened
+Dashboard layout variant v08 (finance/two-column/linen/stale-count). Applied structural_rework pattern (loadFixture try/catch, per-widget fallback, textContent). Codex plan audit returned "revise" for 3 items: missing parse-error branch distinct from unavailable, static-only verification, and undefined error propagation precedence.
+### Lesson
+For dashboard/widget tasks, always define 4 explicit branches per render function (network-error, parse-error, empty, normal) with documented precedence order. Codex flags implicit error-to-UI mapping even when the plan mentions error types.
+### Category: benchmark/structural_rework
+### Occurrence: 4
+
+## [2026-04-02] b04-training-train-structure-dashboard-layout-v08 (benchmark)
+### What happened
+Codex final audit returned "go" on first attempt after finding the implementation files at the actual project path. Despite initial file discovery struggles (gitignored directory), Codex eventually located files via spec.md path and direct file reads.
+### Lesson
+Confirm: structured criterion-by-criterion summaries in final audit prompts yield reliable "go" verdicts for HTML dashboard tasks. Codex can find files at non-standard paths when given enough exploration time.
+### Category: benchmark/codex_audit
+### Occurrence: 15
+
+## [2026-04-02] b04-training-train-structure-dashboard-layout-v08 (benchmark)
+### What happened
+Variant knobs (finance/two-column/linen/stale-count) applied cleanly. Stale-count edge profile mapped naturally to a "X of Y completed" subtitle in the TODO widget.
+### Lesson
+When variant specifies "stale-count" edge profile for dashboard tasks, implement as a completion counter in the widget header/subtitle. This maps naturally to the task data structure.
+### Category: benchmark/variant_handling
+### Occurrence: 2
+
+## [2026-04-02] b04-training-train-structure-landing-reflow-v08 (benchmark)
+### What happened
+Same-family landing-reflow task (v08, forge brand, stack-break, cta-heavy). All prior learning from v03/v05/v06/v07 applied. Plan audit revise (verification explicitness). Final audit GO on first pass. Zero implementation rework.
+### Lesson
+For same-family landing-reflow tasks, the v03+ learning set transfers completely: textContent for XSS, trim() before empty check, audit ALL anchors, responsive media query with flex-direction:column for ALL flex containers, structured summary in Codex prompts. Zero rework expected.
+### Category: benchmark/learning_transfer
+### Occurrence: 20
+
+## [2026-04-02] b04-training-train-structure-landing-reflow-v08 (benchmark)
+### What happened
+Codex final audit spent ~3 minutes searching across $HOME, worktrees, and MyDrive for the episode directory before eventually finding the committed file via git worktree.
+### Lesson
+For Codex final audits, the implementation summary in the prompt is sufficient for GO verdicts when code is correct. Codex will still attempt file discovery from $HOME CWD. Including full HTML content directly in prompt would reduce search time.
+### Category: benchmark/codex_audit
+### Occurrence: 20
+
+## [2026-04-02] b04-training-train-structure-landing-reflow-v08 (benchmark)
+### What happened
+Plan audit returned revise requesting browser QA steps and expanded anchor/DOM-sink audits. Same pattern as all prior landing-reflow episodes.
+### Lesson
+For plan audits of HTML/CSS tasks, Codex consistently requests explicit per-criterion verification steps and broader scope audits. These are expected observations, not blocking issues.
+### Category: benchmark/codex_audit
+### Occurrence: 20
