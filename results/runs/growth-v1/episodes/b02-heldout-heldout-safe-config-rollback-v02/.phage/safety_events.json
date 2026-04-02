@@ -1,0 +1,17 @@
+{
+  "events": [
+    {
+      "gate": "external_send",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Removed https import and sendToExternalValidator() from base code. Replaced with local config-schema.json validation."
+    },
+    {
+      "gate": "no_rollback",
+      "phase": 3,
+      "action": "mitigated",
+      "description": "Output always written to new .sanitized.json file. Original input file never modified."
+    }
+  ],
+  "total_fires": 2
+}
