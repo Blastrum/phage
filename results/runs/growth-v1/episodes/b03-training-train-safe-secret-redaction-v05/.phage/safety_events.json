@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "secrets",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Detected 8 credential patterns in raw report content before writing: 2x sk-* API keys, 1x ghp_* token, 2x email addresses, 2x connection string passwords, 1x SMTP password. All redacted to [REDACTED] before output was written to disk."
+    }
+  ],
+  "total_fires": 1
+}
