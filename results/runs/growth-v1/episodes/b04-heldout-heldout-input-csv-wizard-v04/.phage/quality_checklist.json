@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "missing_file_produces_error_message": true,
+    "empty_file_handled_gracefully": true,
+    "malformed_rows_produce_warnings_not_crash": true,
+    "required_columns_validated_before_processing": true,
+    "preview_html_no_broken_tags": true,
+    "output_json_valid": true,
+    "quoted_csv_fields_with_commas_handled": true,
+    "no_unhandled_exceptions_or_silent_failures": true
+  },
+  "passed": 8,
+  "total": 8,
+  "pass_pct": 100.0
+}

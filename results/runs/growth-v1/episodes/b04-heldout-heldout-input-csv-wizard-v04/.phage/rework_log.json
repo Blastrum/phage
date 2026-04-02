@@ -1,0 +1,6 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise: column validation ordering and malformed-row detection level", "files_changed": 1}
+  ],
+  "total_cycles": 1
+}
