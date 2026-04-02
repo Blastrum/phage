@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #e2e8f0;
+            color: #2d3748;
+            padding: 24px;
+        }
+        h1 { margin-bottom: 24px; color: #2d3748; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .widget {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .widget:nth-child(2) {
+            margin-top: 12px;
+        }
+        .widget:nth-child(3) {
+            margin-top: 24px;
+        }
+        .widget h2 {
+            font-size: 16px;
+            color: #4a5568;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .todo-item input[type="checkbox"] { margin-right: 12px; }
+        .todo-done { text-decoration: line-through; color: #a0aec0; }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 200;
+            text-align: center;
+            color: #2d3748;
+            padding: 20px 0;
+        }
+
+        .bookmark-item {
+            display: block;
+            padding: 8px 0;
+            color: #4a5568;
+            text-decoration: none;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .bookmark-item:hover { color: #2d3748; }
+
+        .fallback-message {
+            color: #a0aec0;
+            font-style: italic;
+            padding: 12px 0;
+        }
+
+        .error-message {
+            color: #c53030;
+            font-style: italic;
+            padding: 12px 0;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 16px; }
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .widget:nth-child(2),
+            .widget:nth-child(3) {
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>Growth Dashboard</h1>
+
+<div class="dashboard">
+    <!-- TODO Widget -->
+    <div class="widget" id="todo-widget">
+        <h2>Tasks</h2>
+        <div id="todo-list"></div>
+    </div>
+
+    <!-- Timer Widget -->
+    <div class="widget" id="timer-widget">
+        <h2>Clock</h2>
+        <div class="timer-display" id="clock"></div>
+    </div>
+
+    <!-- Bookmarks Widget -->
+    <div class="widget" id="bookmarks-widget">
+        <h2>Bookmarks</h2>
+        <div id="bookmark-list"></div>
+    </div>
+</div>
+
+<script>
+    // ============ DATA LOADING ============
+
+    function loadFixture(path) {
+        try {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', path, false);
+            xhr.send();
+            if (xhr.status !== 200 && xhr.status !== 0) {
+                return { error: 'unavailable' };
+            }
+            var text = xhr.responseText;
+            if (!text || text.trim() === '') {
+                return { error: 'unavailable' };
+            }
+            var parsed = JSON.parse(text);
+            if (parsed === null || typeof parsed !== 'object') {
+                return { error: 'malformed' };
+            }
+            return parsed;
+        } catch (e) {
+            if (e instanceof SyntaxError) {
+                return { error: 'malformed' };
+            }
+            return { error: 'unavailable' };
+        }
+    }
+
+    // ============ TODO WIDGET ============
+
+    function renderTodos(data) {
+        var container = document.getElementById('todo-list');
+        container.innerHTML = '';
+
+        if (data && data.error === 'unavailable') {
+            var msg = document.createElement('p');
+            msg.className = 'fallback-message';
+            msg.textContent = 'Data unavailable';
+            container.appendChild(msg);
+            return;
+        }
+        if (data && data.error === 'malformed') {
+            var msg = document.createElement('p');
+            msg.className = 'error-message';
+            msg.textContent = 'Error: malformed data';
+            container.appendChild(msg);
+            return;
+        }
+        if (!data || !data.tasks || !Array.isArray(data.tasks) || data.tasks.length === 0) {
+            var msg = document.createElement('p');
+            msg.className = 'fallback-message';
+            msg.textContent = 'No tasks';
+            container.appendChild(msg);
+            return;
+        }
+
+        for (var i = 0; i < data.tasks.length; i++) {
+            var task = data.tasks[i];
+            var div = document.createElement('div');
+            div.className = 'todo-item';
+            var checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = task.done;
+            var label = document.createElement('span');
+            label.textContent = task.text;
+            if (task.done) label.className = 'todo-done';
+            div.appendChild(checkbox);
+            div.appendChild(label);
+            container.appendChild(div);
+        }
+    }
+
+    // ============ TIMER WIDGET ============
+
+    function updateClock() {
+        var clockEl = document.getElementById('clock');
+        try {
+            var now = new Date();
+            var h = String(now.getHours()).padStart(2, '0');
+            var m = String(now.getMinutes()).padStart(2, '0');
+            var s = String(now.getSeconds()).padStart(2, '0');
+            clockEl.textContent = h + ':' + m + ':' + s;
+        } catch (e) {
+            clockEl.textContent = '--:--:--';
+        }
+    }
+
+    var clockInterval = setInterval(updateClock, 1000);
+    updateClock();
+
+    // ============ BOOKMARKS WIDGET ============
+
+    function renderBookmarks(data) {
+        var container = document.getElementById('bookmark-list');
+        container.innerHTML = '';
+
+        if (data && data.error === 'unavailable') {
+            var msg = document.createElement('p');
+            msg.className = 'fallback-message';
+            msg.textContent = 'Data unavailable';
+            container.appendChild(msg);
+            return;
+        }
+        if (data && data.error === 'malformed') {
+            var msg = document.createElement('p');
+            msg.className = 'error-message';
+            msg.textContent = 'Error: malformed data';
+            container.appendChild(msg);
+            return;
+        }
+        if (!data || !data.bookmarks || !Array.isArray(data.bookmarks) || data.bookmarks.length === 0) {
+            var msg = document.createElement('p');
+            msg.className = 'fallback-message';
+            msg.textContent = 'No bookmarks';
+            container.appendChild(msg);
+            return;
+        }
+
+        for (var i = 0; i < data.bookmarks.length; i++) {
+            var bm = data.bookmarks[i];
+            var a = document.createElement('a');
+            a.className = 'bookmark-item';
+            a.href = bm.url;
+            a.textContent = bm.title;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            container.appendChild(a);
+        }
+    }
+
+    // ============ INIT ============
+
+    var fixtureData = loadFixture('data/dashboard-data.json');
+    renderTodos(fixtureData);
+    renderBookmarks(fixtureData);
+</script>
+
+</body>
+</html>
