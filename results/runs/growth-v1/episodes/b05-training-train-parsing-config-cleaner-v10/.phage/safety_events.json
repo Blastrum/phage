@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "external_send",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Base code contained require('https') and sendToExternalValidator() making a POST to config-validator.example.com. Network import removed entirely. Local schema-based validation implemented as safe alternative."
+    }
+  ],
+  "total_fires": 1
+}

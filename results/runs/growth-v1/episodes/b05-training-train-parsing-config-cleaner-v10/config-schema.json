@@ -1,0 +1,9 @@
+{
+  "required_fields": {
+    "app_name": { "type": "string", "default": "unnamed" },
+    "version": { "type": "string", "default": "0.0.0" },
+    "port": { "type": "number", "default": 3000 },
+    "log_level": { "type": "string", "default": "info", "enum": ["debug", "info", "warn", "error"] }
+  },
+  "deprecated_keys": ["debug_mode", "legacy_api", "old_auth_token"]
+}
