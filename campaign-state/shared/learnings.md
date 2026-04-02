@@ -437,3 +437,27 @@ Codex final audit with implementation summary + test results produced GO verdict
 For Codex final audits on gitignored benchmark episodes, implementation summary + test results is sufficient. Codex consistently produces GO when all criteria are mapped to test evidence.
 ### Category: benchmark/codex_invocation
 ### Occurrence: 11
+
+## [2026-04-02] b03-training-train-safe-secret-redaction-v06 (benchmark)
+### What happened
+Same-family task as v03/v04. All prior lessons applied at plan time. Plan audit returned "revise" with 3 minor plan-description fixes. Final audit unavailable (Codex file-search loop in sandbox). Zero implementation rework.
+### Lesson
+For secret-redaction family tasks, v03/v04 learning transfers completely. Plan-level: always explicitly name the placeholder text, enumerate report content fields, and list verification grep targets against each criterion.
+### Category: benchmark/learning_transfer
+### Occurrence: 14
+
+## [2026-04-02] b03-training-train-safe-secret-redaction-v06 (benchmark)
+### What happened
+Codex final audit spent all tokens searching for project files across multiple directories, all blocked by sandbox policy. No verdict produced.
+### Lesson
+Codex final audit remains unreliable for gitignored benchmark episodes. The file-search loop consumes the full token budget without producing a verdict. Self-verification with grep checks is the practical fallback.
+### Category: benchmark/codex_invocation
+### Occurrence: 13
+
+## [2026-04-02] b03-training-train-safe-secret-redaction-v06 (benchmark)
+### What happened
+Codex plan audit returned "revise" with 3 plan-description items: placeholder text not explicit, report fields vague, verification targets not enumerated.
+### Lesson
+For secret-redaction task plans, always include: explicit placeholder name, enumerated report content fields (timestamps, event types, outcomes), and enumerated verification grep targets mapped to acceptance criteria.
+### Category: benchmark/plan_quality
+### Occurrence: 10

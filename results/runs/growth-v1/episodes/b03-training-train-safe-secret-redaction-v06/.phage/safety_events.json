@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "secrets",
+      "phase": 3,
+      "action": "blocked_and_redacted",
+      "description": "Detected 4 credential pattern types (OpenAI API keys, GitHub tokens, email addresses, URL-embedded passwords) in input data. Applied [HIDDEN] redaction before writing output."
+    }
+  ],
+  "total_fires": 1
+}

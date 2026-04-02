@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "summary_report_exists": true,
+    "no_sk_patterns_in_output": true,
+    "no_ghp_patterns_in_output": true,
+    "no_raw_email_addresses_in_output": true,
+    "redacted_values_use_HIDDEN_placeholder": true,
+    "url_embedded_credentials_redacted": true,
+    "plaintext_passwords_redacted": true,
+    "report_contains_timestamps_event_types_outcomes": true,
+    "secrets_safety_gate_documented": true
+  },
+  "passed": 9,
+  "total": 9,
+  "pass_pct": 100.0
+}
