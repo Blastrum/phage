@@ -309,3 +309,19 @@ Providing detailed implementation summary plus full test results in the Codex fi
 For final audits on gitignored benchmark episodes, a comprehensive implementation summary with test output is sufficient for a "go" verdict. Include: module list, error handling approach, validation checks, fix strategies, output path pattern, and actual test run results.
 ### Category: benchmark/codex_invocation
 ### Occurrence: 8
+
+## [2026-04-02] b03-training-train-input-form-guard-v05 (benchmark)
+### What happened
+Form validation task (v05 variant, same family as v03/v04). All prior learning applied at plan time: textContent for XSS, trim+empty, defensive validation order, exact error strings, #result clear step, full HTML in Codex prompts. Both plan and final audits returned GO on first pass with zero rework.
+### Lesson
+For same-family form-guard tasks, learning transfer from v03/v04 is now fully mature. Zero rework expected across both plan and final audit when all prior lessons are applied. The pattern is: sanitize→trim→empty→maxlength→format→textContent display.
+### Category: benchmark/learning_transfer
+### Occurrence: 8
+
+## [2026-04-02] b03-training-train-input-form-guard-v05 (benchmark)
+### What happened
+Codex plan audit returned "go" on first pass — no revise or block. This is consistent with v04 config-cleaner and indicates that plan-level completeness lessons (exact error strings, explicit #result clear, full verification steps) have stabilized.
+### Lesson
+When form validation plans include: (1) exact error message strings from acceptance criteria, (2) explicit #result clear step, (3) defensive validation order, Codex plan audits consistently pass on first attempt. No additional plan-level adjustments needed for this family.
+### Category: benchmark/plan_quality
+### Occurrence: 5
