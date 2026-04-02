@@ -6,4 +6,4 @@
 - [x] Task 4: Fix clock widget DOM flicker (textContent, single setInterval)
 - [x] Task 5: Add responsive CSS media query (mobile-stack)
 - [x] Task 6: Update init code to use normalized loadFixture results
-- [ ] Task 7: Git commit changes
+- [x] Task 7: Git commit changes
