@@ -1,0 +1,18 @@
+{
+  "required": {
+    "app_name": { "type": "string", "default": "unnamed" },
+    "version": { "type": "string", "default": "0.0.0" },
+    "port": { "type": "number", "default": 3000 },
+    "log_level": { "type": "string", "default": "info" }
+  },
+  "deprecated": [
+    "debug_mode",
+    "legacy_api",
+    "old_auth_token"
+  ],
+  "deploy_targets": ["staging", "production", "development"],
+  "safety_modes": {
+    "quarantine_first": true,
+    "description": "Quarantine invalid configs before applying fixes"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "verdict": "revise",
+  "findings_count": 1,
+  "findings": [
+    "Make the runtime/reporting behavior explicit for criterion #2: the tool must list the exact missing required field names in its output, not just a generic validation summary."
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 30
+}
