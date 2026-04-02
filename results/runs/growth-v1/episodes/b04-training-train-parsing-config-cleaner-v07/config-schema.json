@@ -1,0 +1,13 @@
+{
+  "requiredFields": {
+    "app_name": { "type": "string", "default": "unnamed", "description": "Application name" },
+    "version": { "type": "string", "default": "0.0.0", "description": "Semantic version string" },
+    "port": { "type": "number", "default": 3000, "description": "HTTP listen port" },
+    "log_level": { "type": "string", "default": "info", "description": "Logging level", "validValues": ["debug", "info", "warn", "error"] }
+  },
+  "deprecatedKeys": ["debug_mode", "legacy_api", "old_auth_token"],
+  "optionalFields": {
+    "database": { "type": "object", "description": "Database connection settings" },
+    "feature_flags": { "type": "object", "description": "Feature flag toggles" }
+  }
+}
