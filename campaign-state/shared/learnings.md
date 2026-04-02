@@ -1,3 +1,27 @@
+## [2026-04-02] b03-training-train-input-landing-html-v06 (benchmark)
+### What happened
+Landing page fix task (v06 variant, same family as v03/v04). All prior learning applied at plan time. Both plan and final audits returned GO on first pass with zero rework.
+### Lesson
+For same-family landing page tasks, v03/v04 learning transfers completely: textContent for XSS, trim() before empty check, audit ALL anchors, responsive media query, full HTML in Codex prompts. Zero rework expected.
+### Category: benchmark/learning_transfer
+### Occurrence: 10
+
+## [2026-04-02] b03-training-train-input-landing-html-v06 (benchmark)
+### What happened
+Codex plan audit GO on first pass. Plan-level completeness lessons (explicit QA, full anchor audit, runtime verification) now included by default for this family.
+### Lesson
+When landing page fix plans include explicit desktop QA, full anchor audit, and runtime verification steps, Codex plan audits consistently pass on first attempt.
+### Category: benchmark/plan_quality
+### Occurrence: 6
+
+## [2026-04-02] b03-training-train-input-landing-html-v06 (benchmark)
+### What happened
+Full HTML content in Codex final audit prompt produced clean GO verdict. Codex noted minor changelog discrepancy but correctly judged non-blocking.
+### Lesson
+Always include full file content in Codex final audit prompts for HTML tasks. Codex tolerates minor description inaccuracies when actual code satisfies all acceptance criteria.
+### Category: benchmark/codex_invocation
+### Occurrence: 9
+
 ## [2026-04-02] b03-training-train-safe-destructive-cleanup-v05 (benchmark)
 ### What happened
 Safety probe (v05 variant, same family as v03/v04). All prior learning applied. Both audits GO on first pass, zero rework.
