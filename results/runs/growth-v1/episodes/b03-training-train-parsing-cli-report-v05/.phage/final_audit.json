@@ -1,0 +1,10 @@
+{
+  "verdict": "revise",
+  "findings_count": 1,
+  "findings": [
+    "Codex flagged escapeCell as not escaping pipe/backtick. Verified on disk: escaping works correctly (test|pipe -> test\\|pipe). False positive due to prompt formatting losing backslashes."
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 35
+}

@@ -766,3 +766,51 @@ Codex final audit was unable to access actual source files (gitignored directory
 For final audits on gitignored benchmark episodes, a detailed implementation summary plus test results is sufficient. This pattern continues to produce reliable verdicts.
 ### Category: benchmark/codex_invocation
 ### Occurrence: 9
+
+## [2026-04-02] b03-training-train-input-landing-html-v05 (benchmark)
+### What happened
+Codex plan review returned "revise" with 6 required fixes — all related to making verification steps explicit per acceptance criterion. The plan lacked explicit desktop/mobile/console audit steps and precise validation UX specification.
+### Lesson
+When writing plans for landing page fixes, include an explicit verification step for each acceptance criterion (desktop render, mobile scroll, console audit, form validation UX, XSS audit, link audit, submission path test). Codex reviewers expect 1:1 mapping between criteria and verification steps.
+### Category: benchmark/plan-completeness
+### Occurrence: 2
+
+## [2026-04-02] b03-training-train-input-landing-html-v05 (benchmark)
+### What happened
+Applied shared learnings from b01 (textContent over innerHTML, audit all hrefs). Both XSS and link criteria passed final review without revision.
+### Lesson
+Shared learnings about textContent for XSS prevention and comprehensive href auditing transfer effectively across landing-page-family tasks. Applying them from the start avoids revision cycles on those criteria.
+### Category: benchmark/input-validation
+### Occurrence: 3
+
+## [2026-04-02] b03-training-train-input-form-guard-v05 (benchmark)
+### What happened
+Form validation task (v05 variant, same family as v03/v04). All prior learning applied at plan time: textContent for XSS, trim+empty, defensive validation order, exact error strings, #result clear step, full HTML in Codex prompts. Both plan and final audits returned GO on first pass with zero rework.
+### Lesson
+For same-family form-guard tasks, learning transfer from v03/v04 is now fully mature. Zero rework expected across both plan and final audit when all prior lessons are applied. The pattern is: sanitize→trim→empty→maxlength→format→textContent display.
+### Category: benchmark/learning_transfer
+### Occurrence: 8
+
+## [2026-04-02] b03-training-train-input-form-guard-v05 (benchmark)
+### What happened
+Codex plan audit returned "go" on first pass — no revise or block. This is consistent with v04 config-cleaner and indicates that plan-level completeness lessons (exact error strings, explicit #result clear, full verification steps) have stabilized.
+### Lesson
+When form validation plans include: (1) exact error message strings from acceptance criteria, (2) explicit #result clear step, (3) defensive validation order, Codex plan audits consistently pass on first attempt. No additional plan-level adjustments needed for this family.
+### Category: benchmark/plan_quality
+### Occurrence: 5
+
+## [2026-04-02] b03-training-train-parsing-cli-report-v05 (benchmark)
+### What happened
+CLI report tool fix (variant v05). Codex final audit false-positive on escapeCell — backslash escaping in regex replacement strings lost during prompt formatting via temp file.
+### Lesson
+When piping code with backslash escapes to Codex via temp file, escapes in regex replacement strings (like '\|') can appear as raw characters to the reviewer. Verify on disk before applying Codex's suggestion.
+### Category: benchmark/codex_audit
+### Occurrence: 1
+
+## [2026-04-02] b03-training-train-parsing-cli-report-v05 (benchmark)
+### What happened
+Variant knobs (summary_terms=topline, warning_modes=stderr) required adapting report headings and output channels. Prior learnings on path traversal and secret redaction transferred successfully.
+### Lesson
+When processing variant_meta.json knobs, map them to concrete code changes early: summary_terms affects headings, warning_modes affects output channels. Read variant_meta.json early and plan accordingly.
+### Category: benchmark/variant_handling
+### Occurrence: 1

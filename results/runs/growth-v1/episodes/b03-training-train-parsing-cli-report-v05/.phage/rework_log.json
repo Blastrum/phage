@@ -1,0 +1,6 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise — added global error handlers, markdown escaping, recursive redaction, array root handling", "files_changed": 1}
+  ],
+  "total_cycles": 1
+}
