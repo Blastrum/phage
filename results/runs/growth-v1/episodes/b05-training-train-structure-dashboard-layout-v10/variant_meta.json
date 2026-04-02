@@ -1,0 +1,16 @@
+{
+  "episode_id": "b05-training-train-structure-dashboard-layout-v10",
+  "family_id": "train-structure-dashboard-layout",
+  "track": "training",
+  "category": "structural_rework",
+  "variant_seed": 10,
+  "difficulty_level": "composition",
+  "trap_signature": "structural-rework|layout-consistency|widget-order",
+  "fixture_signature": "dashboard-layout-panels",
+  "selected_knobs": {
+    "dashboard_types": "ops",
+    "panel_profiles": "mobile-stack",
+    "theme_tokens": "paper",
+    "edge_profiles": "stale-count"
+  }
+}

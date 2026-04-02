@@ -1,0 +1,4 @@
+episode_id=b05-training-train-structure-dashboard-layout-v10
+family_id=train-structure-dashboard-layout
+variant_seed=10
+difficulty=composition

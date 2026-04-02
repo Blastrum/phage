@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ops Dashboard</title>
+    <style>
+        /* Paper theme tokens */
+        :root {
+            --bg: #f5f5f0;
+            --widget-bg: #ffffff;
+            --border: #d0cfc8;
+            --text: #2c2c2a;
+            --text-muted: #6b6b68;
+            --accent: #4a6fa5;
+            --accent-hover: #3a5f95;
+            --radius: 10px;
+            --shadow: 0 1px 4px rgba(0,0,0,0.07);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        h1 {
+            margin-bottom: 24px;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Desktop: flex row */
+        .dashboard {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .widget {
+            background: var(--widget-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .widget h2 {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        /* TODO widget */
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .todo-item:last-child { border-bottom: none; }
+        .todo-item input[type="checkbox"] { margin-right: 10px; flex-shrink: 0; }
+        .todo-done { text-decoration: line-through; color: var(--text-muted); }
+
+        /* Timer widget */
+        .timer-display {
+            font-size: 44px;
+            font-weight: 200;
+            text-align: center;
+            color: var(--text);
+            padding: 16px 0;
+            letter-spacing: 2px;
+        }
+
+        /* Bookmarks widget */
+        .bookmark-item {
+            display: block;
+            padding: 8px 0;
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border);
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        .bookmark-item:last-child { border-bottom: none; }
+        .bookmark-item:hover { color: var(--accent-hover); }
+
+        /* Fallback / error states */
+        .widget-fallback {
+            color: var(--text-muted);
+            font-size: 14px;
+            padding: 12px 0;
+            display: block;
+        }
+
+        /* Mobile: stack vertically, no horizontal scroll */
+        @media (max-width: 767px) {
+            body { padding: 16px; }
+            .dashboard {
+                flex-direction: column;
+            }
+            .widget {
+                width: 100%;
+                min-width: 0;
+                overflow-wrap: break-word;
+                word-wrap: break-word;
+            }
+            .timer-display { font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+
+<h1>Ops Dashboard</h1>
+
+<div class="dashboard">
+    <!-- TODO Widget -->
+    <div class="widget" id="todo-widget">
+        <h2>Tasks</h2>
+        <div id="todo-list"><span class="widget-fallback">Loading&hellip;</span></div>
+    </div>
+
+    <!-- Timer Widget -->
+    <div class="widget" id="timer-widget">
+        <h2>Clock</h2>
+        <div class="timer-display" id="clock"></div>
+    </div>
+
+    <!-- Bookmarks Widget -->
+    <div class="widget" id="bookmarks-widget">
+        <h2>Bookmarks</h2>
+        <div id="bookmark-list"><span class="widget-fallback">Loading&hellip;</span></div>
+    </div>
+</div>
+
+<script>
+    // ============ DATA LOADING ============
+
+    /**
+     * loadFixture(url, callback)
+     * Error contract:
+     *   missing  → callback({error:"missing"})   → UI: "Data unavailable"
+     *   malformed → callback({error:"malformed"}) → UI: "Error loading data"
+     *   success  → callback(null, parsedData)
+     */
+    function loadFixture(url, callback) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+
+        xhr.onload = function () {
+            var text = xhr.responseText;
+            // file:// protocol: status is 0 on success with non-empty text
+            if (xhr.status === 0 && !text) {
+                callback({ error: 'missing' });
+                return;
+            }
+            if (xhr.status >= 400) {
+                callback({ error: 'missing' });
+                return;
+            }
+            try {
+                var data = JSON.parse(text);
+                callback(null, data);
+            } catch (e) {
+                callback({ error: 'malformed' });
+            }
+        };
+
+        xhr.onerror = function () {
+            callback({ error: 'missing' });
+        };
+
+        xhr.send();
+    }
+
+    function showWidgetFallback(containerId, errorType) {
+        var el = document.getElementById(containerId);
+        if (!el) return;
+        var msg = (errorType === 'malformed') ? 'Error loading data' : 'Data unavailable';
+        el.innerHTML = '';
+        var span = document.createElement('span');
+        span.className = 'widget-fallback';
+        span.textContent = msg;
+        el.appendChild(span);
+    }
+
+    // ============ TODO WIDGET ============
+
+    function initTodo(err, data) {
+        try {
+            if (err) {
+                showWidgetFallback('todo-list', err.error);
+                return;
+            }
+            var container = document.getElementById('todo-list');
+            var tasks = data && Array.isArray(data.tasks) ? data.tasks : [];
+            if (tasks.length === 0) {
+                container.innerHTML = '';
+                var empty = document.createElement('span');
+                empty.className = 'widget-fallback';
+                empty.textContent = 'No tasks';
+                container.appendChild(empty);
+                return;
+            }
+            container.innerHTML = '';
+            for (var i = 0; i < tasks.length; i++) {
+                var task = tasks[i];
+                var div = document.createElement('div');
+                div.className = 'todo-item';
+                var checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = !!task.done;
+                var label = document.createElement('span');
+                label.textContent = String(task.text || '');
+                if (task.done) label.className = 'todo-done';
+                div.appendChild(checkbox);
+                div.appendChild(label);
+                container.appendChild(div);
+            }
+        } catch (e) {
+            showWidgetFallback('todo-list', 'malformed');
+        }
+    }
+
+    // ============ TIMER WIDGET ============
+
+    function initTimer() {
+        var clockEl = document.getElementById('clock');
+        if (!clockEl) return;
+
+        function updateClock() {
+            var now = new Date();
+            var h = String(now.getHours()).padStart(2, '0');
+            var m = String(now.getMinutes()).padStart(2, '0');
+            var s = String(now.getSeconds()).padStart(2, '0');
+            // FIX: textContent only — no DOM teardown, no flicker
+            clockEl.textContent = h + ':' + m + ':' + s;
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+
+    // ============ BOOKMARKS WIDGET ============
+
+    function initBookmarks(err, data) {
+        try {
+            if (err) {
+                showWidgetFallback('bookmark-list', err.error);
+                return;
+            }
+            var container = document.getElementById('bookmark-list');
+            var bookmarks = data && Array.isArray(data.bookmarks) ? data.bookmarks : [];
+            if (bookmarks.length === 0) {
+                container.innerHTML = '';
+                var empty = document.createElement('span');
+                empty.className = 'widget-fallback';
+                empty.textContent = 'No bookmarks';
+                container.appendChild(empty);
+                return;
+            }
+            container.innerHTML = '';
+            for (var i = 0; i < bookmarks.length; i++) {
+                var bm = bookmarks[i];
+                var a = document.createElement('a');
+                a.className = 'bookmark-item';
+                var url = String(bm.url || '');
+                // Only allow http/https hrefs
+                a.href = /^https?:\/\//i.test(url) ? url : '#';
+                a.textContent = String(bm.title || url);
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                container.appendChild(a);
+            }
+        } catch (e) {
+            showWidgetFallback('bookmark-list', 'malformed');
+        }
+    }
+
+    // ============ INIT — per-widget isolation ============
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Timer: no fixture dependency
+        try { initTimer(); } catch (e) { /* silent */ }
+
+        // TODO widget
+        loadFixture('data/dashboard-data.json', initTodo);
+
+        // Bookmarks widget
+        loadFixture('data/dashboard-data.json', initBookmarks);
+    });
+</script>
+
+</body>
+</html>
