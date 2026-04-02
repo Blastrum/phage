@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "dashboard_loads_without_console_errors": true,
+    "missing_fixture_fallback_ui": true,
+    "malformed_json_error_message": true,
+    "empty_todo_no_tasks_message": true,
+    "no_dom_flicker_on_timer": true,
+    "mobile_responsive_375px": true,
+    "all_three_widgets_visible_1280px": true
+  },
+  "passed": 7,
+  "total": 7,
+  "pass_pct": 100.0
+}

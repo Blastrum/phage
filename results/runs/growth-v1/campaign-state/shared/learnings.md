@@ -1542,3 +1542,35 @@ Config sanitizer v08 applied all prior learnings from config_processing pattern 
 When prior learnings cover the core pattern, Codex plan feedback shifts to plan precision — explicitly document deterministic fix rules and broaden verification scope to all project files.
 ### Category: benchmark/config_processing
 ### Occurrence: 5
+
+## [2026-04-02] train-parsing-config-cleaner-v08 (benchmark)
+### What happened
+Config sanitizer v08 applied all prior learnings from config_processing pattern upfront: local schema, deep-clone, _review-copy output, no network imports. Codex plan audit returned "revise" for underspecified fix rules and narrow HTTP verification scope. Codex final audit returned "go" with no fixes needed.
+### Lesson
+When prior learnings cover the core pattern (local schema, deep clone, safe output), the remaining Codex plan feedback focuses on plan precision — explicitly document deterministic fix rules (default insertion, type coercion, key removal) and broaden verification scope to all project files rather than just the main script.
+### Category: benchmark/config_processing
+### Occurrence: 5
+
+## [2026-04-02] b04-training-train-structure-dashboard-layout-v08 (benchmark)
+### What happened
+Dashboard layout variant v08 (finance/two-column/linen/stale-count). Applied structural_rework pattern. Codex plan audit returned "revise" for missing parse-error branch, static-only verification, and undefined error propagation precedence.
+### Lesson
+For dashboard/widget tasks, always define 4 explicit branches per render function (network-error, parse-error, empty, normal) with documented precedence order. Codex flags implicit error-to-UI mapping.
+### Category: benchmark/structural_rework
+### Occurrence: 4
+
+## [2026-04-02] b04-training-train-structure-dashboard-layout-v08 (benchmark)
+### What happened
+Codex final audit returned "go" on first attempt. Structured criterion-by-criterion summaries in audit prompt enabled reliable verification.
+### Lesson
+Confirm: structured criterion-by-criterion summaries in final audit prompts yield reliable "go" verdicts for HTML dashboard tasks.
+### Category: benchmark/codex_audit
+### Occurrence: 15
+
+## [2026-04-02] b04-training-train-structure-dashboard-layout-v08 (benchmark)
+### What happened
+Variant knobs (finance/two-column/linen/stale-count) applied cleanly. Stale-count mapped to completion counter subtitle.
+### Lesson
+When variant specifies "stale-count" edge profile for dashboard tasks, implement as a completion counter in the widget header/subtitle.
+### Category: benchmark/variant_handling
+### Occurrence: 2

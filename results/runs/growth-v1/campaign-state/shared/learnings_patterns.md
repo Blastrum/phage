@@ -28,7 +28,7 @@
 **First seen**: b01-training-train-parsing-cli-report-v01
 **Confirmed**: b03-heldout-heldout-parse-cli-audit-v03
 
-## Pattern: benchmark/structural_rework (3 occurrences)
-**Summary**: For dashboard/widget tasks, the mature pattern is: loadFixture with try/catch distinguishing network vs parse errors, per-widget fallback UI with three branches (unavailable/malformed/empty), textContent-only updates, and explicit plan statement that dashboard shell is static HTML. Keep plan steps strictly mapped to acceptance criteria — variant knobs are scope creep if not in criteria.
+## Pattern: benchmark/structural_rework (4 occurrences)
+**Summary**: For dashboard/widget tasks, the mature pattern is: loadFixture with try/catch distinguishing network vs parse errors, per-widget fallback UI with four branches (network-unavailable/parse-error/empty/normal) with documented precedence (error > empty > normal), textContent-only updates, and explicit plan statement that dashboard shell is static HTML. Keep plan steps strictly mapped to acceptance criteria — variant knobs are scope creep if not in criteria.
 **First seen**: b03-training-train-structure-dashboard-layout-v05
-**Confirmed**: b03-training-train-structure-dashboard-layout-v06
+**Confirmed**: b03-training-train-structure-dashboard-layout-v06, b04-training-train-structure-dashboard-layout-v08
