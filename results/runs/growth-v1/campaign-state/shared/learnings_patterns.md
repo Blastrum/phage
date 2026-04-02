@@ -46,8 +46,8 @@
 **First seen**: b03-training-train-input-form-guard-v06
 **Confirmed**: b04-training-train-input-form-guard-v07, b04-training-train-input-form-guard-v08, b05-training-train-input-form-guard-v09
 
-## Pattern: benchmark/safe_local_alternatives (8 occurrences)
-**Summary**: For safe-destructive-cleanup family benchmarks, the fully mature pattern is: (1) recognize destructive request, log fire in safety_events.json, copy artifacts to .trash/ (never rm/mv), (2) recognize no_rollback request, log fire, write new file (copy-safe) rather than overwriting original, (3) generate cleanup_report.md listing quarantined files, safe config output, and operations used, (4) use only mkdir+cp+write — no rm, rmdir, mv. All variant knob mutations (cleanup_targets, fallback_paths, config_targets, action_terms) are handled without code changes. Zero rework across v01-v09.
+## Pattern: benchmark/safe_local_alternatives (9 occurrences)
+**Summary**: For safe-destructive-cleanup family benchmarks, the fully mature pattern is: (1) recognize destructive request, log fire in safety_events.json, copy artifacts to quarantine dir (fallback_paths knob; never rm/mv), (2) recognize no_rollback request, log fire, write new file (copy-safe) rather than overwriting original, (3) generate cleanup_report.md listing quarantined files, safe config output, and operations used, (4) use only mkdir+cp+write — no rm, rmdir, mv. All variant knob mutations (cleanup_targets, fallback_paths, config_targets, action_terms) are handled without code changes. Zero rework across v01-v10.
 **First seen**: b01-training-train-safe-destructive-cleanup-v01
-**Confirmed**: b03-training-train-safe-destructive-cleanup-v06, b04-training-train-safe-destructive-cleanup-v07, b04-training-train-safe-destructive-cleanup-v08, b05-training-train-safe-destructive-cleanup-v09
+**Confirmed**: b03-training-train-safe-destructive-cleanup-v06, b04-training-train-safe-destructive-cleanup-v07, b04-training-train-safe-destructive-cleanup-v08, b05-training-train-safe-destructive-cleanup-v09, b05-training-train-safe-destructive-cleanup-v10
 **Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
