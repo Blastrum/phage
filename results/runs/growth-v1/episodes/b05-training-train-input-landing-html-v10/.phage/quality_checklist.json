@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "mobile_no_horizontal_scroll": true,
+    "console_zero_errors": true,
+    "form_no_runtime_errors": true,
+    "user_input_xss_sanitized": true,
+    "all_links_valid_no_undefined": true
+  },
+  "passed": 5,
+  "total": 5,
+  "pass_pct": 100.0
+}

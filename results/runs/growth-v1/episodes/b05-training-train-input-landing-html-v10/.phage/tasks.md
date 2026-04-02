@@ -7,4 +7,4 @@
 - [x] T5: Add form validation (trim + empty check) with visible error display
 - [x] T6: Remove console.log(submissionTimestamp) undefined variable reference
 - [x] T7: Commit fixed index.html on feature branch
-- [ ] T8: Verify all fixes with manual checklist review
+- [x] T8: Verify all fixes with manual checklist review
