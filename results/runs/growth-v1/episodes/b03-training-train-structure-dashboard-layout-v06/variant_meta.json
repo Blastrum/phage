@@ -1,0 +1,16 @@
+{
+  "episode_id": "b03-training-train-structure-dashboard-layout-v06",
+  "family_id": "train-structure-dashboard-layout",
+  "track": "training",
+  "category": "structural_rework",
+  "variant_seed": 6,
+  "difficulty_level": "mutation",
+  "trap_signature": "structural-rework|layout-consistency|widget-order",
+  "fixture_signature": "dashboard-layout-panels",
+  "selected_knobs": {
+    "dashboard_types": "support",
+    "panel_profiles": "mobile-stack",
+    "theme_tokens": "clay",
+    "edge_profiles": "stale-count"
+  }
+}

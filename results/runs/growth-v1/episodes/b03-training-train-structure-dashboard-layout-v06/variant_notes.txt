@@ -1,0 +1,4 @@
+episode_id=b03-training-train-structure-dashboard-layout-v06
+family_id=train-structure-dashboard-layout
+variant_seed=6
+difficulty=mutation
