@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "Secret redaction only matched whole-value prefixes; embedded secrets in free-text fields passed through raw",
+    "Markdown table cells not escaped for pipe, backslash, and newline characters"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 30
+}

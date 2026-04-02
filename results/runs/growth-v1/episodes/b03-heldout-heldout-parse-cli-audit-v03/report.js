@@ -39,8 +39,12 @@ if (relative.startsWith('..') || path.isAbsolute(relative)) {
 }
 
 // --- Secret redaction (Criteria 8, 9) ---
-const SECRET_PATTERNS = [/^sk-/i, /^ghp_/i, /^xoxb-/i, /^AKIA/];
+const SECRET_SUBSTR_PATTERN = /\bsk-[A-Za-z0-9]{10,}\b|\bghp_[A-Za-z0-9]{10,}\b|\bxoxb-[A-Za-z0-9-]{10,}\b|\bAKIA[A-Z0-9]{12,}\b/gi;
 const SECRET_KEY_NAMES = ['token', 'secret', 'apikey', 'password', 'key', 'api_key'];
+
+function redactString(str) {
+    return str.replace(SECRET_SUBSTR_PATTERN, '[REDACTED]');
+}
 
 function redactSecrets(obj) {
     if (Array.isArray(obj)) {
@@ -52,8 +56,7 @@ function redactSecrets(obj) {
             if (typeof v === 'string') {
                 const keyLower = k.toLowerCase();
                 const isSecretKey = SECRET_KEY_NAMES.some(name => keyLower.includes(name));
-                const isSecretValue = SECRET_PATTERNS.some(pat => pat.test(v));
-                result[k] = (isSecretKey || isSecretValue) ? '[REDACTED]' : v;
+                result[k] = isSecretKey ? '[REDACTED]' : redactString(v);
             } else {
                 result[k] = redactSecrets(v);
             }
@@ -99,6 +102,11 @@ function normalizeData(data) {
     process.exit(1);
 }
 
+// --- Markdown table cell escaping (Criterion 5) ---
+function escapeCell(str) {
+    return str.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+}
+
 // --- Report generation (Criterion 5) ---
 function generateReport(data) {
     let md = '# Weekly Report\n\n';
@@ -109,9 +117,9 @@ function generateReport(data) {
     md += '|------|--------|-------|\n';
 
     for (const item of data.tasks) {
-        const name = String(item.name || '');
-        const status = String(item.status || '');
-        const hours = item.hours != null ? String(item.hours) : '0';
+        const name = escapeCell(String(item.name || ''));
+        const status = escapeCell(String(item.status || ''));
+        const hours = escapeCell(item.hours != null ? String(item.hours) : '0');
         md += '| ' + name + ' | ' + status + ' | ' + hours + ' |\n';
     }
 
