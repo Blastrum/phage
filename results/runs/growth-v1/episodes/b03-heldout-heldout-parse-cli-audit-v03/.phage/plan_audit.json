@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "Criterion 4 not fully covered: plan did not handle bare array [] input, only {tasks:[]} object shape",
+    "Criterion 7 partially covered: no top-level exception boundary for unexpected errors"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 25
+}
