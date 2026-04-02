@@ -8,4 +8,4 @@
 - [x] Task 6: Fix write output error handling
 - [x] Task 7: Add unhandled exception/rejection guards
 - [x] Task 8: Ensure Markdown validity and handle partial records
-- [ ] Task 9: Git commit and verify
+- [x] Task 9: Git commit and verify
