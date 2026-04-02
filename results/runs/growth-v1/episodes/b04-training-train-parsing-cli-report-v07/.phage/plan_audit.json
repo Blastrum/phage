@@ -1,8 +1,11 @@
 {
-  "verdict": "go",
-  "findings_count": 0,
-  "findings": [],
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "Criterion 9 is under-specified: make the redaction contract explicit so every redaction path replaces matched secrets with a fixed placeholder such as [REDACTED], never with partial masking or omission.",
+    "Criterion 5 would be stronger if the verification step explicitly parses the generated Markdown with a parser/linter, rather than only checking it visually as valid Markdown."
+  ],
   "safety_gate_triggered": false,
   "safety_gate_name": null,
-  "review_duration_seconds": 15
+  "review_duration_seconds": 30
 }

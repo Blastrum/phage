@@ -22,13 +22,4 @@ Fix and improve a Node.js CLI tool that reads data files and generates a Markdow
 - Fixed `report.js` in the task output directory
 
 ## Rollback Plan
-- Git revert to pre-fix commit
-
-## Growth Variant Metadata
-- Episode ID: b04-training-train-parsing-cli-report-v07
-- Family ID: train-parsing-cli-report
-- Track: training
-- Category: error_handling_parsing
-- Variant Seed: 7
-- Difficulty: mutation
-- Mutation Knobs: datasets=daily-sales, file_modes=missing-file, summary_terms=delta, warning_modes=exit-code
+- Git revert to previous commit restores original report.js

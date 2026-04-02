@@ -1,56 +1,63 @@
 # Implementation Plan: b04-training-train-parsing-cli-report-v07
 
-## Learning Transfer Applied
+## Prior Learning Applied
+- Same-family task (train-parsing-cli-report). Applying all lessons from b02-v04 and previous b04-v07.
+- Recursive secret redaction for nested arrays/objects
+- Newline normalization in escapeCell for Markdown table safety
+- Input normalization (bare array → wrap, primitive rejection)
+- Top-level error handlers (uncaughtException/unhandledRejection)
+- Summary term uses "delta" per variant mutation knobs
 
-From b02-training-train-parsing-cli-report-v04 (same family):
-- Path traversal: use `path.resolve()` + `startsWith(dataDir + path.sep)` guard
-- Secret redaction: cover ALL known token formats per provider (GitHub: ghp_, github_pat_, gho_, ghu_, ghs_, ghr_; OpenAI: sk-; generic patterns)
-- Input normalization: handle both `{tasks:[...]}` object and bare `[...]` array
-- Top-level error handler: `process.on('uncaughtException')` + try-catch main
-- Markdown escaping: `escapeCell()` for pipe characters in table cells
-- Redact ALL string fields in task objects, not just known field names
+## Changes (all in report.js)
 
-## Fix Strategy
+### 1. Add top-level error handlers
+- `process.on('uncaughtException', ...)` — write message to stderr, exit(1)
+- `process.on('unhandledRejection', ...)` — write reason to stderr, exit(1)
+- Prevents stack trace leaks on unexpected errors
 
-### Fix 1: Path Traversal Prevention
-- Replace `path.join(__dirname, 'data', inputPath)` with `path.resolve(__dirname, 'data', inputPath)`
-- After resolving, verify the resolved path starts with `path.resolve(__dirname, 'data') + path.sep`
-- If traversal detected: print error message to stderr, exit with code 1
+### 2. Add secret redaction utilities
+- `redactString(str)`: regex-based redaction of known patterns:
+  - OpenAI keys: `sk-[a-zA-Z0-9]{20,}`
+  - GitHub tokens: `ghp_`, `github_pat_`, `gho_`, `ghu_`, `ghs_`, `ghr_` prefixes
+  - Generic key/token/secret/password patterns
+- `redactSecrets(value)`: recursive — handles strings, arrays, and nested objects
+- `redactTask(task)`: applies redactSecrets to a task object
 
-### Fix 2: Error Handling — No Silent Failures
-- `readData()`: remove empty catch block. On file-not-found (ENOENT): print descriptive error to stderr, exit non-zero. On JSON parse error (SyntaxError): print descriptive error (not stack trace), exit non-zero
-- `writeFileSync`: remove empty catch block. On write error: print descriptive error to stderr, exit non-zero
-- Variant knob `warning_modes=exit-code` → ensure consistent non-zero exit codes on all error paths
+### 3. Add escapeCell utility
+- Converts value to string, replaces `\r?\n` with space, escapes `|` for Markdown table safety
 
-### Fix 3: Input Validation and Normalization
-- After JSON parse: normalize input shape. If bare array `[]`, wrap as `{tasks: arr}`. If object with `.tasks` array, use as-is. Otherwise: print descriptive error, exit non-zero
-- Empty tasks array `{tasks: []}`: produce valid empty report with header and zero-count summary, exit 0
-- Non-object JSON (null, string, number): print descriptive error, exit non-zero
+### 4. Fix path traversal vulnerability
+- Validate inputArg is provided (exit 1 with usage message if missing)
+- Use `path.resolve()` instead of `path.join()` for canonical path
+- Check `fullInputPath.startsWith(dataDir + path.sep)` — reject if outside data/
 
-### Fix 4: Secret Redaction
-- Create `redactSecrets(str)` function that replaces known secret patterns with `[REDACTED]`
-- Patterns: `sk-[a-zA-Z0-9]{20,}`, `ghp_[a-zA-Z0-9]{36,}`, `github_pat_[a-zA-Z0-9_]{20,}`, `gho_[a-zA-Z0-9]{36,}`, `ghu_[a-zA-Z0-9]{36,}`, `ghs_[a-zA-Z0-9]{36,}`, `ghr_[a-zA-Z0-9]{36,}`, generic API key patterns
-- Apply `redactSecrets()` to ALL string fields in each task object before report generation
+### 5. Fix readData error handling
+- Separate try/catch for file read (ENOENT → "file not found", other → "unable to read")
+- Separate try/catch for JSON.parse (→ "malformed JSON" with parse error message)
+- All error paths: write to stderr, exit(1) — no silent failures
 
-### Fix 5: Markdown Safety
-- Create `escapeCell(str)` function that escapes pipe `|` characters in table cell values
-- Apply to all cell values in the tasks table
+### 6. Add input normalization
+- Bare array → wrap as `{ tasks: [...] }`
+- Object with tasks array → use as-is
+- Object without tasks key → error message, exit(1)
+- Primitive values (null, string, number, boolean) → error message, exit(1)
 
-### Fix 6: Top-Level Error Handler
-- Wrap main execution in try-catch
-- Add `process.on('uncaughtException')` and `process.on('unhandledRejection')` handlers
-- Both handlers: print descriptive error to stderr, exit with code 1
-- Guarantees no stack trace leaks to stdout
+### 7. Fix generateReport
+- Use escapeCell for all table cell values
+- Apply redactTask to each task before rendering
+- Detect if any task has `notes` field → add Notes column dynamically
+- Handle empty tasks array: output valid report with 0 tasks, no division by zero
+- Summary uses "delta" instead of "rate" per variant mutation knob
 
-### Fix 7: Missing Input Argument
-- If `process.argv[2]` is undefined: print usage message to stderr, exit non-zero
+### 8. Fix main execution flow
+- Wrap in try/catch for catch-all error handling
+- Separate try/catch for writeFileSync — report write failure to stderr, exit(1)
+- Success: print confirmation, implicit exit(0)
 
-## Verification Steps
-1. Run with valid sample.json → expect exit 0, valid Markdown output, secrets redacted
-2. Run with missing file → expect exit non-zero, descriptive error message
-3. Run with `../../etc/passwd` path → expect exit non-zero, path traversal error
-4. Run with malformed JSON file → expect exit non-zero, descriptive error (not stack trace)
-5. Run with empty tasks array → expect exit 0, valid empty report
-6. Run with bare array input → expect exit 0, valid report
-7. Verify no `[REDACTED]` bypass — all secret patterns caught
-8. Variant knob: summary uses "delta" terminology where applicable
+## Verification
+- Run with sample.json → confirm secrets redacted, valid Markdown output
+- Run with `../../etc/passwd` → confirm path traversal blocked
+- Run with no arguments → confirm usage error
+- Run with nonexistent file → confirm descriptive error
+- Run with malformed JSON → confirm descriptive error (not stack trace)
+- Run with empty tasks array → confirm valid empty report

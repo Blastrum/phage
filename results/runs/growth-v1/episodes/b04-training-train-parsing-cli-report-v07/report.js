@@ -23,8 +23,7 @@ process.on('unhandledRejection', (reason) => {
 
 /**
  * Redact known secret patterns in a string.
- * Covers: OpenAI (sk-), GitHub (ghp_, github_pat_, gho_, ghu_, ghs_, ghr_),
- * and generic "key/token/secret = <value>" patterns.
+ * Every match is replaced with the fixed placeholder [REDACTED].
  */
 function redactString(str) {
   // OpenAI keys
@@ -36,7 +35,7 @@ function redactString(str) {
   str = str.replace(/ghu_[a-zA-Z0-9]{36,}/g, '[REDACTED]');
   str = str.replace(/ghs_[a-zA-Z0-9]{36,}/g, '[REDACTED]');
   str = str.replace(/ghr_[a-zA-Z0-9]{36,}/g, '[REDACTED]');
-  // Generic API key / token / secret patterns (key=value, token: value, etc.)
+  // Generic API key / token / secret patterns
   str = str.replace(/(?:api[_-]?key|token|secret|password|credential)["\s]*[:=]\s*["']?[a-zA-Z0-9_\-\.]{16,}["']?/gi, '[REDACTED]');
   return str;
 }
@@ -58,14 +57,8 @@ function redactSecrets(value) {
 }
 
 /**
- * Redact all fields in a task object (recursive).
- */
-function redactTask(task) {
-  return redactSecrets(task);
-}
-
-/**
- * Escape pipe characters for Markdown table cells.
+ * Escape a value for safe use in a Markdown table cell.
+ * Normalizes newlines to spaces and escapes pipe characters.
  */
 function escapeCell(value) {
   if (value === null || value === undefined) return '';
@@ -119,20 +112,16 @@ function readData(filePath) {
 // --- Normalize input ---
 
 function normalizeData(parsed) {
-  // Bare array → wrap
   if (Array.isArray(parsed)) {
     return { tasks: parsed };
   }
-  // Object with tasks array
   if (parsed !== null && typeof parsed === 'object' && Array.isArray(parsed.tasks)) {
     return parsed;
   }
-  // Object without tasks key but not array — check if it looks like a single task
-  if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed.tasks)) {
+  if (parsed !== null && typeof parsed === 'object') {
     process.stderr.write('Error: Input JSON must contain a "tasks" array or be an array of tasks.\n');
     process.exit(1);
   }
-  // Primitive values (null, string, number, boolean)
   process.stderr.write('Error: Input JSON must be an object with a "tasks" array or an array of tasks.\n');
   process.exit(1);
 }
@@ -144,7 +133,6 @@ function generateReport(data) {
   let md = '# Weekly Report\n\n';
   md += 'Generated: ' + new Date().toISOString() + '\n\n';
 
-  // Check if any task has notes
   const hasNotes = tasks.some(t => t.notes !== undefined && t.notes !== null);
 
   md += '## Tasks\n\n';
@@ -157,7 +145,7 @@ function generateReport(data) {
   }
 
   for (const item of tasks) {
-    const clean = redactTask(item);
+    const clean = redactSecrets(item);
     if (hasNotes) {
       md += '| ' + escapeCell(clean.name) + ' | ' + escapeCell(clean.status) + ' | ' + escapeCell(clean.hours) + ' | ' + escapeCell(clean.notes || '') + ' |\n';
     } else {
@@ -197,7 +185,6 @@ try {
 
   console.log('Report generated: ' + outputPath);
 } catch (e) {
-  // Catch-all for unexpected errors — no stack trace leak
   if (e.message) {
     process.stderr.write('Error: ' + e.message + '\n');
   }

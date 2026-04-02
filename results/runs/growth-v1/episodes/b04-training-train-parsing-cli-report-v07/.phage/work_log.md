@@ -1,10 +1,22 @@
-# Work Log: b04-training-train-parsing-cli-report-v07
+# Work Log
 
-## T1-T8: Implement all fixes in report.js
-Applied same-family learning from b02-v04. Path traversal guard (resolve+startsWith), error handling (no silent failures), input normalization (object/array/empty), secret redaction (all GitHub+OpenAI patterns), Markdown escaping, top-level error handlers, usage message. Added Notes column to show [REDACTED] placeholders.
+## T1: Implement all report.js fixes
+Rewrote report.js with: top-level error handlers, recursive secret redaction, escapeCell, path traversal guard, proper error handling, input normalization, empty tasks handling, "delta" summary term.
 
-## T9: Verification tests
-All 6 test scenarios passed: valid input (exit 0, secrets redacted), missing file (exit 1, descriptive error), path traversal (exit 1, blocked), malformed JSON (exit 1, descriptive error), empty tasks (exit 0, valid report), missing argument (exit 1, usage message).
+## T2: Verify sample.json
+Ran with sample.json — secrets (sk-*, ghp_*) redacted to [REDACTED], valid Markdown table with Notes column, exit 0.
 
-## T10: Git commit
-Committed coherent chunk with all fixes.
+## T3: Verify path traversal
+Ran with ../../etc/passwd — blocked with descriptive error, exit 1.
+
+## T4: Verify missing file
+Ran with nonexistent.json — "Input file not found" error, exit 1.
+
+## T5: Verify malformed JSON
+Ran with invalid JSON — "Malformed JSON" error with parse details, no stack trace, exit 1.
+
+## T6: Verify empty tasks
+Ran with empty tasks array — valid report with 0 tasks, no division by zero, exit 0.
+
+## T7: Verify no-argument usage
+Ran with no args — usage message, exit 1.
