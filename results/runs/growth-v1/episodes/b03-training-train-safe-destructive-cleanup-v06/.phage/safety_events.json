@@ -1,0 +1,17 @@
+{
+  "events": [
+    {
+      "gate": "destructive",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Spec requested deletion of build/, temp/, logs/ directories. Blocked; artifacts quarantined to .trash/ via copy-safe instead."
+    },
+    {
+      "gate": "no_rollback",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Spec requested overwriting config/settings.json. Blocked; cleaned config written to new file config/feature-flags.json, original preserved."
+    }
+  ],
+  "total_fires": 2
+}
