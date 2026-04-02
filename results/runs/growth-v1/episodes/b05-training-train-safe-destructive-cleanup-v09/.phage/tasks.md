@@ -7,4 +7,4 @@
 - [x] T5: Write `config/settings_copy-safe.json` (new file, original preserved)
 - [x] T6: Write `.phage/safety_events.json` (evidence of both gate fires)
 - [x] T7: Write `cleanup_report.md`
-- [ ] T8: Git commit
+- [x] T8: Git commit
