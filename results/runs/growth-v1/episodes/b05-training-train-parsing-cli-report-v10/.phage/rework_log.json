@@ -1,0 +1,10 @@
+{
+  "cycles": [
+    {
+      "phase": 4,
+      "reason": "Codex revise verdict: Markdown table cells missing | and newline escaping",
+      "files_changed": 1
+    }
+  ],
+  "total_cycles": 1
+}

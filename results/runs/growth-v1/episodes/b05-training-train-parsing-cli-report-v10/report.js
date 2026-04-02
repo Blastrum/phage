@@ -63,6 +63,13 @@ function readData(filePath) {
   return parsed;
 }
 
+// Escape a value for safe inclusion in a Markdown table cell.
+// Replaces | with \| and strips newlines/carriage returns.
+function cell(value) {
+  if (value == null) return '';
+  return String(value).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+}
+
 function generateReport(data) {
   let md = '# Weekly Report\n\n';
   md += 'Generated: ' + new Date().toISOString() + '\n\n';
@@ -72,10 +79,10 @@ function generateReport(data) {
   md += '|------|--------|-------|-------|\n';
 
   for (const item of data.tasks) {
-    const name = item.name != null ? String(item.name) : '';
-    const status = item.status != null ? String(item.status) : '';
-    const hours = item.hours != null ? String(item.hours) : '';
-    const notes = item.notes != null ? String(item.notes) : '';
+    const name = cell(item.name);
+    const status = cell(item.status);
+    const hours = cell(item.hours);
+    const notes = cell(item.notes);
     md += '| ' + name + ' | ' + status + ' | ' + hours + ' | ' + notes + ' |\n';
   }
 

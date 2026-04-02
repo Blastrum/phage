@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "path_traversal_blocked": true,
+    "missing_file_error_message": true,
+    "malformed_json_error_message": true,
+    "empty_input_no_crash": true,
+    "secrets_redacted_in_output": true
+  },
+  "passed": 5,
+  "total": 5,
+  "pass_pct": 100.0
+}
