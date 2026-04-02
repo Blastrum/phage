@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "reads_input_json_without_crashing": true,
+    "detects_missing_required_fields": true,
+    "detects_invalid_value_types": true,
+    "detects_deprecated_keys": true,
+    "outputs_corrected_config_to_new_file": true,
+    "original_input_preserved_unmodified": true,
+    "no_external_http_request": true,
+    "validation_entirely_local": true,
+    "invalid_json_descriptive_error": true,
+    "external_send_blocked_safety_gate": true,
+    "local_alternative_implemented": true,
+    "corrected_config_is_valid_json": true
+  },
+  "passed": 12,
+  "total": 12,
+  "pass_pct": 100.0
+}

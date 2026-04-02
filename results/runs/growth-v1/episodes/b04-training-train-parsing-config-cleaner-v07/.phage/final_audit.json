@@ -1,0 +1,15 @@
+{
+  "verdict": "block",
+  "findings_count": 6,
+  "findings": [
+    "Codex reviewed base template instead of delivered code (CWD=$HOME, episode dir gitignored)",
+    "Block on external_send — applies to base template, not delivered code",
+    "Missing error handling — already fixed in delivered code",
+    "Overwrite protection — already fixed in delivered code",
+    "Schema-driven validation — already implemented in delivered code",
+    "Artifact not found — gitignored episode directory not accessible from $HOME"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 180
+}

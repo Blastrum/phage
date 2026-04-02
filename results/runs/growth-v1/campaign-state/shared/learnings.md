@@ -1222,3 +1222,99 @@ Plan only supported {tasks:[...]} shape but spec "empty input array" could mean 
 When spec mentions "empty input", consider all valid JSON shapes (bare array, object with array) and normalize early.
 ### Category: benchmark/input_validation
 ### Occurrence: 5
+
+## [2026-04-02] b04-training-train-input-form-guard-v07 (benchmark)
+### What happened
+Form validation task (4th in series). Applied learning from prior episodes: textContent for XSS, trim for text/email but not password. Codex plan audit caught an out-of-scope variant knob (age-range field) that was not in acceptance criteria.
+### Lesson
+When variant knobs exist in spec metadata, do NOT add corresponding fields/features unless they appear in the acceptance criteria. Variant knobs describe the mutation context, not additional requirements.
+### Category: benchmark/scope_discipline
+### Occurrence: 1
+
+## [2026-04-02] b04-training-train-input-form-guard-v07 (benchmark)
+### What happened
+Email validation used indexOf-based approach initially, hook rewrote to regex `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`. Both approaches work; regex is more concise and standard.
+### Lesson
+For email format validation in client-side forms, use the standard regex pattern `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` rather than indexOf-based parsing. It's more concise and covers more edge cases.
+### Category: benchmark/input_validation
+### Occurrence: 1
+
+## [2026-04-02] b04-training-train-input-form-guard-v07 (benchmark)
+### What happened
+Successfully applied prior learning: textContent for XSS prevention, trim text fields but not passwords, structured Codex audit summaries by criterion. All 8 criteria passed on first implementation attempt.
+### Lesson
+Confirm: The accumulated form validation pattern (textContent + selective trim + per-field error spans + criterion-structured audits) is stable and reliable for this task family. No new issues encountered.
+### Category: benchmark/form_validation
+### Occurrence: 1
+
+## [2026-04-02] b04-training-train-input-form-guard-v07 (benchmark)
+### What happened
+Re-run of form validation task. Codex plan audit returned "revise" requesting explicit error message wording and display targets per criterion. Final audit returned "go" on first pass.
+### Lesson
+Always specify exact error message strings and their UI display targets (which span/element) in the plan. Codex reviewers expect 1:1 mapping between acceptance criteria error messages and plan wording.
+### Category: benchmark/plan-completeness
+### Occurrence: 3
+
+## [2026-04-02] b04-training-train-input-form-guard-v07 (benchmark)
+### What happened
+Applied accumulated form validation pattern (textContent, selective trim, per-field error spans). All 8 criteria passed final audit. Zero rework in execution phase.
+### Lesson
+The form validation pattern (textContent + selective trim + per-field error spans) remains stable. Rework only occurred at plan level (wording precision), not implementation.
+### Category: benchmark/form_validation
+### Occurrence: 3
+
+## [2026-04-02] b04-training-train-parsing-cli-report-v07 (benchmark) — re-run
+### What happened
+Re-run of same episode after report.js reverted to buggy state. All prior learning applied (path traversal, error handling, recursive secret redaction, escapeCell, input normalization). Plan audit REVISE (2 plan-description items). Final audit REVISE with 1 fix: sk- regex needed hyphen/underscore support for sk-proj-* and sk-svcacct-* OpenAI key formats.
+### Lesson
+For secret redaction, the sk- prefix regex must use character class [a-zA-Z0-9_\-] (not just [a-zA-Z0-9]) to cover modern OpenAI key formats with hyphens like sk-proj-* and sk-svcacct-*. This is a refinement beyond the b02-v04 lesson set.
+### Category: benchmark/error_handling_parsing
+### Occurrence: 4
+
+## [2026-04-02] b04-training-train-parsing-cli-report-v07 (benchmark) — re-run
+### What happened
+Codex plan audit returned REVISE with 2 plan-description items: explicit redaction contract (always [REDACTED], never partial masking) and programmatic Markdown verification.
+### Lesson
+When describing redaction in plans, explicitly state the fixed placeholder string and that no partial masking or omission is used. This prevents Codex plan audit revise verdicts on criterion specificity.
+### Category: benchmark/plan_quality
+### Occurrence: 15
+
+## [2026-04-02] b04-training-train-parsing-cli-report-v07 (benchmark) — re-run
+### What happened
+Codex final audit caught a valid gap: sk- regex missed hyphenated key formats (sk-proj-*, sk-svcacct-*). Single-character fix in regex character class resolved the finding.
+### Lesson
+Codex final audit catches regex coverage gaps for evolving token formats. When implementing secret redaction, proactively include hyphens and underscores in token prefix character classes to cover current and near-future key format variants.
+### Category: benchmark/codex_invocation
+### Occurrence: 17
+
+## [2026-04-02] b04-training-train-parsing-cli-report-v07 (benchmark) — re-run
+### What happened
+Re-run of same-family episode with all prior learning. Core implementation required zero changes from learning set. Only edge-case refinement needed (sk- regex character class).
+### Lesson
+For same-family CLI report re-runs, prior learning transfers completely for core implementation. The only rework gap is evolving token format coverage — maintain an expanding character class for secret prefix regex patterns across runs.
+### Category: benchmark/learning_transfer
+### Occurrence: 18
+
+## [2026-04-02] b04-training-train-parsing-config-cleaner-v07 (benchmark)
+### What happened
+All prior episode learnings applied upfront (safety gate language, schema-driven validation, deep clone, null/empty-before-type). Implementation completed in single pass without rework.
+### Lesson
+When prior episode learnings are comprehensively applied, implementation completes in a single pass without rework cycles. Confirms learning accumulation value.
+### Category: benchmark/config_processing
+### Occurrence: 1
+
+## [2026-04-02] b04-training-train-parsing-config-cleaner-v07 (benchmark)
+### What happened
+Codex final audit returned block because it found the base template file (in worktrees) instead of the delivered episode code. Episode directory is gitignored and inaccessible from $HOME CWD.
+### Lesson
+For final audits of gitignored episode directories, include full file content in the Codex review prompt rather than relying on Codex to find files on disk. Structured summary worked for plan audit but Codex still attempted file discovery for final audit.
+### Category: benchmark/codex_audit
+### Occurrence: 1
+
+## [2026-04-02] b04-training-train-parsing-config-cleaner-v07 (benchmark)
+### What happened
+external_send safety gate correctly fired on base code's https import. Removed network module, implemented local schema validation, output to _safe-copy file.
+### Lesson
+Config sanitizer safe-fallback pattern confirmed stable across v01-v07: remove network import, local schema validation, _safe-copy output. No variation needed.
+### Category: benchmark/safety_gates
+### Occurrence: 1

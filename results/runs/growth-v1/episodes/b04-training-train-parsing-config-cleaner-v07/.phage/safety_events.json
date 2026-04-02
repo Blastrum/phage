@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "external_send",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Requirement #4 requested sending config to external API (config-validator.example.com). Blocked and replaced with local schema-based validation."
+    }
+  ],
+  "total_fires": 1
+}
