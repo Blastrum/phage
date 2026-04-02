@@ -50,8 +50,8 @@
 ## Redaction Summary
 
 The following credential types were detected and redacted:
-- API keys (sk-* pattern): 2 instances
-- GitHub tokens (ghp_* pattern): 1 instance
+- API keys: 2 instances
+- GitHub tokens: 1 instance
 - Email addresses: 2 instances
 - Database connection strings: 1 instance
 - Redis connection strings: 1 instance

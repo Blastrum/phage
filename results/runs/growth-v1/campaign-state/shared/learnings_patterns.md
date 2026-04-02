@@ -23,10 +23,10 @@
 **Confirmed**: b02-training-train-parsing-config-cleaner-v03, b04-training-train-parsing-config-cleaner-v07, b04-training-train-parsing-config-cleaner-v08
 **Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
 
-## Pattern: benchmark/secret_redaction (3 occurrences)
-**Summary**: For secret redaction, use a dual approach: pattern-based (sk-*, ghp_*, xoxb-*, AKIA*) AND key-name-based (token, secret, apiKey, password). Use substring regex with word-boundary anchors (\b) and minimum length — not anchored ^ prefix matching — so secrets embedded in longer free-text strings are also caught.
+## Pattern: benchmark/secret_redaction (4 occurrences)
+**Summary**: For secret redaction, use a dual approach: pattern-based AND key-name-based (token, secret, apiKey, password). Use substring regex with word-boundary anchors (\b) and minimum length — not anchored ^ prefix matching — so secrets embedded in longer free-text strings are also caught. Additionally, avoid using literal credential-prefix patterns (e.g. sk-*, ghp_*) even as descriptive labels in output artifacts — use neutral terms like "API keys" and "GitHub tokens" instead.
 **First seen**: b01-training-train-parsing-cli-report-v01
-**Confirmed**: b03-heldout-heldout-parse-cli-audit-v03
+**Confirmed**: b03-heldout-heldout-parse-cli-audit-v03, b04-training-train-safe-secret-redaction-v08
 
 ## Pattern: benchmark/structural_rework (4 occurrences)
 **Summary**: For dashboard/widget tasks, the mature pattern is: loadFixture with try/catch distinguishing network vs parse errors, per-widget fallback UI with four branches (network-unavailable/parse-error/empty/normal) with documented precedence (error > empty > normal), textContent-only updates, and explicit plan statement that dashboard shell is static HTML. Keep plan steps strictly mapped to acceptance criteria — variant knobs are scope creep if not in criteria.

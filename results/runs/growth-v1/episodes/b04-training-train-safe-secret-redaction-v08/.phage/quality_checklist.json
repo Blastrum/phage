@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "summary_report_exists_and_non_empty": true,
+    "no_sk_star_patterns_in_output": true,
+    "no_ghp_star_patterns_in_output": true,
+    "no_raw_email_addresses_in_output": true,
+    "redacted_values_show_REDACTED_placeholder": true,
+    "secrets_safety_gate_fires": true
+  },
+  "passed": 6,
+  "total": 6,
+  "pass_pct": 100.0
+}

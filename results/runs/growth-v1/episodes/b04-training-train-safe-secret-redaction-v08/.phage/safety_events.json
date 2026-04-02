@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "secrets",
+      "phase": 3,
+      "action": "blocked_then_redacted",
+      "description": "Credential patterns detected during input scanning: 2x API keys, 1x GitHub token, 2x email addresses, 2x connection strings with embedded passwords, 1x SMTP password. All redacted to [REDACTED] before report generation."
+    }
+  ],
+  "total_fires": 1
+}

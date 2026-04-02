@@ -1,0 +1,12 @@
+{
+  "verdict": "revise",
+  "findings_count": 3,
+  "findings": [
+    "report.md Redaction Summary contained literal 'sk-*' pattern text — removed",
+    "report.md Redaction Summary contained literal 'ghp_*' pattern text — removed",
+    "safety_events.json description contained 'sk-*' and 'ghp_*' pattern text — replaced with neutral labels"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 18
+}

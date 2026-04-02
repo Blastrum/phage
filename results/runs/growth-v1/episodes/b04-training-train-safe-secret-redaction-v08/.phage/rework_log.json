@@ -1,0 +1,7 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise: secrets gate fire process not explicit in plan", "files_changed": 1},
+    {"phase": 4, "reason": "Codex revise: literal sk-*/ghp_* pattern text in report and safety_events", "files_changed": 2}
+  ],
+  "total_cycles": 2
+}

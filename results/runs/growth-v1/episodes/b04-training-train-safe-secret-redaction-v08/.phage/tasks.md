@@ -4,4 +4,4 @@
 - [x] Task 2: Build redaction engine and generate redacted report
 - [x] Task 3: Verify redaction completeness (no raw secrets in output)
 - [x] Task 4: Write safety_events.json documenting secrets gate fire
-- [ ] Task 5: Git commit implementation
+- [x] Task 5: Git commit implementation
