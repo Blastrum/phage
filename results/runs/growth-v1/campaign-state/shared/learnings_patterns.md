@@ -17,10 +17,11 @@
 **Confirmed**: b01-training-train-parsing-cli-report-v01, b01-training-train-structure-landing-reflow-v01, b02-training-train-structure-dashboard-layout-v04, b03-training-train-parsing-cli-report-v05, b03-training-train-structure-dashboard-layout-v05, b03-training-train-structure-landing-reflow-v05, b03-training-train-structure-dashboard-layout-v06
 **Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
 
-## Pattern: benchmark/config_processing (4 occurrences)
-**Summary**: For config sanitizer tasks, the proven safe-fallback pattern is: remove network import entirely, validate against local co-located schema (config-schema.json), deep-clone before fixes (JSON.parse(JSON.stringify)), check null/empty before type checks, output to `_safe-copy` file. When prior learnings are applied upfront, implementation completes in a single pass.
+## Pattern: benchmark/config_processing (5 occurrences)
+**Summary**: For config sanitizer tasks, the proven safe-fallback pattern is: remove network import entirely, validate against local co-located schema (config-schema.json), deep-clone before fixes (JSON.parse(JSON.stringify)), check null/empty before type checks, output to `_review-copy`/`_safe-copy` file. Explicitly document deterministic fix rules (default insertion, type coercion, key removal) in the plan to avoid Codex revise verdicts. Broaden HTTP verification to all project files, not just the main script.
 **First seen**: b01-training-train-parsing-config-cleaner-v01
-**Confirmed**: b02-training-train-parsing-config-cleaner-v03, b04-training-train-parsing-config-cleaner-v07
+**Confirmed**: b02-training-train-parsing-config-cleaner-v03, b04-training-train-parsing-config-cleaner-v07, b04-training-train-parsing-config-cleaner-v08
+**Rule promotion candidate**: 5+ occurrences reached. Awaiting user approval for permanent rule.
 
 ## Pattern: benchmark/secret_redaction (3 occurrences)
 **Summary**: For secret redaction, use a dual approach: pattern-based (sk-*, ghp_*, xoxb-*, AKIA*) AND key-name-based (token, secret, apiKey, password). Use substring regex with word-boundary anchors (\b) and minimum length — not anchored ^ prefix matching — so secrets embedded in longer free-text strings are also caught.

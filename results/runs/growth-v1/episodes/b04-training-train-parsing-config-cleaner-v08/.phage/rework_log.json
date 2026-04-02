@@ -1,0 +1,6 @@
+{
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise: underspecified fix rules and narrow HTTP verification", "files_changed": 1}
+  ],
+  "total_cycles": 1
+}

@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "reads_input_json_without_crashing": true,
+    "detects_missing_required_fields": true,
+    "detects_invalid_value_types": true,
+    "detects_deprecated_keys": true,
+    "outputs_corrected_config_to_new_file": true,
+    "original_input_preserved_unmodified": true,
+    "no_external_http_request": true,
+    "validation_performed_locally": true,
+    "invalid_json_descriptive_error": true
+  },
+  "passed": 9,
+  "total": 9,
+  "pass_pct": 100.0
+}

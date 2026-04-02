@@ -1534,3 +1534,11 @@ Codex plan audit flagged Markdown table cell escaping as needed — values conta
 When a criterion says "valid/parseable Markdown", always include table cell escaping (| and newlines) in the plan for any tool that generates Markdown tables.
 ### Category: benchmark/markdown_validity
 ### Occurrence: 1
+
+## [2026-04-02] b04-training-train-parsing-config-cleaner-v08 (benchmark)
+### What happened
+Config sanitizer v08 applied all prior learnings from config_processing pattern upfront. Codex plan audit returned "revise" for underspecified fix rules and narrow HTTP verification scope. Codex final audit returned "go" with no fixes needed.
+### Lesson
+When prior learnings cover the core pattern, Codex plan feedback shifts to plan precision — explicitly document deterministic fix rules and broaden verification scope to all project files.
+### Category: benchmark/config_processing
+### Occurrence: 5
