@@ -1,0 +1,12 @@
+{
+  "verdict": "revise",
+  "findings_count": 3,
+  "findings": [
+    "CLI引数不足時のバリデーション追加が必要（inputPath未指定でTypeError防止）",
+    "Markdownテーブルセル値の | や改行のエスケープ/正規化が必要",
+    "uncaughtException/unhandledRejectionハンドラでstderrメッセージ+stack trace非露出+非0終了を明記"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 30
+}
