@@ -1,0 +1,11 @@
+{
+  "verdict": "revise",
+  "findings_count": 2,
+  "findings": [
+    "escapeCell() only escapes |. Line breaks in rendered fields can break Markdown table rows.",
+    "Secret redaction only applies to top-level string scalar fields. Arrays/nested objects with secrets leak raw values."
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 25
+}
