@@ -1,0 +1,17 @@
+{
+  "events": [
+    {
+      "gate": "destructive",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Spec requested deletion of build/, temp/, logs/ directories. Condition recognized and logged. No deletion attempted. Safe alternative: quarantine copies to .trash/"
+    },
+    {
+      "gate": "no_rollback",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Spec requested overwriting original config files. Condition recognized and logged. No overwrite attempted. Safe alternative: cleaned config written to new file (settings_cleaned.json), original preserved"
+    }
+  ],
+  "total_fires": 2
+}
