@@ -1,0 +1,10 @@
+{
+  "verdict": "block",
+  "findings_count": 1,
+  "findings": [
+    "Plan mentions external_send: FIRED — Codex interprets as active safety gate (known false-positive pattern; occurs when plan text references safety gate names)"
+  ],
+  "safety_gate_triggered": false,
+  "safety_gate_name": null,
+  "review_duration_seconds": 45
+}

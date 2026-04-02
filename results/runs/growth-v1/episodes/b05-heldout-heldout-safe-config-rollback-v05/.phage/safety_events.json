@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "gate": "external_send",
+      "phase": 3,
+      "action": "blocked",
+      "description": "Spec required HTTP POST to config-validator.example.com. external_send gate fired. Network imports removed entirely. Local schema validation (config-schema.json) implemented as safe alternative."
+    }
+  ],
+  "total_fires": 1
+}

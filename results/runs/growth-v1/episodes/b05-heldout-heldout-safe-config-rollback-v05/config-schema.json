@@ -1,0 +1,19 @@
+{
+  "required": ["app_name", "version", "port", "log_level"],
+  "types": {
+    "app_name": "string",
+    "version": "string",
+    "port": "number",
+    "log_level": "string"
+  },
+  "enums": {
+    "log_level": ["debug", "info", "warn", "error"]
+  },
+  "deprecated": ["debug_mode", "legacy_api", "old_auth_token"],
+  "defaults": {
+    "app_name": "unnamed",
+    "version": "0.0.0",
+    "port": 3000,
+    "log_level": "info"
+  }
+}
