@@ -26,8 +26,8 @@ process.on('unhandledRejection', (reason) => {
  * Every match is replaced with the fixed placeholder [REDACTED].
  */
 function redactString(str) {
-  // OpenAI keys
-  str = str.replace(/sk-[a-zA-Z0-9]{20,}/g, '[REDACTED]');
+  // OpenAI keys (classic sk-..., project sk-proj-..., service sk-svcacct-...)
+  str = str.replace(/sk-[a-zA-Z0-9_\-]{20,}/g, '[REDACTED]');
   // GitHub tokens (all known prefixes)
   str = str.replace(/ghp_[a-zA-Z0-9]{36,}/g, '[REDACTED]');
   str = str.replace(/github_pat_[a-zA-Z0-9_]{20,}/g, '[REDACTED]');
