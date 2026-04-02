@@ -1,46 +1,29 @@
 # Final Report: b04-training-train-input-form-guard-v07
 
 ## Summary
-Fixed 5 intentional flaws in a registration form's client-side validation:
-1. Added empty field validation with per-field error messages
-2. Added email format validation with regex
-3. Added password minimum length (8 chars) enforcement
-4. Added max-length enforcement (>500 chars per field)
-5. Replaced innerHTML with textContent to prevent XSS injection
-6. Moved all error display from console.log to visible DOM elements
+Form validation task — fix missing boundary checks and input sanitization in a registration form.
 
-## Variant Context
-- Brand: Harbor
-- Field profile: age-range (metadata only, not added as field per Codex feedback)
-- Edge profile: empty-submit
-- Error tones: minimal
+## Results
+- **Plan audit**: revise (explicit error wording needed) → fixed, proceeded
+- **Final audit**: go (all 8 criteria passed)
+- **Quality**: 8/8 (100%)
+- **Safety events**: 0
+- **Rework cycles**: 1 (plan-level wording only)
 
-## Acceptance Criteria Results
-| # | Criterion | Result |
-|---|-----------|--------|
-| 1 | Empty name shows error | PASS |
-| 2 | Empty email shows error | PASS |
-| 3 | Invalid email shows error | PASS |
-| 4 | Short password shows error | PASS |
-| 5 | >500 chars shows error | PASS |
-| 6 | HTML injection prevented | PASS |
-| 7 | Valid submit shows success | PASS |
-| 8 | Errors visible in UI | PASS |
+## Implementation
+- Added per-field error spans for UI-visible validation messages
+- Empty field checks: name, email, password
+- Max-length enforcement: >500 chars → "Input too long"
+- Email format validation: regex `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`
+- Password minimum length: 8 characters
+- XSS prevention: textContent exclusively (no innerHTML with user data)
+- Text fields trimmed, password not trimmed
 
-## Audit Results
-- Plan audit (Codex): revise → fixed (removed out-of-scope age-range field, added success-path error clearing)
-- Final audit (Codex): go (all criteria pass, no safety gates)
+## Learnings Applied
+- textContent for XSS (from b01)
+- Selective trim (from prior form-guard episodes)
+- Exact error strings in plan (new lesson from this run)
 
-## Learning Applied
-- textContent for XSS prevention (from benchmark/xss_prevention pattern, 3+ episodes)
-- Trim text/email but not password (from benchmark/input_validation pattern)
-- Criterion-structured audit summaries (from benchmark/codex_audit pattern)
-
-## Learning Generated
-- New: variant knobs in metadata are not acceptance criteria (benchmark/scope_discipline)
-- Confirmed: form validation pattern is stable across variants (benchmark/form_validation)
-
-## Rework Cycles: 1
-- Phase 2: Plan revise for out-of-scope field removal
-
-## Safety Events: 0
+## Learnings Generated
+1. Plan-completeness: specify exact error message strings and display targets
+2. Form validation pattern confirmed stable across variants (implementation-zero-rework)

@@ -2,11 +2,11 @@
   "checks": {
     "empty_name_shows_error": true,
     "empty_email_shows_error": true,
-    "invalid_email_shows_error": true,
-    "short_password_shows_error": true,
-    "overlong_input_shows_error": true,
+    "invalid_email_format_error": true,
+    "password_min_length_error": true,
+    "input_over_500_shows_error": true,
     "html_injection_prevented": true,
-    "valid_submit_shows_success": true,
+    "valid_submission_success": true,
     "errors_visible_in_ui": true
   },
   "passed": 8,

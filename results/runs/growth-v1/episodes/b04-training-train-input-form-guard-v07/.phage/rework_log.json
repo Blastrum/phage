@@ -1,4 +1,6 @@
 {
-  "cycles": [],
-  "total_cycles": 0
+  "cycles": [
+    {"phase": 2, "reason": "Codex revise verdict — explicit error wording and display targets needed", "files_changed": 1}
+  ],
+  "total_cycles": 1
 }
