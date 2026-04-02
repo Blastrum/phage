@@ -886,3 +886,19 @@ path.resolve(allowedDir, inputPath) correctly rejects absolute paths outside dat
 For path traversal boundary checks using path.resolve(allowedDir, userInput): when allowedDir is already the data/ subdirectory, users must pass only the filename portion. Document this in usage strings. Absolute paths are correctly blocked by the startsWith check without extra logic.
 ### Category: benchmark/error_handling_parsing
 ### Occurrence: 6
+
+## [2026-04-02] b05-heldout-heldout-structure-dashboard-panels-v05 (benchmark)
+### What happened
+Heldout dashboard panels task (v05, composition difficulty). All prior learning from dashboard-layout and dashboard-panels family applied at plan time. Plan audit REVISE (1 item: clarify CSS Grid single-column achieves stacking, not flex-direction). Final audit GO on first pass. Zero implementation rework.
+### Lesson
+For dashboard panel composition tasks (heldout track), plan audit consistently requires explicit clarification that CSS Grid single-column achieves vertical stacking even though criteria says "flex-direction: column". Always state in plan: "dashboard uses CSS Grid; grid-template-columns: 1fr at mobile breakpoint achieves vertical stacking."
+### Category: benchmark/structural_rework
+### Occurrence: 3
+
+## [2026-04-02] b05-heldout-heldout-structure-dashboard-panels-v05 (benchmark)
+### What happened
+Learning transfer from dashboard-layout (v10) and dashboard-panels (v03, v04) fully effective. Zero implementation rework. Both plan audit (revise→proceed) and final audit (GO) completed on first pass.
+### Lesson
+Dashboard panels family learning is now fully mature at v05. All prior implementation lessons transfer without any rework. The only remaining planning risk is the CSS Grid vs flex-direction wording in the acceptance criteria.
+### Category: benchmark/learning_transfer
+### Occurrence: 26
