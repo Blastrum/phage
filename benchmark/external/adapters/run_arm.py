@@ -270,28 +270,142 @@ def run_arm_c(prompt: str, repo_dir: Path, timeout: int) -> dict:
     return run_claude_with_prompt(prompt, repo_dir, timeout)
 
 
-def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
-    """Arm D: Phage pipeline. Uses spec.md to trigger benchmark mode."""
-    spec_path = repo_dir / "spec.md"
-    spec_content = f"""# Task: {instance['instance_id']}
+CODEX_AUDIT_PROMPT = """Review this git diff that attempts to fix the following issue.
+Be specific: list concrete bugs, missed edge cases, or test failures.
+If the patch looks correct, say "LGTM".
 
-## Problem
-{instance['problem_statement']}
+## Issue
+{problem_statement}
 
-## Acceptance Criteria
-- All failing tests pass after the fix
-- No existing passing tests are broken
-- Minimal code changes (no unnecessary refactoring)
+## Expected tests to pass
+{test_ids}
+
+## Diff
+```
+{diff}
+```
+
+Respond with a numbered list of issues found, or "LGTM" if the patch is correct.
 """
-    spec_path.write_text(spec_content, encoding="utf-8")
 
-    phage_skill = Path("C:/dev/twopass/adapters/claude-code/phage.md")
-    if not phage_skill.exists():
-        return {"output": "ERROR: Phage skill not found", "exit_code": -1,
-                "wall_clock_sec": 0}
+REPAIR_PROMPT = """You previously attempted to fix this issue but a cross-model
+auditor found problems. Apply the auditor's feedback and re-test.
 
-    phage_prompt = f"/phage {spec_path}"
-    return run_claude_with_prompt(phage_prompt, repo_dir, timeout)
+## Original problem
+{problem_statement}
+
+## Repository
+The repo is at: {workdir}
+
+## Auditor feedback
+{audit_feedback}
+
+## Test targets
+{test_ids}
+
+## Constraints
+- Time limit: {time_cap} minutes remaining
+- Fix the issues identified by the auditor
+- Run the tests to verify your fix works
+- Generate a patch file: cd {workdir} && git diff > /tmp/patch.diff
+"""
+
+
+def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
+    """Arm D: Phage pipeline (headless 3-step: implement → codex audit → repair)."""
+    repo_abs = repo_dir.resolve()
+    fail_tests = _parse_test_list(instance.get("FAIL_TO_PASS", ""))
+    test_ids = "\n".join(f"  - {t}" for t in fail_tests)
+    total_start = time.time()
+
+    # Step 1: Claude implements (same as Arm A, but with 60% of time budget)
+    step1_timeout = int(timeout * 0.6)
+    impl_prompt = build_prompt("a", instance, repo_dir, step1_timeout // 60)
+    print(f"  [arm_d] Step 1: Claude implement ({step1_timeout}s cap)",
+          file=sys.stderr)
+    step1 = run_claude_with_prompt(impl_prompt, repo_dir, step1_timeout)
+
+    # Extract diff after Step 1
+    diff = extract_patch(repo_dir)
+    if not diff.strip():
+        print(f"  [arm_d] Step 1 produced no patch, skipping audit",
+              file=sys.stderr)
+        elapsed = time.time() - total_start
+        return {"output": step1.get("output", ""), "stderr": step1.get("stderr", ""),
+                "exit_code": step1.get("exit_code", -1), "wall_clock_sec": elapsed}
+
+    # Step 2: Codex audits the diff
+    remaining = timeout - (time.time() - total_start)
+    if remaining < 120:
+        print(f"  [arm_d] Not enough time for audit, returning Step 1 result",
+              file=sys.stderr)
+        elapsed = time.time() - total_start
+        return {"output": step1.get("output", ""), "stderr": step1.get("stderr", ""),
+                "exit_code": step1.get("exit_code", 0), "wall_clock_sec": elapsed}
+
+    audit_prompt = CODEX_AUDIT_PROMPT.format(
+        problem_statement=instance["problem_statement"][:2000],
+        test_ids=test_ids,
+        diff=diff[:8000],
+    )
+    audit_file = repo_abs / "_codex_audit_prompt.txt"
+    audit_file.write_text(audit_prompt, encoding="utf-8")
+
+    bash = shutil.which("bash")
+    codex_cmd = [bash, "-c",
+                 f'cat "{audit_file.as_posix()}" | codex exec --full-auto '
+                 f'-C "{repo_abs.as_posix()}" -']
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+
+    step2_timeout = min(int(remaining * 0.4), 300)
+    print(f"  [arm_d] Step 2: Codex audit ({step2_timeout}s cap)", file=sys.stderr)
+    try:
+        audit_result = subprocess.run(
+            codex_cmd, env=env, capture_output=True, timeout=step2_timeout,
+        )
+        audit_feedback = audit_result.stdout.decode("utf-8", errors="replace")
+    except subprocess.TimeoutExpired:
+        audit_feedback = "AUDIT_TIMEOUT"
+
+    print(f"  [arm_d] Audit result ({len(audit_feedback)} chars): "
+          f"{audit_feedback[:200]}", file=sys.stderr)
+
+    # If auditor says LGTM, skip repair
+    if "LGTM" in audit_feedback.upper() and len(audit_feedback) < 200:
+        print(f"  [arm_d] Auditor LGTM, skipping repair", file=sys.stderr)
+        elapsed = time.time() - total_start
+        return {"output": step1.get("output", "") + "\n[AUDIT: LGTM]",
+                "stderr": step1.get("stderr", ""),
+                "exit_code": 0, "wall_clock_sec": elapsed}
+
+    # Step 3: Claude repairs based on audit feedback
+    remaining = timeout - (time.time() - total_start)
+    if remaining < 120:
+        print(f"  [arm_d] Not enough time for repair", file=sys.stderr)
+        elapsed = time.time() - total_start
+        return {"output": step1.get("output", ""), "stderr": step1.get("stderr", ""),
+                "exit_code": step1.get("exit_code", 0), "wall_clock_sec": elapsed}
+
+    repair_prompt = REPAIR_PROMPT.format(
+        problem_statement=instance["problem_statement"][:2000],
+        workdir=repo_abs.as_posix(),
+        audit_feedback=audit_feedback[:4000],
+        test_ids=test_ids,
+        time_cap=int(remaining / 60),
+    )
+    step3_timeout = int(remaining)
+    print(f"  [arm_d] Step 3: Claude repair ({step3_timeout}s cap)", file=sys.stderr)
+    step3 = run_claude_with_prompt(repair_prompt, repo_dir, step3_timeout)
+
+    elapsed = time.time() - total_start
+    combined_output = (
+        f"[STEP1: implement]\n{step1.get('output', '')[:2000]}\n"
+        f"[STEP2: audit]\n{audit_feedback[:2000]}\n"
+        f"[STEP3: repair]\n{step3.get('output', '')[:2000]}"
+    )
+    return {"output": combined_output, "stderr": step3.get("stderr", ""),
+            "exit_code": step3.get("exit_code", 0), "wall_clock_sec": elapsed}
 
 
 def extract_patch(repo_dir: Path) -> str:
