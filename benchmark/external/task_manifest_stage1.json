@@ -1,0 +1,23 @@
+{
+  "seed": 20260403,
+  "stage": 1,
+  "max_per_repo": 0.4,
+  "tasks": [
+    "django__django-16263",
+    "sphinx-doc__sphinx-9461",
+    "sympy__sympy-16886",
+    "sympy__sympy-12419",
+    "sphinx-doc__sphinx-8475",
+    "django__django-14373",
+    "sympy__sympy-24213",
+    "django__django-14771",
+    "astropy__astropy-14365",
+    "django__django-14238",
+    "pytest-dev__pytest-8399",
+    "pylint-dev__pylint-7080",
+    "django__django-13023",
+    "matplotlib__matplotlib-20488",
+    "django__django-16527"
+  ],
+  "count": 15
+}

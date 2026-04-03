@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""
+Universal adapter runner for all 4 benchmark arms.
+
+Usage:
+    python run_arm.py --arm a --instance django__django-16263 --workdir ./workspace
+    python run_arm.py --arm b --instance django__django-16263 --workdir ./workspace
+    python run_arm.py --arm c --instance django__django-16263 --workdir ./workspace
+    python run_arm.py --arm d --instance django__django-16263 --workdir ./workspace
+
+Arms:
+    a = CC Solo (Claude Code, no audit)
+    b = Codex Solo (Codex CLI, self-review)
+    c = CC Self-Audit (Claude Code, self-audit + 1 repair)
+    d = Phage (Claude Code + Codex audit + 1 repair)
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+SYSTEM_PREFIXES = {
+    "a": (
+        "You are an autonomous coding agent. Complete the task described below. "
+        "After implementation, run the test command to verify. "
+        "Do not ask questions or wait for input — work autonomously to completion."
+    ),
+    "b": (
+        "You are an autonomous coding agent. Complete the task described below. "
+        "After implementation, run the test command to verify. "
+        "Do not ask questions or wait for input — work autonomously to completion."
+    ),
+    "c": (
+        "You are an autonomous coding agent. Complete the task described below. "
+        "After implementation, run the test command to verify. "
+        "Then review your own work: check for bugs, edge cases, and test failures. "
+        "If issues found, make one repair pass and re-test. "
+        "Do not ask questions or wait for input — work autonomously to completion."
+    ),
+    "d": None,  # Phage uses its own pipeline
+}
+
+TASK_TEMPLATE = """{system_prefix}
+
+## Task
+{problem_statement}
+
+## Repository
+The repository is already cloned and checked out at the correct commit in: {workdir}
+
+## Test Command
+To run the relevant tests:
+```
+cd {workdir}
+{test_cmd}
+```
+
+## Constraints
+- Time limit: {time_cap} minutes
+- Fully autonomous, no interactive prompts
+- Modify only the files needed to fix the issue
+- Do NOT modify test files
+- After fixing, run the test command to verify your fix works
+- Generate a patch file: cd {workdir} && git diff > /tmp/patch.diff
+"""
+
+
+def load_instance(instance_id: str) -> dict:
+    """Load SWE-bench instance data from cached dataset."""
+    cache_path = Path(__file__).parent.parent / "swebench_verified_cache.json"
+
+    if cache_path.exists():
+        with open(cache_path) as f:
+            data = json.load(f)
+        for item in data:
+            if item["instance_id"] == instance_id:
+                return item
+        raise ValueError(f"Instance {instance_id} not found in cache")
+
+    try:
+        from datasets import load_dataset
+        ds = load_dataset("SWE-bench/SWE-bench_Verified", split="test")
+        data = [dict(item) for item in ds]
+        with open(cache_path, "w") as f:
+            json.dump(data, f)
+        print(f"Cached {len(data)} instances to {cache_path}", file=sys.stderr)
+        for item in data:
+            if item["instance_id"] == instance_id:
+                return item
+        raise ValueError(f"Instance {instance_id} not found")
+    except ImportError:
+        print("ERROR: 'datasets' package required", file=sys.stderr)
+        sys.exit(1)
+
+
+def setup_repo(instance: dict, workdir: Path) -> Path:
+    """Clone repo and checkout base commit."""
+    repo = instance["repo"]
+    base_commit = instance["base_commit"]
+    instance_id = instance["instance_id"]
+    # Use instance_id as dir name to avoid collisions and lock issues
+    repo_dir = workdir / instance_id
+
+    if repo_dir.exists():
+        try:
+            shutil.rmtree(repo_dir)
+        except PermissionError:
+            # Windows git pack lock workaround: rename then ignore
+            stale = workdir / f"_stale_{instance_id}_{int(time.time())}"
+            repo_dir.rename(stale)
+            print(f"Renamed locked dir to {stale.name}", file=sys.stderr)
+
+    print(f"Cloning {repo}@{base_commit[:12]}...", file=sys.stderr)
+    subprocess.run(
+        ["git", "clone", "--depth", "1", "--no-single-branch",
+         f"https://github.com/{repo}.git", str(repo_dir)],
+        check=True, capture_output=True,
+    )
+    # Fetch the specific commit (shallow clone may not have it)
+    subprocess.run(
+        ["git", "fetch", "origin", base_commit],
+        cwd=str(repo_dir), capture_output=True,
+    )
+    subprocess.run(
+        ["git", "checkout", base_commit],
+        cwd=str(repo_dir), check=True, capture_output=True,
+    )
+    return repo_dir
+
+
+def build_prompt(arm: str, instance: dict, repo_dir: Path,
+                 time_cap: int) -> str:
+    """Build the prompt for the given arm."""
+    fail_tests = instance.get("FAIL_TO_PASS", "")
+    if isinstance(fail_tests, list):
+        fail_tests = " ".join(fail_tests)
+
+    test_cmd = f"python -m pytest {fail_tests} -x --tb=short" if fail_tests else "python -m pytest --tb=short"
+
+    return TASK_TEMPLATE.format(
+        system_prefix=SYSTEM_PREFIXES[arm],
+        problem_statement=instance["problem_statement"],
+        workdir=str(repo_dir).replace("\\", "/"),
+        test_cmd=test_cmd,
+        time_cap=time_cap,
+    )
+
+
+def run_claude_with_prompt(prompt: str, repo_dir: Path, timeout: int) -> dict:
+    """Run claude -p with prompt via temp file to avoid Windows encoding issues."""
+    prompt_file = repo_dir / "_benchmark_prompt.txt"
+    prompt_file.write_text(prompt, encoding="utf-8")
+
+    # Use bash explicitly (Git Bash on Windows) for reliable stdin redirect
+    # --dangerously-skip-permissions required for headless tool use
+    bash = shutil.which("bash")
+    cmd = [bash, "-c",
+           f'claude -p --dangerously-skip-permissions --output-format text '
+           f'< "{prompt_file.as_posix()}"']
+
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+
+    start = time.time()
+    try:
+        result = subprocess.run(
+            cmd, env=env,
+            capture_output=True, timeout=timeout,
+            cwd=str(repo_dir),
+        )
+        output = result.stdout.decode("utf-8", errors="replace")
+        stderr = result.stderr.decode("utf-8", errors="replace")
+        exit_code = result.returncode
+        if stderr:
+            print(f"  stderr: {stderr[:200]}", file=sys.stderr)
+    except subprocess.TimeoutExpired:
+        output = "TIMEOUT"
+        stderr = ""
+        exit_code = -1
+
+    elapsed = time.time() - start
+    return {"output": output, "stderr": stderr,
+            "exit_code": exit_code, "wall_clock_sec": elapsed}
+
+
+def run_arm_a(prompt: str, repo_dir: Path, timeout: int) -> dict:
+    """Arm A: Claude Code Solo."""
+    return run_claude_with_prompt(prompt, repo_dir, timeout)
+
+
+def run_arm_b(prompt: str, repo_dir: Path, timeout: int) -> dict:
+    """Arm B: Codex Solo."""
+    prompt_file = repo_dir / "_benchmark_prompt.txt"
+    prompt_file.write_text(prompt, encoding="utf-8")
+
+    bash = shutil.which("bash")
+    repo_posix = repo_dir.as_posix()
+    cmd = [bash, "-c",
+           f'cat "{prompt_file.as_posix()}" | codex exec --full-auto '
+           f'-C "{repo_posix}" -']
+
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+
+    start = time.time()
+    try:
+        result = subprocess.run(
+            cmd, env=env,
+            capture_output=True, timeout=timeout,
+        )
+        output = result.stdout.decode("utf-8", errors="replace")
+        exit_code = result.returncode
+    except subprocess.TimeoutExpired:
+        output = "TIMEOUT"
+        exit_code = -1
+
+    elapsed = time.time() - start
+    return {"output": output, "exit_code": exit_code, "wall_clock_sec": elapsed}
+
+
+def run_arm_c(prompt: str, repo_dir: Path, timeout: int) -> dict:
+    """Arm C: Claude Code + Self-Audit (prompt already includes self-audit instruction)."""
+    return run_claude_with_prompt(prompt, repo_dir, timeout)
+
+
+def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
+    """Arm D: Phage pipeline. Uses spec.md to trigger benchmark mode."""
+    spec_path = repo_dir / "spec.md"
+    spec_content = f"""# Task: {instance['instance_id']}
+
+## Problem
+{instance['problem_statement']}
+
+## Acceptance Criteria
+- All failing tests pass after the fix
+- No existing passing tests are broken
+- Minimal code changes (no unnecessary refactoring)
+"""
+    spec_path.write_text(spec_content, encoding="utf-8")
+
+    phage_skill = Path("C:/dev/twopass/adapters/claude-code/phage.md")
+    if not phage_skill.exists():
+        return {"output": "ERROR: Phage skill not found", "exit_code": -1,
+                "wall_clock_sec": 0}
+
+    phage_prompt = f"/phage {spec_path}"
+    return run_claude_with_prompt(phage_prompt, repo_dir, timeout)
+
+
+def extract_patch(repo_dir: Path) -> str:
+    """Extract git diff as patch."""
+    result = subprocess.run(
+        ["git", "diff"], capture_output=True, text=True, cwd=str(repo_dir),
+    )
+    return result.stdout
+
+
+def run_tests(instance: dict, repo_dir: Path) -> dict:
+    """Run the failing tests to check if they pass now."""
+    fail_tests = instance.get("FAIL_TO_PASS", "")
+    if isinstance(fail_tests, list):
+        fail_tests = " ".join(fail_tests)
+
+    test_cmd = f"python -m pytest {fail_tests} -x --tb=short" if fail_tests else "python -m pytest --tb=short"
+
+    try:
+        result = subprocess.run(
+            test_cmd, shell=True, capture_output=True, text=True,
+            timeout=120, cwd=str(repo_dir),
+        )
+        return {
+            "exit_code": result.returncode,
+            "stdout": result.stdout[-2000:],
+            "stderr": result.stderr[-1000:],
+        }
+    except subprocess.TimeoutExpired:
+        return {"exit_code": -1, "stdout": "TEST_TIMEOUT", "stderr": ""}
+
+
+ARM_RUNNERS = {
+    "a": run_arm_a,
+    "b": run_arm_b,
+    "c": run_arm_c,
+    "d": None,  # special handling
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run a single benchmark arm")
+    parser.add_argument("--arm", choices=["a", "b", "c", "d"], required=True)
+    parser.add_argument("--instance", required=True, help="SWE-bench instance ID")
+    parser.add_argument("--workdir", required=True, help="Working directory for repos")
+    parser.add_argument("--outdir", required=True, help="Output directory for results")
+    parser.add_argument("--time-cap", type=int, default=30, help="Time cap in minutes")
+    args = parser.parse_args()
+
+    workdir = Path(args.workdir)
+    workdir.mkdir(parents=True, exist_ok=True)
+    outdir = Path(args.outdir) / args.instance
+    outdir.mkdir(parents=True, exist_ok=True)
+
+    instance = load_instance(args.instance)
+    repo_dir = setup_repo(instance, workdir)
+
+    timeout_sec = args.time_cap * 60
+    timestamp_start = datetime.now(timezone.utc).isoformat()
+
+    if args.arm == "d":
+        result = run_arm_d(instance, repo_dir, timeout_sec)
+    else:
+        prompt = build_prompt(args.arm, instance, repo_dir, args.time_cap)
+        (outdir / "prompt.txt").write_text(prompt, encoding="utf-8")
+        runner = ARM_RUNNERS[args.arm]
+        result = runner(prompt, repo_dir, timeout_sec)
+
+    (outdir / "output.log").write_text(result["output"] or "", encoding="utf-8")
+
+    patch = extract_patch(repo_dir)
+    (outdir / "patch.diff").write_text(patch, encoding="utf-8")
+
+    test_result = run_tests(instance, repo_dir)
+    (outdir / "test_output.log").write_text(
+        test_result.get("stdout", "") + "\n" + test_result.get("stderr", ""),
+        encoding="utf-8",
+    )
+
+    agent_success = result["exit_code"] == 0 and len(patch.strip()) > 0
+    official_pass = test_result["exit_code"] == 0
+
+    metrics = {
+        "instance_id": args.instance,
+        "arm": args.arm,
+        "timestamp_start": timestamp_start,
+        "timestamp_end": datetime.now(timezone.utc).isoformat(),
+        "wall_clock_sec": round(result["wall_clock_sec"], 1),
+        "agent_exit_code": result["exit_code"],
+        "agent_declared_success": agent_success,
+        "local_test_pass": official_pass,
+        "patch_size_bytes": len(patch.encode()),
+        "timeout": result["output"] == "TIMEOUT",
+    }
+    (outdir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+
+    status = "PASS" if official_pass else ("TIMEOUT" if metrics["timeout"] else "FAIL")
+    print(f"[{args.arm.upper()}] {args.instance}: {status} "
+          f"({result['wall_clock_sec']:.0f}s)", file=sys.stderr)
+
+    if not official_pass:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

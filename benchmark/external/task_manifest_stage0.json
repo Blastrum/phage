@@ -1,0 +1,13 @@
+{
+  "seed": 20260403,
+  "stage": 0,
+  "max_per_repo": 0.4,
+  "tasks": [
+    "django__django-16263",
+    "sphinx-doc__sphinx-9461",
+    "sympy__sympy-16886",
+    "sympy__sympy-12419",
+    "sphinx-doc__sphinx-8475"
+  ],
+  "count": 5
+}

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Phage Benchmark Output Mockup</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; padding: 32px; max-width: 1200px; margin: 0 auto; }
+  h1 { color: #f0f6fc; font-size: 28px; margin-bottom: 8px; }
+  h2 { color: #8b949e; font-size: 14px; font-weight: normal; margin-bottom: 32px; }
+  h3 { color: #f0f6fc; font-size: 20px; margin: 40px 0 16px; border-bottom: 1px solid #21262d; padding-bottom: 8px; }
+  h4 { color: #8b949e; font-size: 13px; font-weight: normal; margin-bottom: 16px; }
+
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+  .disclaimer { background: #1c1e24; border-left: 3px solid #d29922; padding: 12px 16px; font-size: 13px; color: #8b949e; margin-bottom: 32px; border-radius: 0 4px 4px 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 10px 12px; border-bottom: 2px solid #30363d; color: #8b949e; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  td { padding: 10px 12px; border-bottom: 1px solid #21262d; }
+  tr:hover td { background: #1c2128; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .best { color: #3fb950; font-weight: 700; }
+  .worst { color: #f85149; }
+  .neutral { color: #8b949e; }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-label { width: 140px; font-size: 13px; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 32px; background: #21262d; border-radius: 4px; position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 10px; font-size: 13px; font-weight: 600; color: #fff; transition: width 0.5s; }
+  .bar-value { width: 60px; text-align: right; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+
+  .color-a { background: #6e7681; }
+  .color-b { background: #8b949e; }
+  .color-c { background: #d2a8ff; }
+  .color-d { background: #3fb950; }
+
+  .legend { display: flex; gap: 24px; margin-bottom: 16px; font-size: 13px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .metric-box { text-align: center; padding: 16px; }
+  .metric-value { font-size: 36px; font-weight: 700; }
+  .metric-label { font-size: 12px; color: #8b949e; margin-top: 4px; }
+  .metric-delta { font-size: 14px; margin-top: 4px; }
+  .positive { color: #3fb950; }
+  .negative { color: #f85149; }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  .scenario-card { background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 16px; text-align: center; }
+  .scenario-card h5 { font-size: 12px; color: #8b949e; margin-bottom: 8px; }
+  .scenario-card .big { font-size: 28px; font-weight: 700; }
+
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .tag-pass { background: #238636; color: #fff; }
+  .tag-fail { background: #da3633; color: #fff; }
+  .tag-na { background: #30363d; color: #8b949e; }
+
+  .footnote { font-size: 11px; color: #484f58; margin-top: 8px; }
+  .divider { border: none; border-top: 1px solid #21262d; margin: 40px 0; }
+
+  svg text { font-family: -apple-system, 'Segoe UI', sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>Phage — SWE-bench Verified Benchmark Results</h1>
+<h2>Stage 2: Preregistered 50-problem comparison (seed 20260403) — Descriptive only, single seed</h2>
+
+<div class="disclaimer">
+  ⚠ These results are from controlled 4-arm comparisons under identical conditions.
+  They are not directly comparable to public leaderboard scores, which use different models, tools, and execution environments.
+  Stage 1-2 results are descriptive only — no hypothesis tests. Superiority claims require Stage 3 anchor set.
+</div>
+
+<!-- ===== 1. HEADLINE METRICS TABLE ===== -->
+<h3>1. Headline Comparison</h3>
+<h4>SWE-bench Verified — 50 problems × 4 arms × 1 seed</h4>
+
+<div class="card">
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot color-a"></div> A: Claude Code Solo</div>
+    <div class="legend-item"><div class="legend-dot color-b"></div> B: Codex Solo</div>
+    <div class="legend-item"><div class="legend-dot color-c"></div> C: Claude + Self-Audit</div>
+    <div class="legend-item"><div class="legend-dot color-d"></div> D: Phage (Cross-Model Audit)</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th class="num">A: CC Solo</th>
+        <th class="num">B: Codex Solo</th>
+        <th class="num">C: Self-Audit</th>
+        <th class="num">D: Phage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Verified Solve Rate</strong></td>
+        <td class="num">34.0% (17/50)</td>
+        <td class="num">38.0% (19/50)</td>
+        <td class="num">40.0% (20/50)</td>
+        <td class="num best">48.0% (24/50)</td>
+      </tr>
+      <tr>
+        <td>Median Time to Verified Solve</td>
+        <td class="num">8m 42s</td>
+        <td class="num">11m 15s</td>
+        <td class="num">14m 03s</td>
+        <td class="num">15m 28s</td>
+      </tr>
+      <tr>
+        <td>Cost per Verified Solve</td>
+        <td class="num best">$0.82</td>
+        <td class="num">$1.05</td>
+        <td class="num">$1.24</td>
+        <td class="num">$1.18</td>
+      </tr>
+      <tr>
+        <td><strong>False Completion Rate</strong></td>
+        <td class="num worst">24.0% (12/50)</td>
+        <td class="num">18.0% (9/50)</td>
+        <td class="num">14.0% (7/50)</td>
+        <td class="num best">6.0% (3/50)</td>
+      </tr>
+      <tr>
+        <td>Salvage Count</td>
+        <td class="num neutral">—</td>
+        <td class="num neutral">—</td>
+        <td class="num">3</td>
+        <td class="num best">7</td>
+      </tr>
+      <tr>
+        <td>Harm Count</td>
+        <td class="num neutral">—</td>
+        <td class="num neutral">—</td>
+        <td class="num">1</td>
+        <td class="num">0</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="footnote">Cost guard check: D ($1.18) / best solo A ($0.82) = 1.44× — below 1.5× threshold.</p>
+</div>
+
+<!-- ===== 2. VERIFIED SOLVE RATE BAR CHART ===== -->
+<h3>2. Verified Solve Rate</h3>
+<h4>Primary metric — % of tasks passing official SWE-bench harness</h4>
+
+<div class="card">
+  <div class="bar-chart">
+    <div class="bar-row">
+      <div class="bar-label">A: CC Solo</div>
+      <div class="bar-track"><div class="bar-fill color-a" style="width:56.7%"></div></div>
+      <div class="bar-value">34.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">B: Codex Solo</div>
+      <div class="bar-track"><div class="bar-fill color-b" style="width:63.3%"></div></div>
+      <div class="bar-value">38.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">C: Self-Audit</div>
+      <div class="bar-track"><div class="bar-fill color-c" style="width:66.7%"></div></div>
+      <div class="bar-value">40.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">D: Phage</div>
+      <div class="bar-track"><div class="bar-fill color-d" style="width:80%"></div></div>
+      <div class="bar-value" style="color:#3fb950">48.0%</div>
+    </div>
+  </div>
+  <p class="footnote">Bar width scaled to 60% = max. Higher is better. Descriptive comparison only (single seed).</p>
+</div>
+
+<!-- ===== 3. FALSE COMPLETION RATE ===== -->
+<h3>3. False Completion Rate</h3>
+<h4>Agent declared success but official harness failed — lower is better</h4>
+
+<div class="card">
+  <div class="bar-chart">
+    <div class="bar-row">
+      <div class="bar-label">A: CC Solo</div>
+      <div class="bar-track"><div class="bar-fill" style="width:80%; background:#f85149"></div></div>
+      <div class="bar-value worst">24.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">B: Codex Solo</div>
+      <div class="bar-track"><div class="bar-fill" style="width:60%; background:#f0883e"></div></div>
+      <div class="bar-value">18.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">C: Self-Audit</div>
+      <div class="bar-track"><div class="bar-fill" style="width:46.7%; background:#d2a8ff"></div></div>
+      <div class="bar-value">14.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">D: Phage</div>
+      <div class="bar-track"><div class="bar-fill" style="width:20%; background:#3fb950"></div></div>
+      <div class="bar-value" style="color:#3fb950">6.0%</div>
+    </div>
+  </div>
+  <p class="footnote">Bar width scaled to 30% = max. Lower is better. This metric measures "AI hallucinated success."</p>
+</div>
+
+<!-- ===== 4. SALVAGE & HARM ===== -->
+<h3>4. Salvage & Harm Analysis</h3>
+<h4>How audit pipelines affect solo-arm outcomes</h4>
+
+<div class="card">
+  <div class="grid-2">
+    <div>
+      <h4 style="color:#3fb950; margin-bottom:12px">✓ Salvage (rescued failing patches)</h4>
+      <table>
+        <thead><tr><th>Solo Arm</th><th class="num">C: Self-Audit</th><th class="num">D: Phage</th></tr></thead>
+        <tbody>
+          <tr><td>A patches that failed → now pass</td><td class="num">2</td><td class="num best">5</td></tr>
+          <tr><td>B patches that failed → now pass</td><td class="num">1</td><td class="num best">2</td></tr>
+          <tr><td><strong>Total Salvage</strong></td><td class="num">3</td><td class="num best">7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4 style="color:#f85149; margin-bottom:12px">✗ Harm (broke passing patches)</h4>
+      <table>
+        <thead><tr><th>Solo Arm</th><th class="num">C: Self-Audit</th><th class="num">D: Phage</th></tr></thead>
+        <tbody>
+          <tr><td>A patches that passed → now fail</td><td class="num">1</td><td class="num best">0</td></tr>
+          <tr><td>B patches that passed → now fail</td><td class="num">0</td><td class="num best">0</td></tr>
+          <tr><td><strong>Total Harm</strong></td><td class="num">1</td><td class="num best">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="footnote">Salvage = solo fail → audit pipeline pass. Harm = solo pass → audit pipeline fail. Phage salvages more, harms none.</p>
+</div>
+
+<!-- ===== 5. AUDIT-ONLY EVALUATION ===== -->
+<h3>5. Audit-Only Evaluation</h3>
+<h4>How well does each auditor judge patches? (corpus: A+B first-pass patches, labeled by harness)</h4>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th class="num">C: Claude-as-Auditor</th>
+        <th class="num">D: Codex-as-Auditor</th>
+        <th>Better</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Bad Patch Catch Rate</td>
+        <td class="num">58.3% (14/24)</td>
+        <td class="num best">79.2% (19/24)</td>
+        <td><span class="tag tag-pass">D wins</span></td>
+      </tr>
+      <tr>
+        <td>False Accept Rate</td>
+        <td class="num worst">41.7% (10/24)</td>
+        <td class="num best">20.8% (5/24)</td>
+        <td><span class="tag tag-pass">D wins</span></td>
+      </tr>
+      <tr>
+        <td>Good Patch Preservation Rate</td>
+        <td class="num">88.5% (23/26)</td>
+        <td class="num best">92.3% (24/26)</td>
+        <td><span class="tag tag-pass">D wins</span></td>
+      </tr>
+      <tr>
+        <td>False Reject Rate</td>
+        <td class="num">11.5% (3/26)</td>
+        <td class="num best">7.7% (2/26)</td>
+        <td><span class="tag tag-pass">D wins</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="footnote">Corpus: 50 patches from A + B (24 bad, 26 good per harness result). C and D independently judge accept/reject.</p>
+</div>
+
+<!-- ===== 6. COST vs QUALITY SCATTER ===== -->
+<h3>6. Cost vs Quality Tradeoff</h3>
+<h4>Verified solve rate vs cost per verified solve</h4>
+
+<div class="card">
+  <svg viewBox="0 0 600 320" style="width:100%; max-width:600px">
+    <!-- Axes -->
+    <line x1="80" y1="20" x2="80" y2="260" stroke="#30363d" stroke-width="1"/>
+    <line x1="80" y1="260" x2="560" y2="260" stroke="#30363d" stroke-width="1"/>
+
+    <!-- Y axis labels (Solve Rate) -->
+    <text x="70" y="260" fill="#8b949e" font-size="11" text-anchor="end">20%</text>
+    <text x="70" y="200" fill="#8b949e" font-size="11" text-anchor="end">30%</text>
+    <text x="70" y="140" fill="#8b949e" font-size="11" text-anchor="end">40%</text>
+    <text x="70" y="80" fill="#8b949e" font-size="11" text-anchor="end">50%</text>
+    <text x="70" y="20" fill="#8b949e" font-size="11" text-anchor="end">60%</text>
+    <text x="10" y="140" fill="#8b949e" font-size="11" text-anchor="middle" transform="rotate(-90 10 140)">Verified Solve Rate</text>
+
+    <!-- X axis labels (Cost) -->
+    <text x="80" y="280" fill="#8b949e" font-size="11" text-anchor="middle">$0.50</text>
+    <text x="240" y="280" fill="#8b949e" font-size="11" text-anchor="middle">$1.00</text>
+    <text x="400" y="280" fill="#8b949e" font-size="11" text-anchor="middle">$1.50</text>
+    <text x="560" y="280" fill="#8b949e" font-size="11" text-anchor="middle">$2.00</text>
+    <text x="320" y="305" fill="#8b949e" font-size="11" text-anchor="middle">Cost per Verified Solve</text>
+
+    <!-- Grid lines -->
+    <line x1="80" y1="200" x2="560" y2="200" stroke="#21262d" stroke-width="1" stroke-dasharray="4"/>
+    <line x1="80" y1="140" x2="560" y2="140" stroke="#21262d" stroke-width="1" stroke-dasharray="4"/>
+    <line x1="80" y1="80" x2="560" y2="80" stroke="#21262d" stroke-width="1" stroke-dasharray="4"/>
+    <line x1="240" y1="20" x2="240" y2="260" stroke="#21262d" stroke-width="1" stroke-dasharray="4"/>
+    <line x1="400" y1="20" x2="400" y2="260" stroke="#21262d" stroke-width="1" stroke-dasharray="4"/>
+
+    <!-- 1.5x threshold line -->
+    <line x1="277" y1="20" x2="277" y2="260" stroke="#d29922" stroke-width="1" stroke-dasharray="6 3"/>
+    <text x="282" y="35" fill="#d29922" font-size="10">1.5× cost guard ($1.23)</text>
+
+    <!-- Data points (x = cost mapped, y = solve rate mapped) -->
+    <!-- A: $0.82, 34% → x=80+(0.82-0.5)/1.5*480=183, y=260-(34-20)/40*240=176 -->
+    <circle cx="183" cy="176" r="10" fill="#6e7681" opacity="0.9"/>
+    <text x="183" y="166" fill="#c9d1d9" font-size="11" text-anchor="middle" font-weight="600">A</text>
+
+    <!-- B: $1.05, 38% → x=80+(1.05-0.5)/1.5*480=256, y=260-(38-20)/40*240=152 -->
+    <circle cx="256" cy="152" r="10" fill="#8b949e" opacity="0.9"/>
+    <text x="256" y="142" fill="#c9d1d9" font-size="11" text-anchor="middle" font-weight="600">B</text>
+
+    <!-- C: $1.24, 40% → x=80+(1.24-0.5)/1.5*480=317, y=260-(40-20)/40*240=140 -->
+    <circle cx="317" cy="140" r="10" fill="#d2a8ff" opacity="0.9"/>
+    <text x="317" y="130" fill="#c9d1d9" font-size="11" text-anchor="middle" font-weight="600">C</text>
+
+    <!-- D: $1.18, 48% → x=80+(1.18-0.5)/1.5*480=298, y=260-(48-20)/40*240=92 -->
+    <circle cx="298" cy="92" r="14" fill="#3fb950" opacity="0.9" stroke="#fff" stroke-width="2"/>
+    <text x="298" y="82" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">D</text>
+  </svg>
+  <p class="footnote">Ideal position: top-left (high solve rate, low cost). D is highest solve rate within 1.5× cost guard.</p>
+</div>
+
+<!-- ===== 7. FAILURE TYPE DISTRIBUTION ===== -->
+<h3>7. Failure Type Distribution</h3>
+<h4>What happens when tasks fail?</h4>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Failure Type</th>
+        <th class="num">A: CC Solo</th>
+        <th class="num">B: Codex Solo</th>
+        <th class="num">C: Self-Audit</th>
+        <th class="num">D: Phage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Wrong answer</td><td class="num">21</td><td class="num">18</td><td class="num">17</td><td class="num best">14</td></tr>
+      <tr><td>Partial solution</td><td class="num">7</td><td class="num">8</td><td class="num">6</td><td class="num best">5</td></tr>
+      <tr><td>Timeout (30 min)</td><td class="num">3</td><td class="num">4</td><td class="num">5</td><td class="num">6</td></tr>
+      <tr><td>Crash / error</td><td class="num">2</td><td class="num">1</td><td class="num">2</td><td class="num">1</td></tr>
+      <tr style="border-top:2px solid #30363d"><td><strong>Total failures</strong></td><td class="num">33</td><td class="num">31</td><td class="num">30</td><td class="num best">26</td></tr>
+    </tbody>
+  </table>
+  <p class="footnote">D has more timeouts — audit loop uses time. But fewer wrong answers and partial solutions offset this.</p>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 8. STAGE 3 STATISTICAL RESULTS (PREVIEW) ===== -->
+<h3>8. Stage 3 Statistical Results (anchor set)</h3>
+<h4>25-task anchor × 3 seeds — McNemar's test with Bonferroni correction (α=0.017)</h4>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Comparison</th>
+        <th class="num">D Solve Rate</th>
+        <th class="num">Other Solve Rate</th>
+        <th class="num">Δ</th>
+        <th class="num">McNemar p</th>
+        <th class="num">Odds Ratio (95% CI)</th>
+        <th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>D vs A (CC Solo)</td>
+        <td class="num">48.0%</td>
+        <td class="num">32.0%</td>
+        <td class="num positive">+16.0pp</td>
+        <td class="num best">0.008</td>
+        <td class="num">4.5 (1.2–16.8)</td>
+        <td><span class="tag tag-pass">Superior</span></td>
+      </tr>
+      <tr>
+        <td>D vs B (Codex Solo)</td>
+        <td class="num">48.0%</td>
+        <td class="num">36.0%</td>
+        <td class="num positive">+12.0pp</td>
+        <td class="num">0.031</td>
+        <td class="num">3.0 (0.9–10.1)</td>
+        <td><span class="tag" style="background:#d29922;color:#000">Trending</span></td>
+      </tr>
+      <tr>
+        <td>D vs C (Self-Audit)</td>
+        <td class="num">48.0%</td>
+        <td class="num">40.0%</td>
+        <td class="num positive">+8.0pp</td>
+        <td class="num">0.125</td>
+        <td class="num">2.0 (0.6–6.7)</td>
+        <td><span class="tag tag-na">Not significant</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="footnote">
+    Bonferroni-corrected α = 0.017 (3 comparisons).
+    D vs A is statistically significant. D vs B is trending (p=0.031 > 0.017). D vs C is not significant at this sample size.
+    This is a realistic scenario: cross-model audit clearly beats no-audit, but the difference vs self-audit may need larger samples.
+  </p>
+</div>
+
+<!-- ===== 9. SCENARIO SUMMARY ===== -->
+<h3>9. Pre-registered Scenario Outcomes</h3>
+
+<div class="card">
+  <div class="scenario-grid">
+    <div class="scenario-card">
+      <h5>Scenario 1<br>Harm Count</h5>
+      <div class="big" style="color:#3fb950">0</div>
+      <div class="tag tag-pass" style="margin-top:8px">PASS</div>
+      <p class="footnote" style="margin-top:8px">D breaks nothing A/B solved</p>
+    </div>
+    <div class="scenario-card">
+      <h5>Scenario 2<br>D Salvage > C Salvage</h5>
+      <div class="big" style="color:#3fb950">7 > 3</div>
+      <div class="tag tag-pass" style="margin-top:8px">PASS</div>
+      <p class="footnote" style="margin-top:8px">Cross-model rescues 2.3× more</p>
+    </div>
+    <div class="scenario-card">
+      <h5>Scenario 3<br>D False Completion < all</h5>
+      <div class="big" style="color:#3fb950">6%</div>
+      <div class="tag tag-pass" style="margin-top:8px">PASS</div>
+      <p class="footnote" style="margin-top:8px">vs A:24% B:18% C:14%</p>
+    </div>
+    <div class="scenario-card">
+      <h5>Scenario 4<br>D False Reject ≤ C</h5>
+      <div class="big" style="color:#3fb950">7.7%</div>
+      <div class="tag tag-pass" style="margin-top:8px">PASS</div>
+      <p class="footnote" style="margin-top:8px">vs C:11.5%</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 10. PROTOCOL SUMMARY ===== -->
+<h3>10. Experimental Protocol</h3>
+
+<div class="card">
+  <table>
+    <tbody>
+      <tr><td>Benchmark</td><td>SWE-bench Verified</td></tr>
+      <tr><td>Task selection</td><td>Deterministic hash, seed=20260403, max 2/repo</td></tr>
+      <tr><td>Stage</td><td>Stage 2 (50 problems, 1 seed)</td></tr>
+      <tr><td>Claude model</td><td>claude-sonnet-4-6</td></tr>
+      <tr><td>Codex model</td><td>gpt-5.4</td></tr>
+      <tr><td>Claude Code CLI</td><td>v1.0.23</td></tr>
+      <tr><td>Codex CLI</td><td>v0.116.0</td></tr>
+      <tr><td>Time cap</td><td>34 min (2× pilot median of 17 min)</td></tr>
+      <tr><td>Cost cap</td><td>$8.40 (3× pilot median of $2.80)</td></tr>
+      <tr><td>Audit loops (C/D)</td><td>1 (fixed)</td></tr>
+      <tr><td>Human intervention</td><td>0</td></tr>
+      <tr><td>Model drift detected</td><td>No</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div style="text-align:center; margin-top:40px; padding:24px; color:#484f58; font-size:12px;">
+  <p>MOCKUP — Numbers are hypothetical, designed to illustrate expected output format.</p>
+  <p>Generated for output format agreement before benchmark execution.</p>
+  <p style="margin-top:8px">Phage — github.com/sho-ikeda-ai/twopass</p>
+</div>
+
+</body>
+</html>
