@@ -233,21 +233,18 @@ def run_arm_a(prompt: str, repo_dir: Path, timeout: int) -> dict:
     return run_claude_with_prompt(prompt, repo_dir, timeout)
 
 
-def run_arm_b(prompt: str, repo_dir: Path, timeout: int) -> dict:
-    """Arm B: Codex Solo."""
-    repo_abs = repo_dir.resolve()
+def _run_codex_with_input(prompt: str, cwd: Path, timeout: int) -> dict:
+    """Run codex exec via bash -c with stdin input (Windows .cmd workaround)."""
+    cwd_abs = cwd.resolve()
+    cwd_posix = cwd_abs.as_posix()
 
-    codex_path = _resolve_codex()
-    cmd = [
-        codex_path, "exec", "--full-auto",
-        "-C", str(repo_abs),
-        "-",  # read from stdin
-    ]
+    bash = shutil.which("bash")
+    cmd = [bash, "-c", f'codex exec --full-auto -C "{cwd_posix}" -']
 
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
 
-    print(f"  [run_codex] cwd={repo_abs.as_posix()}", file=sys.stderr)
+    print(f"  [run_codex] cwd={cwd_posix}", file=sys.stderr)
 
     start = time.time()
     try:
@@ -255,7 +252,6 @@ def run_arm_b(prompt: str, repo_dir: Path, timeout: int) -> dict:
             cmd, env=env,
             capture_output=True, timeout=timeout,
             input=prompt.encode("utf-8"),
-            shell=(os.name == "nt"),
         )
         output = result.stdout.decode("utf-8", errors="replace")
         stderr = result.stderr.decode("utf-8", errors="replace")
@@ -265,10 +261,17 @@ def run_arm_b(prompt: str, repo_dir: Path, timeout: int) -> dict:
                   f"stderr: {stderr[:500]}", file=sys.stderr)
     except subprocess.TimeoutExpired:
         output = "TIMEOUT"
+        stderr = ""
         exit_code = -1
 
     elapsed = time.time() - start
-    return {"output": output, "exit_code": exit_code, "wall_clock_sec": elapsed}
+    return {"output": output, "stderr": stderr,
+            "exit_code": exit_code, "wall_clock_sec": elapsed}
+
+
+def run_arm_b(prompt: str, repo_dir: Path, timeout: int) -> dict:
+    """Arm B: Codex Solo."""
+    return _run_codex_with_input(prompt, repo_dir, timeout)
 
 
 def run_arm_c(prompt: str, repo_dir: Path, timeout: int) -> dict:
@@ -354,31 +357,13 @@ def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
         test_ids=test_ids,
         diff=diff[:8000],
     )
-    audit_file = repo_abs / "_codex_audit_prompt.txt"
-    audit_file.write_text(audit_prompt, encoding="utf-8")
-
-    codex_path = _resolve_codex()
-    codex_cmd = [
-        codex_path, "exec", "--full-auto",
-        "-C", str(repo_abs),
-        "-",  # read from stdin
-    ]
-    env = os.environ.copy()
-    env["PYTHONIOENCODING"] = "utf-8"
+    (repo_abs / "_codex_audit_prompt.txt").write_text(audit_prompt, encoding="utf-8")
 
     step2_timeout = min(int(remaining * 0.4), 600)
     print(f"  [arm_d] Step 2: Codex audit ({step2_timeout}s cap)", file=sys.stderr)
-    try:
-        audit_result = subprocess.run(
-            codex_cmd, env=env, capture_output=True, timeout=step2_timeout,
-            input=audit_prompt.encode("utf-8"),
-            shell=(os.name == "nt"),
-        )
-        audit_feedback = audit_result.stdout.decode("utf-8", errors="replace")
-        if audit_result.returncode != 0:
-            stderr = audit_result.stderr.decode("utf-8", errors="replace")
-            print(f"  [arm_d] Codex stderr: {stderr[:300]}", file=sys.stderr)
-    except subprocess.TimeoutExpired:
+    codex_result = _run_codex_with_input(audit_prompt, repo_abs, step2_timeout)
+    audit_feedback = codex_result.get("output", "")
+    if codex_result["exit_code"] == -1:
         audit_feedback = "AUDIT_TIMEOUT"
 
     print(f"  [arm_d] Audit result ({len(audit_feedback)} chars): "
