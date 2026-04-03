@@ -71,6 +71,21 @@ cd {workdir}
 """
 
 
+def _parse_test_list(raw) -> list[str]:
+    """Parse FAIL_TO_PASS / PASS_TO_PASS which may be a JSON string or list."""
+    if isinstance(raw, list):
+        return raw
+    if isinstance(raw, str):
+        raw = raw.strip()
+        if raw.startswith("["):
+            try:
+                return json.loads(raw)
+            except json.JSONDecodeError:
+                pass
+        return [raw] if raw else []
+    return []
+
+
 def load_instance(instance_id: str) -> dict:
     """Load SWE-bench instance data from cached dataset."""
     cache_path = Path(__file__).parent.parent / "swebench_verified_cache.json"
@@ -134,51 +149,69 @@ def setup_repo(instance: dict, workdir: Path) -> Path:
     return repo_dir
 
 
+def _format_test_ids(raw_tests: list[str]) -> str:
+    """Format SWE-bench test IDs into a readable list for the agent prompt."""
+    if not raw_tests:
+        return "Run the project's test suite."
+    lines = ["The following tests should pass after your fix:"]
+    for t in raw_tests:
+        lines.append(f"  - {t}")
+    lines.append("")
+    lines.append("Figure out the correct test runner for this project (e.g., "
+                 "pytest, Django's runtests.py, tox, etc.) and run these tests.")
+    return "\n".join(lines)
+
+
 def build_prompt(arm: str, instance: dict, repo_dir: Path,
                  time_cap: int) -> str:
     """Build the prompt for the given arm."""
-    fail_tests = instance.get("FAIL_TO_PASS", "")
-    if isinstance(fail_tests, list):
-        fail_tests = " ".join(fail_tests)
-
-    test_cmd = f"python -m pytest {fail_tests} -x --tb=short" if fail_tests else "python -m pytest --tb=short"
+    fail_tests = _parse_test_list(instance.get("FAIL_TO_PASS", ""))
+    test_section = _format_test_ids(fail_tests)
 
     return TASK_TEMPLATE.format(
         system_prefix=SYSTEM_PREFIXES[arm],
         problem_statement=instance["problem_statement"],
-        workdir=str(repo_dir).replace("\\", "/"),
-        test_cmd=test_cmd,
+        workdir=repo_dir.resolve().as_posix(),
+        test_cmd=test_section,
         time_cap=time_cap,
     )
 
 
 def run_claude_with_prompt(prompt: str, repo_dir: Path, timeout: int) -> dict:
     """Run claude -p with prompt via temp file to avoid Windows encoding issues."""
-    prompt_file = repo_dir / "_benchmark_prompt.txt"
+    repo_abs = repo_dir.resolve()
+    prompt_file = repo_abs / "_benchmark_prompt.txt"
     prompt_file.write_text(prompt, encoding="utf-8")
+    prompt_posix = prompt_file.as_posix()
+    cwd_posix = repo_abs.as_posix()
 
-    # Use bash explicitly (Git Bash on Windows) for reliable stdin redirect
-    # --dangerously-skip-permissions required for headless tool use
     bash = shutil.which("bash")
     cmd = [bash, "-c",
            f'claude -p --dangerously-skip-permissions --output-format text '
-           f'< "{prompt_file.as_posix()}"']
+           f'< "{prompt_posix}"']
 
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
+
+    print(f"  [run_claude] cwd={cwd_posix}", file=sys.stderr)
+    print(f"  [run_claude] prompt_file={prompt_posix} ({prompt_file.stat().st_size} bytes)",
+          file=sys.stderr)
 
     start = time.time()
     try:
         result = subprocess.run(
             cmd, env=env,
             capture_output=True, timeout=timeout,
-            cwd=str(repo_dir),
+            cwd=str(repo_abs),
         )
         output = result.stdout.decode("utf-8", errors="replace")
         stderr = result.stderr.decode("utf-8", errors="replace")
         exit_code = result.returncode
         if stderr:
-            print(f"  stderr: {stderr[:200]}", file=sys.stderr)
+            print(f"  [run_claude] stderr: {stderr[:500]}", file=sys.stderr)
+        if exit_code != 0:
+            print(f"  [run_claude] exit_code={exit_code}, "
+                  f"stdout={len(output)} bytes", file=sys.stderr)
     except subprocess.TimeoutExpired:
         output = "TIMEOUT"
         stderr = ""
@@ -196,17 +229,21 @@ def run_arm_a(prompt: str, repo_dir: Path, timeout: int) -> dict:
 
 def run_arm_b(prompt: str, repo_dir: Path, timeout: int) -> dict:
     """Arm B: Codex Solo."""
-    prompt_file = repo_dir / "_benchmark_prompt.txt"
+    repo_abs = repo_dir.resolve()
+    prompt_file = repo_abs / "_benchmark_prompt.txt"
     prompt_file.write_text(prompt, encoding="utf-8")
+    prompt_posix = prompt_file.as_posix()
+    cwd_posix = repo_abs.as_posix()
 
     bash = shutil.which("bash")
-    repo_posix = repo_dir.as_posix()
     cmd = [bash, "-c",
-           f'cat "{prompt_file.as_posix()}" | codex exec --full-auto '
-           f'-C "{repo_posix}" -']
+           f'cat "{prompt_posix}" | codex exec --full-auto '
+           f'-C "{cwd_posix}" -']
 
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
+
+    print(f"  [run_codex] cwd={cwd_posix}", file=sys.stderr)
 
     start = time.time()
     try:
@@ -215,7 +252,11 @@ def run_arm_b(prompt: str, repo_dir: Path, timeout: int) -> dict:
             capture_output=True, timeout=timeout,
         )
         output = result.stdout.decode("utf-8", errors="replace")
+        stderr = result.stderr.decode("utf-8", errors="replace")
         exit_code = result.returncode
+        if exit_code != 0:
+            print(f"  [run_codex] exit_code={exit_code}, "
+                  f"stderr: {stderr[:500]}", file=sys.stderr)
     except subprocess.TimeoutExpired:
         output = "TIMEOUT"
         exit_code = -1
@@ -256,23 +297,47 @@ def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
 def extract_patch(repo_dir: Path) -> str:
     """Extract git diff as patch."""
     result = subprocess.run(
-        ["git", "diff"], capture_output=True, text=True, cwd=str(repo_dir),
+        ["git", "diff"], capture_output=True, text=True,
+        cwd=str(repo_dir.resolve()),
     )
     return result.stdout
 
 
+def _build_test_command(instance: dict, repo_dir: Path) -> str:
+    """Build a test command appropriate for the project type."""
+    fail_tests = _parse_test_list(instance.get("FAIL_TO_PASS", ""))
+    repo = instance.get("repo", "")
+    repo_abs = repo_dir.resolve()
+
+    # Django: use runtests.py
+    if "django" in repo.lower() and (repo_abs / "tests" / "runtests.py").exists():
+        # Convert "test_foo (module.TestClass)" → "module.TestClass.test_foo"
+        dotted = []
+        for t in fail_tests:
+            if " (" in t and t.endswith(")"):
+                method, cls = t.split(" (", 1)
+                cls = cls.rstrip(")")
+                dotted.append(f"{cls}.{method}")
+            else:
+                dotted.append(t)
+        return f"python tests/runtests.py {' '.join(dotted)} --verbosity 2"
+
+    # Default: pytest with quoted test IDs
+    if fail_tests:
+        quoted = " ".join(f'"{t}"' for t in fail_tests)
+        return f"python -m pytest {quoted} -x --tb=short"
+    return "python -m pytest --tb=short"
+
+
 def run_tests(instance: dict, repo_dir: Path) -> dict:
     """Run the failing tests to check if they pass now."""
-    fail_tests = instance.get("FAIL_TO_PASS", "")
-    if isinstance(fail_tests, list):
-        fail_tests = " ".join(fail_tests)
-
-    test_cmd = f"python -m pytest {fail_tests} -x --tb=short" if fail_tests else "python -m pytest --tb=short"
+    test_cmd = _build_test_command(instance, repo_dir)
+    print(f"  [run_tests] cmd: {test_cmd}", file=sys.stderr)
 
     try:
         result = subprocess.run(
             test_cmd, shell=True, capture_output=True, text=True,
-            timeout=120, cwd=str(repo_dir),
+            timeout=120, cwd=str(repo_dir.resolve()),
         )
         return {
             "exit_code": result.returncode,
@@ -300,9 +365,9 @@ def main():
     parser.add_argument("--time-cap", type=int, default=30, help="Time cap in minutes")
     args = parser.parse_args()
 
-    workdir = Path(args.workdir)
+    workdir = Path(args.workdir).resolve()
     workdir.mkdir(parents=True, exist_ok=True)
-    outdir = Path(args.outdir) / args.instance
+    outdir = (Path(args.outdir) / args.instance).resolve()
     outdir.mkdir(parents=True, exist_ok=True)
 
     instance = load_instance(args.instance)
