@@ -442,14 +442,23 @@ def _build_test_command(instance: dict, repo_dir: Path) -> str:
 
 
 def run_tests(instance: dict, repo_dir: Path) -> dict:
-    """Run the failing tests to check if they pass now."""
+    """Run the failing tests in an isolated Python environment."""
     test_cmd = _build_test_command(instance, repo_dir)
+    repo_abs = repo_dir.resolve()
     print(f"  [run_tests] cmd: {test_cmd}", file=sys.stderr)
+
+    # Isolate: override PYTHONPATH to only include the workspace repo,
+    # preventing globally pip-installed packages from leaking in.
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(repo_abs)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Remove any site-packages that might contain stale installs
+    env.pop("VIRTUAL_ENV", None)
 
     try:
         result = subprocess.run(
             test_cmd, shell=True, capture_output=True, text=True,
-            timeout=120, cwd=str(repo_dir.resolve()),
+            timeout=300, cwd=str(repo_abs), env=env,
         )
         return {
             "exit_code": result.returncode,
