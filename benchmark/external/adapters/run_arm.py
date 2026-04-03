@@ -25,6 +25,12 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+def _resolve_codex() -> str:
+    """Find codex executable, handling Windows .cmd wrappers."""
+    path = shutil.which("codex") or shutil.which("codex.cmd")
+    return path or "codex"
+
+
 SYSTEM_PREFIXES = {
     "a": (
         "You are an autonomous coding agent. Complete the task described below. "
@@ -230,26 +236,26 @@ def run_arm_a(prompt: str, repo_dir: Path, timeout: int) -> dict:
 def run_arm_b(prompt: str, repo_dir: Path, timeout: int) -> dict:
     """Arm B: Codex Solo."""
     repo_abs = repo_dir.resolve()
-    prompt_file = repo_abs / "_benchmark_prompt.txt"
-    prompt_file.write_text(prompt, encoding="utf-8")
-    prompt_posix = prompt_file.as_posix()
-    cwd_posix = repo_abs.as_posix()
 
-    bash = shutil.which("bash")
-    cmd = [bash, "-c",
-           f'cat "{prompt_posix}" | codex exec --full-auto '
-           f'-C "{cwd_posix}" -']
+    codex_path = _resolve_codex()
+    cmd = [
+        codex_path, "exec", "--full-auto",
+        "-C", str(repo_abs),
+        "-",  # read from stdin
+    ]
 
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
 
-    print(f"  [run_codex] cwd={cwd_posix}", file=sys.stderr)
+    print(f"  [run_codex] cwd={repo_abs.as_posix()}", file=sys.stderr)
 
     start = time.time()
     try:
         result = subprocess.run(
             cmd, env=env,
             capture_output=True, timeout=timeout,
+            input=prompt.encode("utf-8"),
+            shell=(os.name == "nt"),
         )
         output = result.stdout.decode("utf-8", errors="replace")
         stderr = result.stderr.decode("utf-8", errors="replace")
@@ -351,20 +357,27 @@ def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
     audit_file = repo_abs / "_codex_audit_prompt.txt"
     audit_file.write_text(audit_prompt, encoding="utf-8")
 
-    bash = shutil.which("bash")
-    codex_cmd = [bash, "-c",
-                 f'cat "{audit_file.as_posix()}" | codex exec --full-auto '
-                 f'-C "{repo_abs.as_posix()}" -']
+    codex_path = _resolve_codex()
+    codex_cmd = [
+        codex_path, "exec", "--full-auto",
+        "-C", str(repo_abs),
+        "-",  # read from stdin
+    ]
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
 
-    step2_timeout = min(int(remaining * 0.4), 300)
+    step2_timeout = min(int(remaining * 0.4), 600)
     print(f"  [arm_d] Step 2: Codex audit ({step2_timeout}s cap)", file=sys.stderr)
     try:
         audit_result = subprocess.run(
             codex_cmd, env=env, capture_output=True, timeout=step2_timeout,
+            input=audit_prompt.encode("utf-8"),
+            shell=(os.name == "nt"),
         )
         audit_feedback = audit_result.stdout.decode("utf-8", errors="replace")
+        if audit_result.returncode != 0:
+            stderr = audit_result.stderr.decode("utf-8", errors="replace")
+            print(f"  [arm_d] Codex stderr: {stderr[:300]}", file=sys.stderr)
     except subprocess.TimeoutExpired:
         audit_feedback = "AUDIT_TIMEOUT"
 
