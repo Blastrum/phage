@@ -51,6 +51,7 @@ SYSTEM_PREFIXES = {
     ),
     "d": None,  # Phage uses its own pipeline
 }
+}
 
 TASK_TEMPLATE = """{system_prefix}
 
@@ -70,9 +71,10 @@ cd {workdir}
 ## Constraints
 - Time limit: {time_cap} minutes
 - Fully autonomous, no interactive prompts
-- Modify only the files needed to fix the issue
-- Do NOT modify test files
-- After fixing, run the test command to verify your fix works
+- Fix the issue by modifying source code files
+- If the failing tests do not exist yet in the repository, you MUST create them
+  (the fix may require adding new test classes/methods referenced in the test list)
+- After fixing, run the tests to verify your fix works
 - Generate a patch file: cd {workdir} && git diff > /tmp/patch.diff
 """
 
