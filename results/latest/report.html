@@ -107,18 +107,25 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Verified Solve Rate</strong></td>
+        <td><strong>End-to-End Verified Solve Rate</strong></td>
         <td class="num">66.7% (10/15)</td>
-        <td class="num">75.0% (9/12)*</td>
-        <td class="num">80.0% (12/15)</td>
-        <td class="num best">85.7% (12/14)*</td>
+        <td class="num">60.0% (9/15)</td>
+        <td class="num best">80.0% (12/15)</td>
+        <td class="num best">80.0% (12/15)</td>
+      </tr>
+      <tr>
+        <td>Submitted-Patch Solve Rate <span class="neutral">(diagnostic)</span></td>
+        <td class="num neutral">66.7% (10/15)</td>
+        <td class="num neutral">75.0% (9/12)</td>
+        <td class="num neutral">80.0% (12/15)</td>
+        <td class="num neutral">85.7% (12/14)</td>
       </tr>
       <tr>
         <td>Submitted Patches</td>
         <td class="num">15 / 15</td>
-        <td class="num">12 / 15 <span class="neutral">(3 missing)</span></td>
+        <td class="num">12 / 15 <span class="neutral">(3 no patch)</span></td>
         <td class="num">15 / 15</td>
-        <td class="num">14 / 15 <span class="neutral">(1 missing)</span></td>
+        <td class="num">14 / 15 <span class="neutral">(1 no patch)</span></td>
       </tr>
       <tr>
         <td>Median Time to Verified Solve</td>
@@ -148,12 +155,12 @@
       </tr>
     </tbody>
   </table>
-  <p class="footnote">* B and D denominators differ due to missing patches (B: 3 missing, D: 1 missing). Rates calculated on submitted patches only.</p>
+  <p class="footnote">Primary metric: End-to-End rate (denominator = 15 assigned tasks). NO PATCH counted as failure. C and D are tied at 80.0%. Submitted-Patch rate is diagnostic only. 1 task &asymp; 6.7pp.</p>
 </div>
 
 <!-- ===== 2. VERIFIED SOLVE RATE BAR CHART ===== -->
-<h3>2. Verified Solve Rate</h3>
-<h4>Primary metric &mdash; % of submitted patches passing official SWE-bench harness</h4>
+<h3>2. End-to-End Verified Solve Rate</h3>
+<h4>Primary metric &mdash; % of assigned tasks passing official SWE-bench harness (NO PATCH = failure)</h4>
 
 <div class="card">
   <div class="bar-chart">
@@ -164,8 +171,8 @@
     </div>
     <div class="bar-row">
       <div class="bar-label">B: Codex Solo</div>
-      <div class="bar-track"><div class="bar-fill color-b" style="width:75.0%"></div></div>
-      <div class="bar-value">75.0%</div>
+      <div class="bar-track"><div class="bar-fill color-b" style="width:60.0%"></div></div>
+      <div class="bar-value">60.0%</div>
     </div>
     <div class="bar-row">
       <div class="bar-label">C: Self-Audit</div>
@@ -174,11 +181,11 @@
     </div>
     <div class="bar-row">
       <div class="bar-label">D: Phage</div>
-      <div class="bar-track"><div class="bar-fill color-d" style="width:85.7%"></div></div>
-      <div class="bar-value" style="color:#3fb950">85.7%</div>
+      <div class="bar-track"><div class="bar-fill color-d" style="width:80.0%"></div></div>
+      <div class="bar-value">80.0%</div>
     </div>
   </div>
-  <p class="footnote">Bar width = solve rate. Higher is better. B and D rates based on submitted patches (12 and 14 respectively). Descriptive comparison only.</p>
+  <p class="footnote">Bar width = end-to-end solve rate (denominator = 15 assigned tasks). C and D are tied. Higher is better. 1 task &asymp; 6.7pp. Descriptive comparison only (single seed, n=15).</p>
 </div>
 
 <!-- ===== 3. FALSE COMPLETION RATE ===== -->
