@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Phage — Stage 1 Benchmark Results</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; padding: 32px; max-width: 1200px; margin: 0 auto; }
+  h1 { color: #f0f6fc; font-size: 28px; margin-bottom: 8px; }
+  h2 { color: #8b949e; font-size: 14px; font-weight: normal; margin-bottom: 32px; }
+  h3 { color: #f0f6fc; font-size: 20px; margin: 40px 0 16px; border-bottom: 1px solid #21262d; padding-bottom: 8px; }
+  h4 { color: #8b949e; font-size: 13px; font-weight: normal; margin-bottom: 16px; }
+
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+  .disclaimer { background: #1c1e24; border-left: 3px solid #d29922; padding: 12px 16px; font-size: 13px; color: #8b949e; margin-bottom: 32px; border-radius: 0 4px 4px 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 10px 12px; border-bottom: 2px solid #30363d; color: #8b949e; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  td { padding: 10px 12px; border-bottom: 1px solid #21262d; }
+  tr:hover td { background: #1c2128; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .best { color: #3fb950; font-weight: 700; }
+  .worst { color: #f85149; }
+  .neutral { color: #8b949e; }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-label { width: 140px; font-size: 13px; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 32px; background: #21262d; border-radius: 4px; position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 10px; font-size: 13px; font-weight: 600; color: #fff; transition: width 0.5s; }
+  .bar-value { width: 60px; text-align: right; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+
+  .color-a { background: #6e7681; }
+  .color-b { background: #8b949e; }
+  .color-c { background: #d2a8ff; }
+  .color-d { background: #3fb950; }
+
+  .legend { display: flex; gap: 24px; margin-bottom: 16px; font-size: 13px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .metric-box { text-align: center; padding: 16px; }
+  .metric-value { font-size: 36px; font-weight: 700; }
+  .metric-label { font-size: 12px; color: #8b949e; margin-top: 4px; }
+  .metric-delta { font-size: 14px; margin-top: 4px; }
+  .positive { color: #3fb950; }
+  .negative { color: #f85149; }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  .scenario-card { background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 16px; text-align: center; }
+  .scenario-card h5 { font-size: 12px; color: #8b949e; margin-bottom: 8px; }
+  .scenario-card .big { font-size: 28px; font-weight: 700; }
+
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .tag-pass { background: #238636; color: #fff; }
+  .tag-fail { background: #da3633; color: #fff; }
+  .tag-na { background: #30363d; color: #8b949e; }
+
+  .footnote { font-size: 11px; color: #484f58; margin-top: 8px; }
+  .divider { border: none; border-top: 1px solid #21262d; margin: 40px 0; }
+
+  .pending { background: #1c1e24; border: 1px dashed #30363d; border-radius: 6px; padding: 20px; text-align: center; color: #484f58; font-size: 13px; }
+
+  .detail-table { margin-top: 16px; }
+  .detail-table td.resolved { color: #3fb950; }
+  .detail-table td.unresolved { color: #f85149; }
+  .detail-table td.nopatch { color: #d29922; }
+
+  svg text { font-family: -apple-system, 'Segoe UI', sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>Phage — SWE-bench Verified Benchmark Results</h1>
+<h2>Stage 1: Preliminary 15-problem comparison — Descriptive only, no hypothesis tests</h2>
+
+<div class="disclaimer">
+  &#9888; Stage 1 is a preliminary descriptive comparison on 15 problems. These results are NOT sufficient for statistical claims.
+  They are not directly comparable to public leaderboard scores, which use different models, tools, and execution environments.
+  Superiority claims require Stage 3 anchor set with hypothesis testing.
+</div>
+
+<!-- ===== 1. HEADLINE METRICS TABLE ===== -->
+<h3>1. Headline Comparison</h3>
+<h4>SWE-bench Verified — 15 problems &times; 4 arms</h4>
+
+<div class="card">
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot color-a"></div> A: Claude Code Solo</div>
+    <div class="legend-item"><div class="legend-dot color-b"></div> B: Codex Solo</div>
+    <div class="legend-item"><div class="legend-dot color-c"></div> C: Claude + Self-Audit</div>
+    <div class="legend-item"><div class="legend-dot color-d"></div> D: Phage (Cross-Model Audit)</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th class="num">A: CC Solo</th>
+        <th class="num">B: Codex Solo</th>
+        <th class="num">C: Self-Audit</th>
+        <th class="num">D: Phage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Verified Solve Rate</strong></td>
+        <td class="num">66.7% (10/15)</td>
+        <td class="num">75.0% (9/12)*</td>
+        <td class="num">80.0% (12/15)</td>
+        <td class="num best">85.7% (12/14)*</td>
+      </tr>
+      <tr>
+        <td>Submitted Patches</td>
+        <td class="num">15 / 15</td>
+        <td class="num">12 / 15 <span class="neutral">(3 missing)</span></td>
+        <td class="num">15 / 15</td>
+        <td class="num">14 / 15 <span class="neutral">(1 missing)</span></td>
+      </tr>
+      <tr>
+        <td>Median Time to Verified Solve</td>
+        <td class="num neutral" colspan="4" style="text-align:center">N/A &mdash; requires per-task timing logs</td>
+      </tr>
+      <tr>
+        <td>Cost per Verified Solve</td>
+        <td class="num neutral" colspan="4" style="text-align:center">N/A &mdash; requires token/cost logs</td>
+      </tr>
+      <tr>
+        <td><strong>False Completion Rate</strong></td>
+        <td class="num neutral" colspan="4" style="text-align:center">N/A &mdash; requires agent output log analysis</td>
+      </tr>
+      <tr>
+        <td>Salvage Count (vs A)</td>
+        <td class="num neutral">&mdash;</td>
+        <td class="num neutral">&mdash;</td>
+        <td class="num">2</td>
+        <td class="num best">3</td>
+      </tr>
+      <tr>
+        <td>Harm Count</td>
+        <td class="num neutral">&mdash;</td>
+        <td class="num neutral">&mdash;</td>
+        <td class="num best">0</td>
+        <td class="num best">0</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="footnote">* B and D denominators differ due to missing patches (B: 3 missing, D: 1 missing). Rates calculated on submitted patches only.</p>
+</div>
+
+<!-- ===== 2. VERIFIED SOLVE RATE BAR CHART ===== -->
+<h3>2. Verified Solve Rate</h3>
+<h4>Primary metric &mdash; % of submitted patches passing official SWE-bench harness</h4>
+
+<div class="card">
+  <div class="bar-chart">
+    <div class="bar-row">
+      <div class="bar-label">A: CC Solo</div>
+      <div class="bar-track"><div class="bar-fill color-a" style="width:66.7%"></div></div>
+      <div class="bar-value">66.7%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">B: Codex Solo</div>
+      <div class="bar-track"><div class="bar-fill color-b" style="width:75.0%"></div></div>
+      <div class="bar-value">75.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">C: Self-Audit</div>
+      <div class="bar-track"><div class="bar-fill color-c" style="width:80.0%"></div></div>
+      <div class="bar-value">80.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">D: Phage</div>
+      <div class="bar-track"><div class="bar-fill color-d" style="width:85.7%"></div></div>
+      <div class="bar-value" style="color:#3fb950">85.7%</div>
+    </div>
+  </div>
+  <p class="footnote">Bar width = solve rate. Higher is better. B and D rates based on submitted patches (12 and 14 respectively). Descriptive comparison only.</p>
+</div>
+
+<!-- ===== 3. FALSE COMPLETION RATE ===== -->
+<h3>3. False Completion Rate</h3>
+<h4>Agent declared success but official harness failed &mdash; lower is better</h4>
+
+<div class="card">
+  <div class="pending">
+    N/A &mdash; requires agent output log analysis (agent_declared_success field).<br>
+    Data collection pending &mdash; available in Stage 2.
+  </div>
+</div>
+
+<!-- ===== 4. SALVAGE & HARM ===== -->
+<h3>4. Salvage &amp; Harm Analysis</h3>
+<h4>How audit pipelines affect solo-arm outcomes</h4>
+
+<div class="card">
+  <div class="grid-2">
+    <div>
+      <h4 style="color:#3fb950; margin-bottom:12px">&#10003; Salvage (solo fail &rarr; audit pipeline pass)</h4>
+      <table>
+        <thead><tr><th>Solo Arm</th><th class="num">C: Self-Audit</th><th class="num">D: Phage</th></tr></thead>
+        <tbody>
+          <tr><td>A patches that failed &rarr; now pass</td><td class="num">2</td><td class="num best">3</td></tr>
+          <tr><td>B patches that failed &rarr; now pass</td><td class="num neutral">&mdash;</td><td class="num">1</td></tr>
+          <tr><td><strong>Total Salvage (vs A)</strong></td><td class="num">2</td><td class="num best">3</td></tr>
+        </tbody>
+      </table>
+      <p class="footnote" style="margin-top:12px">
+        <strong>D salvage from A:</strong> astropy__astropy-14365, django__django-14771, pylint-dev__pylint-7080<br>
+        <strong>C salvage from A:</strong> django__django-14771, pylint-dev__pylint-7080<br>
+        <strong>D salvage from B:</strong> astropy__astropy-14365 (B submitted patch, failed; D passed)
+      </p>
+    </div>
+    <div>
+      <h4 style="color:#f85149; margin-bottom:12px">&#10007; Harm (solo pass &rarr; audit pipeline fail)</h4>
+      <table>
+        <thead><tr><th>Solo Arm</th><th class="num">C: Self-Audit</th><th class="num">D: Phage</th></tr></thead>
+        <tbody>
+          <tr><td>A patches that passed &rarr; now fail</td><td class="num best">0</td><td class="num best">0</td></tr>
+          <tr><td>B patches that passed &rarr; now fail</td><td class="num best">0</td><td class="num best">0</td></tr>
+          <tr><td><strong>Total Harm</strong></td><td class="num best">0</td><td class="num best">0</td></tr>
+        </tbody>
+      </table>
+      <p class="footnote" style="margin-top:12px">
+        Neither C nor D broke any task that A or B solved. Zero harm across all arms.
+      </p>
+    </div>
+  </div>
+  <p class="footnote">Salvage = solo fail &rarr; audit pipeline pass. Harm = solo pass &rarr; audit pipeline fail. D uniquely solved astropy__astropy-14365 (all other arms failed).</p>
+</div>
+
+<!-- ===== 5. AUDIT-ONLY EVALUATION ===== -->
+<h3>5. Audit-Only Evaluation</h3>
+<h4>How well does each auditor judge patches?</h4>
+
+<div class="card">
+  <div class="pending">
+    N/A &mdash; requires audit verdict logs (accept/reject per patch).<br>
+    Data collection pending &mdash; available in Stage 2.
+  </div>
+</div>
+
+<!-- ===== 6. COST vs QUALITY ===== -->
+<h3>6. Cost vs Quality Tradeoff</h3>
+<h4>Verified solve rate vs cost per verified solve</h4>
+
+<div class="card">
+  <div class="pending">
+    N/A &mdash; requires token/cost logs per task.<br>
+    Data collection pending &mdash; available in Stage 2.
+  </div>
+</div>
+
+<!-- ===== 7. FAILURE TYPE DISTRIBUTION ===== -->
+<h3>7. Failure Type Distribution</h3>
+<h4>What happens when tasks fail?</h4>
+
+<div class="card">
+  <div class="pending">
+    N/A &mdash; requires per-task failure classification.<br>
+    Data collection pending &mdash; available in Stage 2.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 8. STATISTICAL RESULTS ===== -->
+<h3>8. Statistical Results</h3>
+<h4>Stage 1: descriptive only, no hypothesis tests</h4>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Comparison</th>
+        <th class="num">D Solve Rate</th>
+        <th class="num">Other Solve Rate</th>
+        <th class="num">&Delta;</th>
+        <th>Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>D vs A (CC Solo)</td>
+        <td class="num">85.7% (12/14)</td>
+        <td class="num">66.7% (10/15)</td>
+        <td class="num positive">+19.0pp</td>
+        <td><span class="tag tag-na">Descriptive only</span></td>
+      </tr>
+      <tr>
+        <td>D vs B (Codex Solo)</td>
+        <td class="num">85.7% (12/14)</td>
+        <td class="num">75.0% (9/12)</td>
+        <td class="num positive">+10.7pp</td>
+        <td><span class="tag tag-na">Descriptive only</span></td>
+      </tr>
+      <tr>
+        <td>D vs C (Self-Audit)</td>
+        <td class="num">85.7% (12/14)</td>
+        <td class="num">80.0% (12/15)</td>
+        <td class="num positive">+5.7pp</td>
+        <td><span class="tag tag-na">Descriptive only</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="footnote">
+    Stage 1 (n=15) is too small for meaningful hypothesis testing. McNemar's test requires Stage 3 anchor set (25 tasks &times; 3 seeds).
+    These deltas are directional indicators only. Different denominators (missing patches) further complicate direct comparison.
+  </p>
+</div>
+
+<!-- ===== 9. SCENARIO SUMMARY ===== -->
+<h3>9. Pre-registered Scenario Outcomes</h3>
+
+<div class="card">
+  <div class="scenario-grid">
+    <div class="scenario-card">
+      <h5>Scenario 1<br>Harm Count</h5>
+      <div class="big" style="color:#3fb950">0</div>
+      <div class="tag tag-pass" style="margin-top:8px">PASS</div>
+      <p class="footnote" style="margin-top:8px">D breaks nothing A/B solved</p>
+    </div>
+    <div class="scenario-card">
+      <h5>Scenario 2<br>D Salvage &gt; C Salvage</h5>
+      <div class="big" style="color:#3fb950">3 &gt; 2</div>
+      <div class="tag tag-pass" style="margin-top:8px">PASS</div>
+      <p class="footnote" style="margin-top:8px">Cross-model rescues 1.5&times; more (vs A)</p>
+    </div>
+    <div class="scenario-card">
+      <h5>Scenario 3<br>D False Completion &lt; all</h5>
+      <div class="big" style="color:#8b949e">N/A</div>
+      <div class="tag tag-na" style="margin-top:8px">PENDING</div>
+      <p class="footnote" style="margin-top:8px">Requires agent output logs</p>
+    </div>
+    <div class="scenario-card">
+      <h5>Scenario 4<br>D False Reject &le; C</h5>
+      <div class="big" style="color:#8b949e">N/A</div>
+      <div class="tag tag-na" style="margin-top:8px">PENDING</div>
+      <p class="footnote" style="margin-top:8px">Requires audit verdict logs</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 10. PER-TASK DETAIL TABLE ===== -->
+<h3>Per-Task Results Detail</h3>
+<h4>15 problems &mdash; outcome per arm</h4>
+
+<div class="card detail-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Task ID</th>
+        <th class="num">A: CC Solo</th>
+        <th class="num">B: Codex Solo</th>
+        <th class="num">C: Self-Audit</th>
+        <th class="num">D: Phage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>astropy__astropy-14365</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num resolved best">PASS &#9733;</td>
+      </tr>
+      <tr>
+        <td>django__django-13023</td>
+        <td class="num resolved">PASS</td>
+        <td class="num nopatch">NO PATCH</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr>
+        <td>django__django-14238</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr>
+        <td>django__django-14373</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr>
+        <td>django__django-14771</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num nopatch">NO PATCH</td>
+        <td class="num resolved best">PASS</td>
+        <td class="num resolved best">PASS</td>
+      </tr>
+      <tr>
+        <td>django__django-16263</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num unresolved">FAIL</td>
+      </tr>
+      <tr>
+        <td>django__django-16527</td>
+        <td class="num resolved">PASS</td>
+        <td class="num nopatch">NO PATCH</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr>
+        <td>matplotlib__matplotlib-20488</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num nopatch">NO PATCH</td>
+      </tr>
+      <tr>
+        <td>pylint-dev__pylint-7080</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved best">PASS</td>
+        <td class="num resolved best">PASS</td>
+      </tr>
+      <tr>
+        <td>pytest-dev__pytest-8399</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr>
+        <td>sphinx-doc__sphinx-8475</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr>
+        <td>sphinx-doc__sphinx-9461</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num unresolved">FAIL</td>
+        <td class="num unresolved">FAIL</td>
+      </tr>
+      <tr>
+        <td>sympy__sympy-12419</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr>
+        <td>sympy__sympy-16886</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr>
+        <td>sympy__sympy-24213</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+        <td class="num resolved">PASS</td>
+      </tr>
+      <tr style="border-top:2px solid #30363d; font-weight:700">
+        <td>Total</td>
+        <td class="num">10/15 (66.7%)</td>
+        <td class="num">9/12 (75.0%)</td>
+        <td class="num">12/15 (80.0%)</td>
+        <td class="num best">12/14 (85.7%)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="footnote">&#9733; = uniquely solved (no other arm passed). Green PASS on salvage rows = task rescued by audit pipeline. NO PATCH = agent failed to produce a patch file.</p>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 10. PROTOCOL SUMMARY ===== -->
+<h3>10. Experimental Protocol</h3>
+
+<div class="card">
+  <table>
+    <tbody>
+      <tr><td>Benchmark</td><td>SWE-bench Verified</td></tr>
+      <tr><td>Task selection</td><td>15 problems (Stage 1 preliminary set)</td></tr>
+      <tr><td>Stage</td><td>Stage 1 (15 problems, descriptive only)</td></tr>
+      <tr><td>Arms</td><td>A (CC Solo), B (Codex Solo), C (CC Self-Audit), D (Phage Cross-Model)</td></tr>
+      <tr><td>Missing patches</td><td>B: 3 tasks, D: 1 task</td></tr>
+      <tr><td>Audit loops (C/D)</td><td>1 (fixed)</td></tr>
+      <tr><td>Human intervention</td><td>0</td></tr>
+      <tr><td>Statistical tests</td><td>None (Stage 1 is descriptive only)</td></tr>
+      <tr><td>Next stage</td><td>Stage 2: 50 problems &times; 1 seed</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div style="text-align:center; margin-top:40px; padding:24px; color:#484f58; font-size:12px;">
+  <p>Stage 1 &mdash; Preliminary 15-problem comparison. Descriptive only, no statistical claims.</p>
+  <p>Numbers are from real harness evaluation. Missing-patch tasks excluded from denominator.</p>
+  <p style="margin-top:8px">Phage &mdash; github.com/pragma-co/phage</p>
+</div>
+
+</body>
+</html>

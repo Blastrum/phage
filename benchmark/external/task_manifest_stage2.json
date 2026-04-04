@@ -3,21 +3,6 @@
   "stage": 2,
   "max_per_repo": 0.4,
   "tasks": [
-    "django__django-16263",
-    "sphinx-doc__sphinx-9461",
-    "sympy__sympy-16886",
-    "sympy__sympy-12419",
-    "sphinx-doc__sphinx-8475",
-    "django__django-14373",
-    "sympy__sympy-24213",
-    "django__django-14771",
-    "astropy__astropy-14365",
-    "django__django-14238",
-    "pytest-dev__pytest-8399",
-    "pylint-dev__pylint-7080",
-    "django__django-13023",
-    "matplotlib__matplotlib-20488",
-    "django__django-16527",
     "django__django-12125",
     "sympy__sympy-16450",
     "sympy__sympy-13877",
@@ -54,5 +39,6 @@
     "sympy__sympy-13615",
     "sphinx-doc__sphinx-7889"
   ],
-  "count": 50
+  "count": 35,
+  "note": "Stage 2 new tasks only (Stage 1 tasks excluded, will be merged)"
 }
