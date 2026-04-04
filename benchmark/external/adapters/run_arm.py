@@ -51,7 +51,6 @@ SYSTEM_PREFIXES = {
     ),
     "d": None,  # Phage uses its own pipeline
 }
-}
 
 TASK_TEMPLATE = """{system_prefix}
 
