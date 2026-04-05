@@ -352,6 +352,19 @@ def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
         return {"output": step1.get("output", ""), "stderr": step1.get("stderr", ""),
                 "exit_code": step1.get("exit_code", -1), "wall_clock_sec": elapsed}
 
+    # Audit skip: if Step 1 already passes all tests, skip audit+repair
+    step1_test = run_tests(instance, repo_dir)
+    if step1_test["exit_code"] == 0:
+        print(f"  [arm_d] Step 1 tests PASS — skipping audit+repair (saved "
+              f"{effective_timeout - int(time.time() - total_start)}s)",
+              file=sys.stderr)
+        elapsed = time.time() - total_start
+        return {"output": step1.get("output", "") + "\n[AUDIT: SKIPPED — tests pass]",
+                "stderr": step1.get("stderr", ""),
+                "exit_code": 0, "wall_clock_sec": elapsed}
+
+    print(f"  [arm_d] Step 1 tests FAIL — proceeding to audit", file=sys.stderr)
+
     # Step 2: Codex audits the diff (15% of effective budget, max 300s)
     remaining = effective_timeout - (time.time() - total_start)
     if remaining < 60:
