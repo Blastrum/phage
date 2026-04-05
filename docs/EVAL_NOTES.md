@@ -1,5 +1,11 @@
 # Evaluation Notes
 
+## Stage 1 benchmark feedback
+
+For the current Phage Stage 1 benchmark interpretation and next actions, see:
+
+- `docs/PHAGE_STAGE1_FEEDBACK_20260404.md`
+
 ## Cross-Project Relay: Limitation Disclosure
 
 The Cross-Project Relay test uses a holdout task (Task 7: CSV Import
