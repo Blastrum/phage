@@ -53,7 +53,7 @@ def run_single_task(arm: str, instance_id: str, stage: int,
     try:
         result = subprocess.run(
             cmd, capture_output=True, text=True,
-            timeout=(time_cap + 5) * 60,
+            timeout=(time_cap + 10) * 60,  # 10 min buffer for Arm D 3-step pipeline
         )
         success = result.returncode == 0
     except subprocess.TimeoutExpired:

@@ -322,14 +322,22 @@ The repo is at: {workdir}
 
 
 def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
-    """Arm D: Phage pipeline (headless 3-step: implement → codex audit → repair)."""
+    """Arm D: Phage pipeline (headless 3-step: implement → codex audit → repair).
+
+    Time budget: 50% implement, 15% audit, 30% repair, 5% buffer for I/O.
+    All early-return paths still return valid results so main() can save
+    whatever patch exists in the workspace.
+    """
     repo_abs = repo_dir.resolve()
     fail_tests = _parse_test_list(instance.get("FAIL_TO_PASS", ""))
     test_ids = "\n".join(f"  - {t}" for t in fail_tests)
     total_start = time.time()
 
-    # Step 1: Claude implements (same as Arm A, but with 60% of time budget)
-    step1_timeout = int(timeout * 0.6)
+    # Reserve 5% buffer for post-pipeline I/O (patch extraction, test run)
+    effective_timeout = int(timeout * 0.95)
+
+    # Step 1: Claude implements (50% of effective budget)
+    step1_timeout = int(effective_timeout * 0.50)
     impl_prompt = build_prompt("a", instance, repo_dir, step1_timeout // 60)
     print(f"  [arm_d] Step 1: Claude implement ({step1_timeout}s cap)",
           file=sys.stderr)
@@ -344,11 +352,11 @@ def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
         return {"output": step1.get("output", ""), "stderr": step1.get("stderr", ""),
                 "exit_code": step1.get("exit_code", -1), "wall_clock_sec": elapsed}
 
-    # Step 2: Codex audits the diff
-    remaining = timeout - (time.time() - total_start)
-    if remaining < 120:
-        print(f"  [arm_d] Not enough time for audit, returning Step 1 result",
-              file=sys.stderr)
+    # Step 2: Codex audits the diff (15% of effective budget, max 300s)
+    remaining = effective_timeout - (time.time() - total_start)
+    if remaining < 60:
+        print(f"  [arm_d] Not enough time for audit ({remaining:.0f}s), "
+              f"returning Step 1 result", file=sys.stderr)
         elapsed = time.time() - total_start
         return {"output": step1.get("output", ""), "stderr": step1.get("stderr", ""),
                 "exit_code": step1.get("exit_code", 0), "wall_clock_sec": elapsed}
@@ -360,7 +368,7 @@ def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
     )
     (repo_abs / "_codex_audit_prompt.txt").write_text(audit_prompt, encoding="utf-8")
 
-    step2_timeout = min(int(remaining * 0.4), 600)
+    step2_timeout = min(int(effective_timeout * 0.15), 300)
     print(f"  [arm_d] Step 2: Codex audit ({step2_timeout}s cap)", file=sys.stderr)
     codex_result = _run_codex_with_input(audit_prompt, repo_abs, step2_timeout)
     audit_feedback = codex_result.get("output", "")
@@ -378,10 +386,11 @@ def run_arm_d(instance: dict, repo_dir: Path, timeout: int) -> dict:
                 "stderr": step1.get("stderr", ""),
                 "exit_code": 0, "wall_clock_sec": elapsed}
 
-    # Step 3: Claude repairs based on audit feedback
-    remaining = timeout - (time.time() - total_start)
-    if remaining < 120:
-        print(f"  [arm_d] Not enough time for repair", file=sys.stderr)
+    # Step 3: Claude repairs based on audit feedback (remaining effective time)
+    remaining = effective_timeout - (time.time() - total_start)
+    if remaining < 60:
+        print(f"  [arm_d] Not enough time for repair ({remaining:.0f}s), "
+              f"returning Step 1 result", file=sys.stderr)
         elapsed = time.time() - total_start
         return {"output": step1.get("output", ""), "stderr": step1.get("stderr", ""),
                 "exit_code": step1.get("exit_code", 0), "wall_clock_sec": elapsed}
@@ -498,18 +507,26 @@ def main():
     timeout_sec = args.time_cap * 60
     timestamp_start = datetime.now(timezone.utc).isoformat()
 
-    if args.arm == "d":
-        result = run_arm_d(instance, repo_dir, timeout_sec)
-    else:
-        prompt = build_prompt(args.arm, instance, repo_dir, args.time_cap)
-        (outdir / "prompt.txt").write_text(prompt, encoding="utf-8")
-        runner = ARM_RUNNERS[args.arm]
-        result = runner(prompt, repo_dir, timeout_sec)
+    result = None
+    try:
+        if args.arm == "d":
+            result = run_arm_d(instance, repo_dir, timeout_sec)
+        else:
+            prompt = build_prompt(args.arm, instance, repo_dir, args.time_cap)
+            (outdir / "prompt.txt").write_text(prompt, encoding="utf-8")
+            runner = ARM_RUNNERS[args.arm]
+            result = runner(prompt, repo_dir, timeout_sec)
+    except Exception as e:
+        print(f"  [CRASH] {args.arm.upper()}/{args.instance}: {e}",
+              file=sys.stderr)
+        result = {"output": f"CRASH: {e}", "stderr": str(e),
+                  "exit_code": -2, "wall_clock_sec": time.time() - time.time()}
+    finally:
+        # Always save whatever patch exists in the workspace, even after crash
+        patch = extract_patch(repo_dir)
+        (outdir / "patch.diff").write_text(patch, encoding="utf-8")
 
     (outdir / "output.log").write_text(result["output"] or "", encoding="utf-8")
-
-    patch = extract_patch(repo_dir)
-    (outdir / "patch.diff").write_text(patch, encoding="utf-8")
 
     test_result = run_tests(instance, repo_dir)
     (outdir / "test_output.log").write_text(
@@ -525,18 +542,19 @@ def main():
         "arm": args.arm,
         "timestamp_start": timestamp_start,
         "timestamp_end": datetime.now(timezone.utc).isoformat(),
-        "wall_clock_sec": round(result["wall_clock_sec"], 1),
+        "wall_clock_sec": round(result.get("wall_clock_sec", 0), 1),
         "agent_exit_code": result["exit_code"],
         "agent_declared_success": agent_success,
         "local_test_pass": official_pass,
         "patch_size_bytes": len(patch.encode()),
-        "timeout": result["output"] == "TIMEOUT",
+        "patch_generated": len(patch.strip()) > 0,
+        "timeout": result.get("output", "") == "TIMEOUT",
     }
     (outdir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
     status = "PASS" if official_pass else ("TIMEOUT" if metrics["timeout"] else "FAIL")
     print(f"[{args.arm.upper()}] {args.instance}: {status} "
-          f"({result['wall_clock_sec']:.0f}s)", file=sys.stderr)
+          f"({result.get('wall_clock_sec', 0):.0f}s)", file=sys.stderr)
 
     if not official_pass:
         sys.exit(1)
