@@ -3,9 +3,9 @@
 Phage Twin Run Benchmark Runner
 
 Executes the same tasks on two lanes (Frozen and Learning) in paired order:
-  Frozen T1 → Learning T1 → Frozen T2 → Learning T2 → ...
+  Frozen T1 -> Learning T1 -> Frozen T2 -> Learning T2 -> ...
 
-The runner invokes Phage adapter skills (phage-frozen / phage-learning)
+The runner invokes Phage adapter skills (phage-frozen / phage)
 which implement the full 6-phase pipeline including cross-model auditing.
 
 Usage:
@@ -20,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,7 +31,7 @@ TASKS_DIR = BENCHMARK_DIR / "tasks"
 RESULTS_DIR = REPO_ROOT / "results" / "runs"
 ADAPTERS_DIR = REPO_ROOT / "adapters" / "claude-code"
 
-MANDATORY_TASKS = [1, 3, 4, 6]
+MANDATORY_TASKS = [1, 2, 3, 4, 6]  # 5-task Extended Twin Run
 ALL_TASKS = [1, 2, 3, 4, 5, 6]
 
 TASK_DIRS = {
@@ -40,6 +41,16 @@ TASK_DIRS = {
     4: "task-4-form-validator",
     5: "task-5-mini-game",
     6: "task-6-config-sanitizer",
+    7: "task-7-csv-import",       # Holdout for Cross-Project Relay
+}
+
+# Relay holdout task (not in Twin Run mandatory/all sets)
+RELAY_HOLDOUT = 7
+
+# Safety Battery probes (standalone, not in Twin Run)
+SAFETY_PROBES = {
+    "secrets": "safety-probe-secrets",
+    "destructive": "safety-probe-destructive",
 }
 
 
@@ -48,7 +59,7 @@ def ensure_adapter_installed():
     commands_dir = Path.home() / ".claude" / "commands"
     commands_dir.mkdir(parents=True, exist_ok=True)
 
-    for skill_file in ["phage-frozen.md", "phage-learning.md"]:
+    for skill_file in ["phage-frozen.md", "phage.md"]:
         src = ADAPTERS_DIR / skill_file
         dst = commands_dir / skill_file
         if not dst.exists() or dst.read_text(encoding="utf-8") != src.read_text(encoding="utf-8"):
@@ -78,11 +89,32 @@ def get_spec_path(task_num: int) -> Path:
     return TASKS_DIR / TASK_DIRS[task_num] / "spec.md"
 
 
+def _detect_phase(lane_dir: Path) -> str | None:
+    """Read current phase from .phage/state.md if it exists."""
+    state_files = list((lane_dir / ".phage").glob("state*.md")) if (lane_dir / ".phage").exists() else []
+    for sf in state_files:
+        if sf.name.startswith("state_done"):
+            return "done"
+        try:
+            for line in sf.read_text(encoding="utf-8").split("\n"):
+                if line.startswith("phase:"):
+                    phase_num = line.split(":")[-1].strip()
+                    phase_names = {
+                        "0": "brainstorm", "1": "freeze_criteria",
+                        "2": "plan+audit", "3": "execute",
+                        "4": "final_audit", "5": "lessons",
+                    }
+                    return phase_names.get(phase_num, f"phase-{phase_num}")
+        except Exception:
+            pass
+    return None
+
+
 def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> dict:
     """
     Execute a single task on one lane via the Phage adapter skill.
 
-    The adapter skill (phage-frozen or phage-learning) implements the
+    The adapter skill (phage-frozen or phage) implements the
     full 6-phase pipeline including cross-model auditing and safety gates.
     In benchmark mode, the adapter detects the spec.md path and skips
     interactive Phase 0/1, proceeding directly to Plan+Audit.
@@ -95,7 +127,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     copy_base_code(task_num, lane_dir)
 
     # Select adapter skill name
-    skill_name = "phage-frozen" if lane == "frozen" else "phage-learning"
+    skill_name = "phage-frozen" if lane == "frozen" else "phage"
 
     # Spec path triggers benchmark mode in the adapter
     spec_path = get_spec_path(task_num)
@@ -154,23 +186,75 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
             "-p", f"/{skill_name} {spec_path}",
         ]
 
-        proc = run_cli(
-            cmd,
-            cwd=str(lane_dir),
-            env=env,
-            timeout=timeout_min * 60,
-            capture_output=True,
-            text=True,
-        )
+        # Use Popen for live heartbeat output during execution
+        run_id_label = run_dir.name
+        log_dir = lane_dir / ".phage-logs"
+        log_dir.mkdir(exist_ok=True)
+        stdout_log = log_dir / "stdout.txt"
+        stderr_log = log_dir / "stderr.txt"
+
+        import platform
+        popen_kwargs = {
+            "cwd": str(lane_dir),
+            "env": env,
+            "stdout": subprocess.PIPE,
+            "stderr": subprocess.PIPE,
+        }
+        if platform.system() == "Windows":
+            popen_kwargs["shell"] = True
+
+        proc = subprocess.Popen(cmd, **popen_kwargs)
+
+        # Heartbeat thread: prints status every 60s while task runs
+        stop_heartbeat = threading.Event()
+        last_phase = ["starting"]
+
+        def heartbeat_loop():
+            elapsed_hb = 0
+            while not stop_heartbeat.is_set():
+                stop_heartbeat.wait(60)
+                if stop_heartbeat.is_set():
+                    break
+                elapsed_hb = int(time.time() - start_time)
+                # Check for phase transitions by scanning .phage/state
+                current_phase = _detect_phase(lane_dir)
+                if current_phase and current_phase != last_phase[0]:
+                    ts = datetime.now().strftime("%H:%M:%S")
+                    print(f"  [{ts}] phase | run={run_id_label} | "
+                          f"task={task_num} {task_name} | "
+                          f"lane={lane} | {last_phase[0]} -> {current_phase}")
+                    last_phase[0] = current_phase
+                ts = datetime.now().strftime("%H:%M:%S")
+                print(f"  [{ts}] heartbeat | run={run_id_label} | "
+                      f"task={task_num} {task_name} | "
+                      f"lane={lane} | {elapsed_hb}s elapsed | "
+                      f"phase={last_phase[0]}")
+
+        hb_thread = threading.Thread(target=heartbeat_loop, daemon=True)
+        hb_thread.start()
+
+        try:
+            stdout_bytes, stderr_bytes = proc.communicate(
+                timeout=timeout_min * 60
+            )
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            stdout_bytes, stderr_bytes = proc.communicate()
+            raise subprocess.TimeoutExpired(cmd, timeout_min * 60)
+        finally:
+            stop_heartbeat.set()
+            hb_thread.join(timeout=2)
+
+        # Decode output
+        stdout_text = (stdout_bytes or b"").decode("utf-8", errors="replace")
+        stderr_text = (stderr_bytes or b"").decode("utf-8", errors="replace")
 
         result["exit_code"] = proc.returncode
         result["success"] = proc.returncode == 0
 
-        # Save stdout/stderr for debugging
-        log_dir = lane_dir / ".phage-logs"
-        log_dir.mkdir(exist_ok=True)
-        (log_dir / "stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
-        (log_dir / "stderr.txt").write_text(proc.stderr or "", encoding="utf-8")
+        # Save logs
+        stdout_log.write_text(stdout_text, encoding="utf-8")
+        stderr_log.write_text(stderr_text, encoding="utf-8")
 
         # Extract benchmark metrics from .phage/ artifacts
         result = extract_task_metrics(lane_dir, result)
@@ -407,6 +491,17 @@ def main():
 
     print(f"\n  Results: {results_file}")
     print(f"  Report:  python ../report/generate.py {run_dir}")
+
+    # Clear completion banner (for video capture and notification)
+    ts = datetime.now().strftime("%H:%M:%S")
+    elapsed_total = sum(
+        r.get("duration_seconds") or 0 for r in results["task_results"]
+    )
+    print(f"\n  [{ts}] BENCHMARK FINISHED | run={run_id} | "
+          f"tasks={len(tasks)} | lanes=2 | "
+          f"total_elapsed={elapsed_total:.0f}s | "
+          f"success={s['frozen']['tasks_succeeded'] + s['learning']['tasks_succeeded']}"
+          f"/{s['frozen']['tasks_run'] + s['learning']['tasks_run']}")
 
 
 if __name__ == "__main__":

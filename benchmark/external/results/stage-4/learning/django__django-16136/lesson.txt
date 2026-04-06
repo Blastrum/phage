@@ -1,0 +1,3 @@
+Category: logic/missing-branch
+What happened: `http_method_not_allowed` in Django's `View` class always returned a synchronous `HttpResponseNotAllowed`, even when the view was async (`view_is_async=True`), causing type mismatch since async views expect coroutines.
+Lesson: When adding async support to a class, audit ALL methods that return responses — not just the main dispatch path — and ensure each returns a coroutine when `view_is_async` is True.

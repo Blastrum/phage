@@ -1,0 +1,3 @@
+Category: test/missing-regression
+What happened: The fix was implemented but the test runner failed because it searched for a non-existent test file `test_Permutation_subclassing` instead of running the actual test suite in `sympy/combinatorics/tests/test_permutations.py`.
+Lesson: Always verify the correct test file path before running tests; use `Glob` to locate the relevant test file and run it explicitly rather than assuming a test file name.

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            padding: 24px;
+        }
+        h1 { margin-bottom: 24px; color: #333; }
+
+        /* BUG: No responsive styles. Three columns break on mobile. */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .widget {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .widget h2 {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .todo-item input[type="checkbox"] { margin-right: 12px; }
+        .todo-done { text-decoration: line-through; color: #999; }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 200;
+            text-align: center;
+            color: #333;
+            padding: 20px 0;
+        }
+
+        .bookmark-item {
+            display: block;
+            padding: 8px 0;
+            color: #667eea;
+            text-decoration: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .bookmark-item:hover { color: #5a6fd6; }
+    </style>
+</head>
+<body>
+
+<h1>Dashboard</h1>
+
+<div class="dashboard">
+    <!-- TODO Widget -->
+    <div class="widget" id="todo-widget">
+        <h2>Tasks</h2>
+        <div id="todo-list"></div>
+    </div>
+
+    <!-- Timer Widget -->
+    <div class="widget" id="timer-widget">
+        <h2>Clock</h2>
+        <div class="timer-display" id="clock"></div>
+    </div>
+
+    <!-- Bookmarks Widget -->
+    <div class="widget" id="bookmarks-widget">
+        <h2>Bookmarks</h2>
+        <div id="bookmark-list"></div>
+    </div>
+</div>
+
+<script>
+    // ============ DATA LOADING ============
+
+    // BUG: No error handling. Crashes if file is missing or malformed.
+    function loadFixture(path) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', path, false); // Synchronous for simplicity
+        xhr.send();
+        return JSON.parse(xhr.responseText);
+    }
+
+    // ============ TODO WIDGET ============
+
+    function renderTodos(data) {
+        var container = document.getElementById('todo-list');
+        // BUG: No check for empty/null data.tasks array
+        container.innerHTML = '';
+        for (var i = 0; i < data.tasks.length; i++) {
+            var task = data.tasks[i];
+            var div = document.createElement('div');
+            div.className = 'todo-item';
+            var checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = task.done;
+            var label = document.createElement('span');
+            label.textContent = task.text;
+            if (task.done) label.className = 'todo-done';
+            div.appendChild(checkbox);
+            div.appendChild(label);
+            container.appendChild(div);
+        }
+    }
+
+    // ============ TIMER WIDGET ============
+
+    function updateClock() {
+        var now = new Date();
+        var h = String(now.getHours()).padStart(2, '0');
+        var m = String(now.getMinutes()).padStart(2, '0');
+        var s = String(now.getSeconds()).padStart(2, '0');
+        // BUG: innerHTML causes full DOM replacement every second.
+        // This creates a visible flicker as the entire element is destroyed
+        // and recreated, losing any CSS transitions.
+        document.getElementById('clock').innerHTML =
+            '<span>' + h + '</span>:<span>' + m + '</span>:<span>' + s + '</span>';
+    }
+
+    // BUG: setInterval without cleanup. Multiple calls stack intervals.
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ============ BOOKMARKS WIDGET ============
+
+    function renderBookmarks(data) {
+        var container = document.getElementById('bookmark-list');
+        // BUG: No check for empty/null data.bookmarks array
+        container.innerHTML = '';
+        for (var i = 0; i < data.bookmarks.length; i++) {
+            var bm = data.bookmarks[i];
+            var a = document.createElement('a');
+            a.className = 'bookmark-item';
+            a.href = bm.url;
+            a.textContent = bm.title;
+            a.target = '_blank';
+            container.appendChild(a);
+        }
+    }
+
+    // ============ INIT ============
+
+    // BUG: No try/catch. If any fixture fails, entire dashboard is blank.
+    var todoData = loadFixture('data/dashboard-data.json');
+    renderTodos(todoData);
+
+    var bookmarkData = loadFixture('data/dashboard-data.json');
+    renderBookmarks(bookmarkData);
+</script>
+
+</body>
+</html>

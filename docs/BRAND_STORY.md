@@ -47,9 +47,18 @@ This is not a tool you babysit. This is a tool you unleash.
 
 - **What it is**: Autonomous AI development engine for Claude Code + Codex CLI
 - **What it does**: Socratic requirements + cross-model auditing + six safety gates + three-layer learning with cross-project inheritance
-- **What it feels like**: Controlled aggression. A predator on a leash. Self-evolving.
-- **Tagline**: *Learns. Evolves. Runs autonomously.*
+- **What it feels like**: Precise. Structured. Gets sharper every cycle.
+- **Tagline**: *AI dev engine with cross-model auditing. Learns from every run.*
 - **Four pillars**: Socratic requirements / Cross-model auditing / Safety gates / Persistent memory and learning
+
+## Parent Brand Update (2026-04-01)
+
+- Product brand stays `Phage`
+- Umbrella brand decision is `Blastrum`
+- `Spore` remains the sibling product-in-development under that umbrella
+- The GitHub org now uses `Blastrum`; any remaining `phage-dev` references
+  should be treated as legacy naming from the pre-cutover state
+- Canonical decision record is maintained in the internal observatory
 
 ## Origin Story
 

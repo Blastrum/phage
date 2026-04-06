@@ -1,0 +1,74 @@
+{
+  "generated": "2026-04-05T23:07:37.423322+00:00",
+  "groups": {
+    "pilot": {
+      "task_count": 3,
+      "frozen": {
+        "passes": [
+          1,
+          1,
+          1
+        ],
+        "cumulative_rate": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "total_pass": 3
+      },
+      "learning": {
+        "passes": [
+          1,
+          1,
+          1
+        ],
+        "cumulative_rate": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "total_pass": 3,
+        "lessons_accumulated": [
+          0,
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "aggregate": {
+    "frozen": {
+      "cumulative_pass": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "per_task_pass": [
+        1,
+        1,
+        1
+      ],
+      "total": 3
+    },
+    "learning": {
+      "cumulative_pass": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "per_task_pass": [
+        1,
+        1,
+        1
+      ],
+      "total": 3
+    },
+    "frozen_rate": 100.0,
+    "learning_rate": 100.0,
+    "delta_pp": 0.0
+  },
+  "run_start": "2026-04-05T22:53:43.095995+00:00",
+  "run_end": "2026-04-05T23:07:37.423384+00:00",
+  "time_cap_min": 30,
+  "mode": "pilot"
+}

@@ -1,0 +1,3 @@
+Category: test/missing-regression
+What happened: The diff and implementation look correct, but the test run output shows only matplotlib deprecation warnings with no clear pass/fail — the test infrastructure itself may have failed to run the relevant test file, or the result was not captured properly.
+Lesson: After applying a fix, explicitly verify the target test function ran and passed (e.g., `pytest -xvs test_pycode.py::test_PythonCodePrinter`); do not rely on ambiguous test runner output that lacks a clear PASSED/FAILED summary.

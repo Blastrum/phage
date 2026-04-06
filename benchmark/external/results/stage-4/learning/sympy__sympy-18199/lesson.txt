@@ -1,0 +1,3 @@
+Category: test/missing-edge-case
+What happened: The fix for `nthroot_mod` when `a % p == 0` was correctly implemented, but the test output shows only matplotlib deprecation warnings with no clear PASS/FAIL — the actual test failure reason is not visible in the truncated output, suggesting the test suite may have encountered an issue unrelated to the logic change.
+Lesson: When test output is truncated and shows only warnings, capture the full output to identify the actual failure; ensure the test runner command redirects stderr and stdout completely before concluding a logic fix is correct.

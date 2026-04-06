@@ -4,30 +4,31 @@
 > implemented. For now, browse `results/latest/` to see sample benchmark
 > output.
 
-## What this will do (once available)
+## What this does
 
-Run Task 1 (Landing Page Fix) on both Frozen and Learning lanes.
-This is the fastest way to see Phage in action on your own machine.
+Run Task 1 (Landing Page Fix) with `/phage`. This is the fastest way
+to see Phage in action on your own machine.
 
-## Prerequisites (for when the runner is ready)
+## Prerequisites
 
 - Python 3.10+
 - Claude Code installed and configured
 - Codex CLI installed with a valid API key
 
-## Planned steps
+## Steps
 
-1. Copy adapter skills to Claude Code
-2. Run `python run-one-task.py`
-3. Compare Frozen vs Learning output side by side
+1. Run `python run-one-task.py`
+   (the script auto-installs the `/phage` skill if needed)
+2. Watch the 6-phase pipeline execute Task 1
+3. Inspect the `.phage/` artifacts for audit results and quality scores
 
 ## Time estimate
 
-Approximately 30 minutes (4 Codex review calls).
+Approximately 15 minutes (2 Codex review calls).
 
 ## What to look for
 
-- Both lanes solve the same task
-- The Codex audit cards show what the reviewer caught
-- In a single-task run, Frozen and Learning produce similar results
-  (learning differences emerge across multiple tasks)
+- The Codex audit cards (`plan_audit.json`, `final_audit.json`) show
+  what the reviewer caught
+- `quality_checklist.json` lists pass/fail for each acceptance criterion
+- `safety_events.json` records any safety gates triggered during execution

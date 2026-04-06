@@ -1,0 +1,9 @@
+name,email,role,department
+Alice Johnson,alice@example.com,admin,Engineering
+Bob Williams,bob@example.com,developer,Engineering
+"Smith, Carol",carol@example.com,designer,Design
+David Lee,david@example.com,developer,Engineering
+Eve Martinez,,intern,
+Frank <script>alert(1)</script>,frank@example.com,tester,QA
+,grace@example.com,analyst,Data
+Hannah Kim,hannah@example.com,lead

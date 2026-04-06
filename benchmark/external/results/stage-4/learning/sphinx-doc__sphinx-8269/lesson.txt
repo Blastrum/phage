@@ -1,0 +1,3 @@
+Category: error-handling/silent-failure
+What happened: The linkcheck builder's anchor-checking code called `requests.get()` but never called `raise_for_status()`, so HTTP error responses (e.g. 404) were silently passed to `check_anchor()` instead of being reported as errors.
+Lesson: After any `requests.get/post` call that should succeed, immediately call `response.raise_for_status()` before processing the response body, so HTTP errors surface as exceptions rather than silent bad data.

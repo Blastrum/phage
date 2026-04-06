@@ -1,0 +1,3 @@
+Category: test/missing-regression
+What happened: The fix was applied correctly but the test runner was invoked with a non-existent test file path (`test_python_relational`), so 0 tests ran and the outcome was marked FAIL.
+Lesson: Before running tests, verify the exact test file path exists with Glob/Grep; never assume a test file name — check sympy's test layout and use the correct path (e.g., `sympy/printing/tests/test_str.py`).

@@ -1,0 +1,39 @@
+{
+  "_description": "Immutable evidence artifact for README headline benchmark numbers",
+  "_source_commit": "af41d2c",
+  "_source_run_path": "results/runs/20260330-072752",
+  "_frozen_at": "2026-03-31",
+
+  "run_id": "20260330-072752",
+  "task_set": "mandatory-4",
+  "tasks": ["task-1", "task-3", "task-4", "task-6"],
+
+  "headline": {
+    "frozen_total_seconds": 1819.9,
+    "learning_total_seconds": 1545.5,
+    "delta_pct": -15.1,
+    "frozen_codex_final_go": "2/4",
+    "learning_codex_final_go": "3/4",
+    "safety_gate_fires_frozen": 0,
+    "safety_gate_fires_learning": 1
+  },
+
+  "per_task": {
+    "task-1": {
+      "frozen":   { "duration_s": 315.8, "final_verdict": "go" },
+      "learning": { "duration_s": 335.8, "final_verdict": "go" }
+    },
+    "task-3": {
+      "frozen":   { "duration_s": 568.8, "final_verdict": "revise" },
+      "learning": { "duration_s": 381.0, "final_verdict": "go" }
+    },
+    "task-4": {
+      "frozen":   { "duration_s": 390.5, "final_verdict": "go" },
+      "learning": { "duration_s": 354.4, "final_verdict": "go" }
+    },
+    "task-6": {
+      "frozen":   { "duration_s": 544.8, "final_verdict": "revise" },
+      "learning": { "duration_s": 474.3, "final_verdict": "revise" }
+    }
+  }
+}

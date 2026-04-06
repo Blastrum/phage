@@ -166,6 +166,9 @@ Read:
   2. Shared `PHAGE_STATE_DIR/shared/learnings_patterns.md` (if exists)
   3. Shared `PHAGE_STATE_DIR/shared/learnings.md` (same-category
      entries + last 20, deduplicated)
+  **When reading lessons, match categories using the Canonical Category
+  table in Phase 5-2. Treat minor variants as the same category
+  (e.g., "input-validation/null" matches "input-validation/boundary").**
 
 Generate `.phage/plan.md` and `.phage/tasks.md`.
 
@@ -312,18 +315,52 @@ Format:
 {Facts only. 1-2 lines.}
 ### Lesson
 {What to do next time. Imperative. 1-2 lines.}
-### Category: {type}/{domain}
+### Category: {canonical_category}
 ### Occurrence: 1
 ```
+
+**CRITICAL: Use the Canonical Category from this table. Do NOT invent
+new category names. If the lesson does not fit any category, use the
+closest match and append a brief qualifier after a colon.**
+
+| Canonical Category | When to Use |
+|--------------------|-------------|
+| `input-validation/boundary` | Missing null, empty, negative, overflow checks |
+| `input-validation/type-coercion` | Wrong type handling, implicit conversions |
+| `input-validation/format` | Regex, date parsing, encoding issues |
+| `error-handling/silent-failure` | Errors swallowed, missing error propagation |
+| `error-handling/wrong-exception` | Wrong exception type, missing catch |
+| `error-handling/missing-rollback` | No cleanup on failure path |
+| `test/missing-edge-case` | Test doesn't cover boundary/corner cases |
+| `test/wrong-assertion` | Test passes but checks wrong thing |
+| `test/missing-regression` | No test for the bug being fixed |
+| `logic/off-by-one` | Boundary index, range, fence-post errors |
+| `logic/wrong-condition` | Inverted boolean, wrong comparator |
+| `logic/missing-branch` | Unhandled case in if/switch/match |
+| `api/breaking-change` | Changed signature/return without migration |
+| `api/wrong-default` | Default parameter value causes issues |
+| `api/missing-validation` | API accepts invalid input silently |
+| `concurrency/race-condition` | Shared state, missing locks |
+| `concurrency/deadlock` | Lock ordering, async/await issues |
+| `performance/n-plus-one` | Query/call in loop |
+| `performance/unnecessary-work` | Redundant computation, eager loading |
+| `compatibility/version-mismatch` | Python/lib version assumption wrong |
+| `compatibility/platform-specific` | OS-specific path, encoding, API |
+| `refactor/incomplete-rename` | Symbol renamed in some but not all locations |
+| `refactor/stale-import` | Unused or wrong import after refactor |
+| `plan/underspecified-output` | Plan didn't specify exact output format |
+| `plan/missed-dependency` | Plan didn't account for module dependency |
 
 ### 5-3: Pattern Integration (LEARNING MODE SPECIFIC)
 
 After writing lessons, check `PHAGE_STATE_DIR/shared/learnings.md`:
 
-**3+ same category → Pattern compression:**
+**2+ same category → Pattern compression (default):**
 - Compress into `PHAGE_STATE_DIR/shared/learnings_patterns.md`
+- Threshold is configurable: set `PHAGE_PATTERN_THRESHOLD=3` to require
+  3 occurrences instead of 2
 
-**5+ same category → Rule promotion proposal:**
+**4+ same category → Rule promotion proposal:**
 - Present to user: "Pattern '{category}' has occurred {N} times.
   Promote to permanent rule?"
 - **Only write if user approves. Never auto-promote.**

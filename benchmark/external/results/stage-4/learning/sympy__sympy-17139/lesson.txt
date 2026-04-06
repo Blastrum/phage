@@ -1,0 +1,3 @@
+Category: test/missing-edge-case
+What happened: The fix correctly guards against complex exponents in `_TR56` by checking `rv.exp.is_real is False`, and tests were added. However, the test output shows only matplotlib deprecation warnings with no clear PASS/FAIL verdict, suggesting the test runner may not have completed or the output was truncated before showing results.
+Lesson: After applying a fix, always capture the full test output including the final summary line (PASSED/FAILED/ERROR counts); if output is truncated, re-run with `-x` flag and verify the specific test function by name before declaring success.

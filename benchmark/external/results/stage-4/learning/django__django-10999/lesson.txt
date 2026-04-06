@@ -1,0 +1,3 @@
+Category: input-validation/format
+What happened: The lookahead `(?=\d+:\d+)` in the duration regex didn't account for negative signs (`-`) before digits, causing negative hour/minute values to fail parsing.
+Lesson: When writing lookahead assertions in duration/time regexes, always include optional `-?` before digit patterns to handle negative components consistently.

@@ -1,0 +1,64 @@
+{
+  "seed": 20260405,
+  "stage": 4,
+  "description": "Learning accumulation benchmark \u2014 3 groups \u00d7 5 tasks",
+  "groups": {
+    "django": {
+      "repo": "django/django",
+      "tasks": [
+        "django__django-16136",
+        "django__django-11400",
+        "django__django-15851",
+        "django__django-11119",
+        "django__django-11066"
+      ],
+      "count": 5
+    },
+    "sympy": {
+      "repo": "sympy/sympy",
+      "tasks": [
+        "sympy__sympy-12489",
+        "sympy__sympy-22914",
+        "sympy__sympy-14531",
+        "sympy__sympy-18199",
+        "sympy__sympy-17139"
+      ],
+      "count": 5
+    },
+    "sphinx": {
+      "repo": "sphinx-doc/sphinx",
+      "tasks": [
+        "sphinx-doc__sphinx-7590",
+        "sphinx-doc__sphinx-8269",
+        "sphinx-doc__sphinx-8035",
+        "sphinx-doc__sphinx-10323",
+        "sphinx-doc__sphinx-8638"
+      ],
+      "count": 5
+    }
+  },
+  "pilot": [
+    "django__django-16136",
+    "sympy__sympy-12489",
+    "sphinx-doc__sphinx-7590"
+  ],
+  "all_tasks": [
+    "django__django-16136",
+    "django__django-11400",
+    "django__django-15851",
+    "django__django-11119",
+    "django__django-11066",
+    "sympy__sympy-12489",
+    "sympy__sympy-22914",
+    "sympy__sympy-14531",
+    "sympy__sympy-18199",
+    "sympy__sympy-17139",
+    "sphinx-doc__sphinx-7590",
+    "sphinx-doc__sphinx-8269",
+    "sphinx-doc__sphinx-8035",
+    "sphinx-doc__sphinx-10323",
+    "sphinx-doc__sphinx-8638"
+  ],
+  "total_tasks": 15,
+  "pilot_count": 3
+}

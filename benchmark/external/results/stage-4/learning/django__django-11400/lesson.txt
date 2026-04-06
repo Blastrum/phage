@@ -1,0 +1,3 @@
+Category: test/missing-regression
+What happened: The fix correctly refactored `field_choices` to use model `_meta.ordering` as fallback and made `order_by` conditional on non-empty ordering, but tests timed out during DB table creation, suggesting a test infrastructure or migration issue unrelated to the logic change.
+Lesson: After modifying model `Meta.ordering`, verify that all related test migrations are in sync and run a targeted test (e.g., `python manage.py test admin_filters`) before running the full suite to catch setup failures early.

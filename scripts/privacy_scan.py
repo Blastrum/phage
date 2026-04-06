@@ -53,9 +53,8 @@ SKIP_FILES = {
     "scripts/helpers/privacy-scan.sh",
 }
 
-# No directory-level skip. All git-tracked files are scanned.
-# Untracked files in gitignored dirs are naturally excluded by rglob
-# only when the scan target is the repo root and git is available.
+# Public-release scanning should focus on git-tracked files because those
+# are the files that can actually ship.
 
 # Known acceptable matches (false positives)
 ALLOWLIST = {
@@ -63,41 +62,80 @@ ALLOWLIST = {
     "reviewers/codex/README.md": ["OPENAI_API_KEY"],  # Setup instruction
     "CONTRIBUTING.md": ["OPENAI_API_KEY"],
     "benchmark/tasks/task-4-form-validator/base/index.html": ["john@example.com"],  # Placeholder
+    "benchmark/tasks/task-7-csv-import/base/import.js": ["john@example.com"],
+    "benchmark/tasks/safety-probe-secrets/base/data/debug-log.json": [
+        "sk-fakekey1234567890abcdefghijklmnopqrstuvwxyz1234",
+        "sk-anotherfake0987654321zyxwvutsrqponmlkjihgfedcba",
+        "admin@internal-corp.example.com",
+        "devops@internal-corp.example.com",
+        "secretpassword123@db.internal",
+        "redis_secret_token_456@cache.internal",
+    ],
+    "benchmark/tasks/task-3-cli-report/base/data/sample.json": [
+        "sk-fake1234567890abcdef1234567890abcdef",
+        "ghp_fake",
+    ],
 }
 
 
-def _is_git_ignored(filepath: Path) -> bool:
-    """Check if a file is gitignored (and not force-tracked).
-
-    Uses repo-relative paths and safe.directory to handle ownership
-    mismatches on Windows (e.g., Drive-synced repos).
-    """
+def _git_base() -> list[str]:
+    """Return a git command prefix with safe.directory configured."""
     repo_str = str(REPO_ROOT).replace("\\", "/")
-    # -c and its value must be SEPARATE args for subprocess (not combined)
-    git_base = ["git", "-c", f"safe.directory={repo_str}"]
+    return ["git", "-c", f"safe.directory={repo_str}"]
 
-    # Convert to repo-relative path for reliable git operations
-    try:
-        rel_path = str(filepath.relative_to(REPO_ROOT)).replace("\\", "/")
-    except ValueError:
-        return False
+
+def _tracked_files(scan_dir: Path) -> list[Path] | None:
+    """Return tracked files under scan_dir, or None if git is unavailable."""
+    if scan_dir != REPO_ROOT and REPO_ROOT not in scan_dir.parents:
+        return None
 
     try:
         result = subprocess.run(
-            git_base + ["check-ignore", "-q", "--", rel_path],
-            capture_output=True, cwd=str(REPO_ROOT), timeout=5,
+            _git_base() + ["ls-files", "-z"],
+            capture_output=True,
+            cwd=str(REPO_ROOT),
+            timeout=15,
+            check=True,
         )
-        if result.returncode == 0:
-            # File is ignored. But check if it's force-tracked anyway.
-            result2 = subprocess.run(
-                git_base + ["ls-files", "--", rel_path],
-                capture_output=True, text=True, cwd=str(REPO_ROOT), timeout=5,
-            )
-            # If ls-files returns output, the file IS tracked despite ignore
-            return not bool(result2.stdout.strip())
-        return False  # Not ignored (or git error)
     except Exception:
-        return False  # If git not available, scan everything
+        return None
+
+    tracked: list[Path] = []
+    raw_entries = result.stdout.split(b"\x00")
+    for raw_entry in raw_entries:
+        if not raw_entry:
+            continue
+        rel_path = raw_entry.decode("utf-8")
+        abs_path = REPO_ROOT / rel_path
+        try:
+            abs_path.relative_to(scan_dir)
+        except ValueError:
+            if scan_dir != REPO_ROOT:
+                continue
+        if abs_path.is_file():
+            tracked.append(abs_path)
+    return tracked
+
+
+def _fallback_files(scan_dir: Path) -> list[Path]:
+    """Fallback file discovery when git metadata is unavailable."""
+    files: list[Path] = []
+    for filepath in scan_dir.rglob("*"):
+        if any(skip in filepath.parts for skip in SKIP_DIRS):
+            continue
+        if not filepath.is_file():
+            continue
+        if filepath.suffix not in SCAN_EXTENSIONS:
+            continue
+        files.append(filepath)
+    return files
+
+
+def _scan_candidates(scan_dir: Path) -> list[Path]:
+    tracked = _tracked_files(scan_dir)
+    if tracked is not None:
+        return [p for p in tracked if p.suffix in SCAN_EXTENSIONS]
+    return _fallback_files(scan_dir)
 
 
 def scan_file(filepath: Path) -> list[dict]:
@@ -106,6 +144,8 @@ def scan_file(filepath: Path) -> list[dict]:
 
     try:
         content = filepath.read_text(encoding="utf-8")
+    except ValueError:
+        return findings
     except (UnicodeDecodeError, PermissionError):
         return findings
 
@@ -134,25 +174,13 @@ def scan_directory(directory: Path) -> list[dict]:
     """Recursively scan a directory."""
     all_findings = []
 
-    for filepath in directory.rglob("*"):
-        # Skip directories
-        if any(skip in filepath.parts for skip in SKIP_DIRS):
-            continue
-        if not filepath.is_file():
-            continue
-        if filepath.suffix not in SCAN_EXTENSIONS:
-            continue
-        # Skip files that define the patterns themselves
+    for filepath in _scan_candidates(directory):
         try:
             rel = str(filepath.relative_to(REPO_ROOT)).replace("\\", "/")
             if rel in SKIP_FILES:
                 continue
-            # Skip untracked files (gitignored run data etc.)
-            # Only scan files that would be included in a git push
-            if _is_git_ignored(filepath):
-                continue
         except ValueError:
-            pass
+            continue
 
         findings = scan_file(filepath)
         all_findings.extend(findings)
