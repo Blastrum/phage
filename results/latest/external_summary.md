@@ -40,12 +40,12 @@ pattern repetition is planned as the correct measurement approach.
 
 See `docs/BENCHMARK_EXTERNAL.md` §Stage 4 Results for full analysis.
 
-## Next Steps
+## Benchmark Status
 
-- **Synthetic Style Guide Benchmark**: Measure learning accumulation
-  using public style guides + LLM-generated violation code (baseline
-  50-70%, pylint scoring). Joint design with Lysis benchmark team.
-- **Stage 3**: Statistical validation (75+25×3, McNemar). Low priority.
+Cross-model audit effect (Stage 2) is the primary finding. Learning
+accumulation benchmarks are deferred — frontier models consistently
+hit ceiling effects on known-answer problems (confirmed across 5
+independent attempts in Phage and Lysis projects).
 
 ## Disclaimers
 

@@ -812,18 +812,18 @@ couldn't manifest before the group ended.
 
 ---
 
-### Next Steps
+### Benchmark Status: HOLD
 
-1. **Synthetic Style Guide Benchmark** — Use public style guides
-   (Google Python Style Guide) + LLM-generated violation code to
-   measure learning accumulation with controlled pattern repetition
-   and baseline accuracy in the 50-70% range. Pylint as authoritative
-   scorer. Designed jointly with Lysis benchmark team.
+Learning accumulation benchmarks (Stage 4, style guide pilot via Lysis)
+consistently hit ceiling effects with frontier models. Cross-project
+analysis (Phage + Lysis, 5 attempts) confirms:
 
-2. **Stage 3 Statistical Validation** — 75+25×3 for McNemar test on
-   D vs A/B/C. Low priority: 2pp delta at n=25 has limited power.
-   Estimated 10 days compute.
+- "Known-answer problems" → frontier models already solve them (ceiling)
+- "Open-ended problems" → cross-review helps but lacks ground truth
 
-3. **Cross-Project Learning Report** — Shared findings between Phage
-   and Lysis benchmarks are documented in
-   `docs/CROSS_PROJECT_LEARNING_REPORT.md`.
+The Stage 2 cross-model audit result (D:82% > C:80%) remains the
+primary publishable finding. Stage 3 statistical validation and further
+learning benchmarks are indefinitely deferred.
+
+See `docs/CROSS_PROJECT_LEARNING_REPORT.md` for full cross-project
+analysis.
