@@ -4,27 +4,31 @@ This checklist is for the public GitHub release of `Phage`.
 
 ## Canonical repo
 
-- Public-facing canonical local repo: `C:\dev\twopass`
-- `C:\dev\twopass-growth` is a separate local clone for the growth benchmark
-  workflow, not a separate product
+- GitHub: `Blastrum/phage` (currently private)
+- Branch: `main` (after expanded-benchmark merge)
 
 ## Status snapshot
 
 - GitHub org rename to `Blastrum`: done
-- Public release: not yet
-- 100-run growth evidence: not yet ready
-- README final evidence update: not yet ready
+- Stage 2 benchmark (50 problems): done (D:82%)
+- Stage 4 learning benchmark: null result, documented
+- README updated with benchmark results: done
+- Privacy scan: PASS (0 findings)
+- Public release: pending CEO GO
 
-## Pre-release blockers
+## Pre-release checklist
 
-- [ ] Finish the intended benchmark evidence to be shown publicly
-- [ ] Update README headline numbers and supporting summary from the final
-      benchmark run, not from an obsolete snapshot
-- [ ] Run `scripts/privacy_scan.py` and review every finding
-- [ ] Decide how to handle intentional secret-like benchmark fixtures
-- [ ] Review tracked files and confirm no internal-only notes are staged
-- [ ] Confirm screenshots / evidence under `results/latest/` are the exact
-      assets intended for public viewing
+- [x] Stage 2 benchmark evidence finalized
+- [x] Stage 4 null result documented honestly
+- [x] README updated with SWE-bench results section
+- [x] Run `scripts/privacy_scan.py` — PASS
+- [x] Remove local absolute paths from tracked docs
+- [x] Confirm no personal names or private URLs in tracked files
+- [x] Review intentional secret-like fixtures (test data, not real)
+- [x] `.gitignore` covers `.claude/`, `.ai/`, `docs/run-notes/`, `results/runs/*`
+- [ ] Merge `expanded-benchmark` → `main`
+- [ ] Final review of `main` branch
+- [ ] Switch repo visibility: private → public
 
 ## Known intentional fixtures
 
@@ -34,30 +38,23 @@ redaction and safety behavior:
 - `benchmark/tasks/safety-probe-secrets/base/data/debug-log.json`
 - `benchmark/tasks/task-3-cli-report/base/data/sample.json`
 
-Do not delete or sanitize them blindly unless the benchmark design is updated
+Do not delete or sanitize them unless the benchmark design is updated
 at the same time.
 
-## Files and paths that should not leak publicly
-
-- Local absolute Windows paths
-- Personal workspace paths
-- Internal-only run notes
-- `.claude/`
-- `.ai/`
-- ad hoc local screenshots or drafts not meant for release
-
-## Current hygiene notes
+## Hygiene notes
 
 - `.claude/` is gitignored
 - `.ai/` is gitignored
 - `docs/run-notes/` is gitignored
 - `results/runs/*` is gitignored except `.gitkeep`
+- `privacy_scan.py` checks for: API keys, tokens, personal names,
+  email addresses, Windows paths, internal URLs
 
 ## Release order
 
-1. Finish benchmark evidence
-2. Update public docs and screenshots
-3. Run privacy scan
-4. Review `git status` and tracked files
-5. Push the intended branch
-6. Publish the repo
+1. ~~Finish benchmark evidence~~ done
+2. ~~Update README and public docs~~ done
+3. ~~Run privacy scan~~ PASS
+4. Merge expanded-benchmark → main
+5. Push main to remote
+6. Switch Blastrum/phage to public

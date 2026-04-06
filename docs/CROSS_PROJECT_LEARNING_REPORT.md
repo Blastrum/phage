@@ -2,7 +2,7 @@
 ## 学習蓄積ベンチマークの知見共有
 
 **作成日**: 2026-04-06
-**作成元**: Phage SWE-bench外部ベンチマーク (C:\dev\twopass, branch: expanded-benchmark)
+**作成元**: Phage SWE-bench外部ベンチマーク (branch: expanded-benchmark)
 **宛先**: Lysisベンチマーク担当
 
 ---
@@ -167,7 +167,7 @@ Phageの教訓とLysisの検出ルールが相互参照可能になる。
 
 ### ベンチマーク基盤コード
 
-再利用可能なファイル（C:\dev\twopass\benchmark\external\harness\）:
+再利用可能なファイル（`benchmark/external/harness/`）:
 - `learning_run.py` — Frozen vs Learning 2レーン逐次実行
 - `generate_learning_chart.py` — SVG学習曲線可視化
 - `select_stage4_tasks.py` / `select_stage4v2_tasks.py` — タスク選定

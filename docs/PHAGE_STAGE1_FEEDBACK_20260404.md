@@ -1,7 +1,7 @@
 # Phage Stage 1 Feedback and Next Actions
 
 Date: 2026-04-04
-Repository: `C:\dev\twopass`
+Repository: `Blastrum/phage`
 Audience: benchmark runner, evaluator, and orchestration logic owners
 Scope: feedback based on the current Stage 1 report only
 

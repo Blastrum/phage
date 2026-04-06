@@ -244,6 +244,50 @@ Extended run with additional tasks for stability and safety evidence.
 
 ---
 
+## External benchmark: SWE-bench Verified
+
+We ran Phage against [SWE-bench Verified](https://www.swebench.com/) —
+a curated subset of real-world GitHub issues used to evaluate coding
+agents. Four arms, 50 problems each, single seed.
+
+**This is a descriptive comparison, not a statistical claim.** Single
+seed, n=50. No hypothesis tests were run. Results are not comparable
+to public SWE-bench leaderboard scores (different subset, different
+harness, different conditions).
+
+### Stage 2 results (50 problems × 4 arms)
+
+| Arm | Description | Solve Rate | Conditional Rate |
+|-----|-------------|-----------|-----------------|
+| A | Claude Code solo (no audit) | 74.0% (37/50) | 77.1% |
+| B | Codex solo (self-review) | 76.0% (38/50) | 82.6% |
+| C | Claude Code + self-audit | 80.0% (40/50) | 81.6% |
+| **D** | **Phage (cross-model audit)** | **82.0% (41/50)** | **85.4%** |
+
+Cross-model audit (D) salvaged 3 problems that self-audit (C) missed,
+while breaking 2 that C solved. Net: +1.
+
+Full methodology and per-problem breakdown:
+[docs/BENCHMARK_EXTERNAL.md](docs/BENCHMARK_EXTERNAL.md)
+
+### Stage 4: Learning accumulation — null result
+
+We attempted to measure whether Phage's learning system improves solve
+rates across grouped SWE-bench problems. **It did not.** Three groups
+(Django, Sympy, Sphinx) showed 0pp delta between Frozen and Learning
+lanes.
+
+Root causes: ceiling effect (Sphinx: 100% both lanes), floor effect
+(Sympy: 0% both lanes), and task independence — SWE-bench bugs don't
+share failure patterns that learning could exploit.
+
+We report this as a null result. Learning accumulation remains validated
+on the Twin Run benchmark (15% speed improvement) but is not measurable
+on SWE-bench Verified. Details:
+[docs/BENCHMARK_EXTERNAL.md](docs/BENCHMARK_EXTERNAL.md)
+
+---
+
 ## Six-phase pipeline
 
 ```
@@ -318,11 +362,15 @@ Full setup: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Current status
 
-Phage has completed its first end-to-end benchmark run. The 6-phase
-pipeline, cross-model auditing, safety gates, and cross-project
-learning are all operational. The Twin Run benchmark has been validated
-with 4 mandatory tasks on both Frozen and Learning lanes (8 total runs,
-all successful).
+Phage's 6-phase pipeline, cross-model auditing, safety gates, and
+learning system are all operational and used daily on production work.
+
+**Benchmark evidence:**
+- Twin Run (built-in A/B): 4 mandatory + 5 extended tasks completed.
+  Learning lane 15% faster. All safety gates verified.
+- SWE-bench Verified (external): Stage 2 complete (50 problems).
+  Cross-model audit arm (D) achieved 82.0% solve rate. Learning
+  accumulation on SWE-bench was a null result (0pp delta).
 
 ### Known issues
 
@@ -332,6 +380,8 @@ all successful).
   per-phase write instructions.
 - Benchmark currently supports Claude Code + Codex CLI only. For
   other models, fork and adapt the adapter/reviewer interfaces.
+- Learning accumulation is not measurable on SWE-bench Verified due
+  to task independence and ceiling/floor effects. See Stage 4 results.
 
 ---
 
