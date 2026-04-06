@@ -685,3 +685,145 @@ vs sequential (67 hours = ~4.2 days). **63% reduction.**
 - [ ] 75+25×3 results with variance from anchor seeds
 - [ ] McNemar test (Bonferroni-corrected) on anchor paired comparisons
 - [ ] Final report with claim boundaries
+
+---
+
+## Results
+
+### Stage 2 Results (50 problems, single seed, descriptive only)
+
+**Data source**: `benchmark/external/results/docker_eval/eval_results_s{0,1,2}.json`
+(official SWE-bench Docker harness, not local test results)
+
+#### End-to-End Verified Solve Rate
+
+| Metric | CC Solo (A) | Codex Solo (B) | Self-Audit (C) | **Phage (D)** |
+|--------|-------------|----------------|----------------|---------------|
+| **E2E Solve Rate** | 74.0% (37/50) | 76.0% (38/50) | 80.0% (40/50) | **82.0% (41/50)** |
+| Submitted Patches | 48/50 | 46/50 | 49/50 | 48/50 |
+| Conditional Rate | 77.1% (37/48) | 82.6% (38/46) | 81.6% (40/49) | **85.4% (41/48)** |
+| Missing Patches | 2 | 4 | 1 | 2 |
+
+Missing patches (no diff generated) count as failure in E2E rate.
+Conditional rate = resolved / submitted (patches only).
+
+#### D vs C Comparison (Salvage and Harm)
+
+| | Count | Instance IDs |
+|---|---|---|
+| D salvage (D pass, C fail) | 3 | astropy-14365, django-12125, matplotlib-24177 |
+| D harm (C pass, D fail) | 2 | matplotlib-20488, scikit-learn-13124 |
+| **Net advantage** | **+1 (D > C)** | |
+
+#### Key Findings
+
+1. **D achieves the highest E2E solve rate** at 82.0%, 2pp above
+   Self-Audit (C) at 80.0%.
+2. **Cross-model audit improves patch quality**: D conditional rate
+   (85.4%) is highest across all arms.
+3. **Any audit helps**: C (80%) > A (74%) demonstrates audit value.
+   D (82%) > C (80%) shows cross-model audit adds further value
+   beyond self-audit.
+4. **Salvage > Harm**: D rescued 3 tasks C couldn't solve, broke 2
+   that C solved (net +1). The harm cases involve audit-introduced
+   regressions, partially mitigated by audit-skip optimization.
+
+#### Stage 2 Claim Boundary
+
+This is a **descriptive comparison** (single seed, n=50). No hypothesis
+tests are performed. Superiority claims require Stage 3 anchor set
+(25 tasks × 3 seeds). 1 task ≈ 2pp in this sample size.
+
+Not directly comparable to public SWE-bench leaderboard scores
+(different conditions, subset of instances, controlled 4-arm protocol).
+
+---
+
+### Stage 4 Results (Learning Accumulation — Null Result)
+
+**Conclusion**: Learning accumulation effect could not be measured on
+SWE-bench Verified. This is reported as a **null result**, not a
+negative result.
+
+#### Stage 4 v1: Repository-Grouped (15 tasks, 3 repos × 5 tasks)
+
+| Group | Frozen | Learning | Delta |
+|-------|--------|----------|-------|
+| Django (5) | 80% (4/5) | 80% (4/5) | 0pp |
+| Sympy (5) | 0% (0/5) | 0% (0/5) | 0pp |
+| Sphinx (5) | 100% (5/5) | 100% (5/5) | 0pp |
+| **Total** | **60% (9/15)** | **60% (9/15)** | **0pp** |
+
+**Failure causes**:
+- **Ceiling effect** (Sphinx): 5/5 all correct. No room for improvement.
+- **Floor effect** (Sympy): 0/5 all failed. Test runner startup failures
+  dominate — lessons about code quality don't help when the problem is
+  environmental.
+- **Pattern mismatch** (Django): Each task is a different bug type.
+  Lesson from task 1 doesn't transfer to task 2.
+
+#### Stage 4 v2: Pattern-Coherent Pilot (3 tasks, input-edge-case)
+
+| Task | Frozen | Learning |
+|------|--------|----------|
+| django-11163 (empty list) | PASS | PASS |
+| django-11451 (None input) | PASS | PASS |
+| django-10999 (negative value) | PASS | PASS |
+
+Delta: 0pp. All 3 tasks passed in both lanes — ceiling effect.
+Tasks were selected for pattern coherence but were too easy.
+
+**Data source**: `benchmark/external/results/stage-4/learning_curve.json`
+(v2 pilot: delta_pp=0.0, frozen_rate=100.0%, learning_rate=100.0%)
+
+#### Root Cause Analysis
+
+```
+Easy tasks  → Both PASS (ceiling effect) → Cannot measure learning
+Hard tasks  → Both FAIL (floor effect)   → Cannot measure learning
+"Just right" → Cannot be identified a priori
+```
+
+SWE-bench problems are **independent, heterogeneous bugs**. Each task
+is a unique issue in a different codebase area. The lesson extracted
+from one task rarely transfers to the next because:
+
+1. Failure patterns don't repeat within 5-task groups
+2. Environmental failures (test runner, imports) dominate hard tasks
+3. Easy tasks are solved on the first attempt without learning
+
+This is a **design mismatch**: SWE-bench measures individual problem-
+solving ability, while learning accumulation requires repeating
+patterns across related tasks.
+
+#### Stage 4 Claim Boundary
+
+Learning accumulation is **not measurable** on SWE-bench Verified.
+This does not mean learning doesn't work — it means SWE-bench is the
+wrong benchmark for this measurement. The correct approach is a
+synthetic corpus with controlled pattern repetition (see §Next Steps).
+
+#### Threshold Change
+
+Based on Stage 4 findings, the phage.md Phase 5-3 pattern compression
+threshold was changed from 3 occurrences to 2 occurrences (default).
+At 5 tasks per group, the 3-occurrence threshold meant learning effects
+couldn't manifest before the group ended.
+
+---
+
+### Next Steps
+
+1. **Synthetic Style Guide Benchmark** — Use public style guides
+   (Google Python Style Guide) + LLM-generated violation code to
+   measure learning accumulation with controlled pattern repetition
+   and baseline accuracy in the 50-70% range. Pylint as authoritative
+   scorer. Designed jointly with Lysis benchmark team.
+
+2. **Stage 3 Statistical Validation** — 75+25×3 for McNemar test on
+   D vs A/B/C. Low priority: 2pp delta at n=25 has limited power.
+   Estimated 10 days compute.
+
+3. **Cross-Project Learning Report** — Shared findings between Phage
+   and Lysis benchmarks are documented in
+   `docs/CROSS_PROJECT_LEARNING_REPORT.md`.

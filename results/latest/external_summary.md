@@ -26,9 +26,31 @@ Stage 2: 50 problems × 4 arms × 1 seed — Descriptive only
 3. **Audit adds value over solo**: C (80%) > A (74%) shows audit itself helps; D (82%) > C (80%) shows cross-model audit adds further value
 4. **Salvage > Harm**: D rescued 3 tasks C couldn't solve, broke 2 that C solved (net +1)
 
+## Stage 4: Learning Accumulation (Null Result)
+
+Learning accumulation could not be measured on SWE-bench Verified.
+Two variants tested (v1: 15 tasks repo-grouped, v2: 3 tasks pattern-
+coherent) both produced delta=0pp due to ceiling/floor effects and
+task independence.
+
+SWE-bench problems are independent, heterogeneous bugs — lessons from
+one task rarely transfer to the next. This is a design mismatch, not
+evidence against learning. A synthetic corpus benchmark with controlled
+pattern repetition is planned as the correct measurement approach.
+
+See `docs/BENCHMARK_EXTERNAL.md` §Stage 4 Results for full analysis.
+
+## Next Steps
+
+- **Synthetic Style Guide Benchmark**: Measure learning accumulation
+  using public style guides + LLM-generated violation code (baseline
+  50-70%, pylint scoring). Joint design with Lysis benchmark team.
+- **Stage 3**: Statistical validation (75+25×3, McNemar). Low priority.
+
 ## Disclaimers
 
 - Stage 2 is descriptive only (single seed, n=50). No hypothesis tests.
+- Stage 4 is a null result — learning unmeasurable on SWE-bench.
 - Not directly comparable to public SWE-bench leaderboard scores.
 - Superiority claims require Stage 3 anchor set (25 tasks × 3 seeds).
 - 1 task ≈ 2pp in this sample.

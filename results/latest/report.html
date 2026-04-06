@@ -251,13 +251,54 @@
 
 <!-- ===== 5. AUDIT-ONLY EVALUATION ===== -->
 <h3>5. Audit-Only Evaluation</h3>
-<h4>How well does each auditor judge patches?</h4>
+<h4>Conditional pass rate: how well does each arm convert submitted patches to verified solves?</h4>
 
 <div class="card">
-  <div class="pending">
-    Requires audit verdict logs (accept/reject per patch).<br>
-    Data collection in progress.
-  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th class="num">A: CC Solo</th>
+        <th class="num">B: Codex Solo</th>
+        <th class="num">C: Self-Audit</th>
+        <th class="num">D: Phage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Patches submitted</td>
+        <td class="num">48</td>
+        <td class="num">46</td>
+        <td class="num best">49</td>
+        <td class="num">48</td>
+      </tr>
+      <tr>
+        <td>Verified solves</td>
+        <td class="num">37</td>
+        <td class="num">38</td>
+        <td class="num">40</td>
+        <td class="num best">41</td>
+      </tr>
+      <tr>
+        <td><strong>Conditional rate</strong></td>
+        <td class="num">77.1%</td>
+        <td class="num">82.6%</td>
+        <td class="num">81.6%</td>
+        <td class="num best">85.4%</td>
+      </tr>
+      <tr>
+        <td>Wrong patches (submitted but failed)</td>
+        <td class="num worst">11</td>
+        <td class="num">8</td>
+        <td class="num">9</td>
+        <td class="num best">7</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="footnote">
+    Conditional rate = verified solves / submitted patches. D has the highest conversion rate (85.4%), suggesting cross-model audit filters out more bad patches than self-audit (C: 81.6%) or no audit (A: 77.1%).
+    B&rsquo;s high conditional rate (82.6%) is offset by more missing patches (4 vs D&rsquo;s 2).
+  </p>
 </div>
 
 <!-- ===== 6. COST vs QUALITY ===== -->
@@ -266,8 +307,8 @@
 
 <div class="card">
   <div class="pending">
-    Requires token/cost logs per task.<br>
-    Data collection in progress.
+    Data pending &mdash; per-task cost data (token counts &times; provider pricing) was not collected during Stage 2 execution.
+    Cost analysis will be available in Stage 3 with full token logging.
   </div>
 </div>
 
@@ -485,6 +526,8 @@
       <tr><td>Task selection</td><td>50 problems (deterministic hash, seed=20260403, max 40% per repo)</td></tr>
       <tr><td>Stage</td><td>Stage 2 (50 problems, descriptive only)</td></tr>
       <tr><td>Evaluation</td><td>Official SWE-bench Docker harness (v4.1)</td></tr>
+      <tr><td>Implementation model</td><td>Claude (claude-sonnet-4-6) for A/C/D; Codex (gpt-5.4) for B</td></tr>
+      <tr><td>Audit model</td><td>None (A/B); Claude (C); Codex gpt-5.4 (D)</td></tr>
       <tr><td>Arms</td><td>A (CC Solo), B (Codex Solo), C (CC Self-Audit), D (Phage Cross-Model)</td></tr>
       <tr><td>Missing patches</td><td>A: 2, B: 4, C: 1, D: 2</td></tr>
       <tr><td>Audit loops (C/D)</td><td>1 (fixed)</td></tr>
