@@ -1,0 +1,3 @@
+Category: api/wrong-default
+What happened: `private-members` オプションが `bool_option` として定義されており、特定のメンバー名リストを受け付けられなかった。`members_option` に変更することで `ALL` またはメンバー名リストの両方を扱えるようになった。
+Lesson: オプションが「全て」と「特定リスト指定」の両方をサポートする必要がある場合、`bool_option` ではなく `members_option` を使い、`is ALL` チェックとメンバー名マッチングの両方を実装すること。

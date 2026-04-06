@@ -1,0 +1,3 @@
+Category: logic/wrong-condition
+What happened: `model_to_dict` used `if fields` to check whether a fields filter was provided, but an empty list `[]` is falsy in Python, causing all fields to be included when `fields=[]` was intended to mean "no fields".
+Lesson: When checking whether an optional collection argument was provided by the caller, use `if fields is not None` instead of `if fields` to correctly distinguish between "not provided" and "provided but empty".

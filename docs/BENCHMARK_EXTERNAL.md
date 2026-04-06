@@ -183,9 +183,30 @@ Publish: `External audit improves verified software issue resolution`
 
 ### Stage 4 — Learning Effect (parallel, non-blocking)
 
-Twin Run 50 tasks (Frozen vs Learning lanes).
-Not part of SWE-bench evaluation. Separate Phage-unique story.
+Category-grouped sequential benchmark: 15 SWE-bench Verified tasks
+in 3 groups (Django 5, Sympy 5, Sphinx 5), comparing Frozen vs
+Learning lanes.
 
+**Design**: Within each group, tasks run sequentially. Learning lane
+accumulates lessons from prior tasks (extracted via Claude after each
+task, using the Canonical Pattern Taxonomy from Phase 5). Frozen lane
+resets state between tasks.
+
+**Lanes**:
+- Frozen: Phage headless pipeline (implement -> audit -> repair), no learning
+- Learning: Same pipeline + lesson extraction -> injection into next task
+
+**Measurement**:
+- Task-N Solve Rate (per position)
+- Cumulative Solve Rate (running average)
+- Forward Transfer (lesson from task N avoids failure in N+1)
+- Learning Curve Slope (solve rate trend over task order)
+
+**Manifest**: `task_manifest_stage4.json` (seed=20260405)
+
+**Runner**: `harness/learning_run.py` (--pilot for 3 tasks, full for 15)
+
+Not part of SWE-bench headline evaluation. Separate Phage-unique story.
 Publish as appendix: learning accumulation curve.
 
 ---

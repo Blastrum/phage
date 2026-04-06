@@ -1,0 +1,3 @@
+Category: input-validation/missing-branch
+What happened: `ModelBackend.authenticate()` performed a DB query even when `username` or `password` was `None`, wasting resources and potentially causing unexpected behavior.
+Lesson: In authentication backends, add an early-return guard for `None` credentials before any DB access; test with all combinations of missing credentials to confirm zero queries are executed.

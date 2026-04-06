@@ -1,0 +1,3 @@
+Category: logic/missing-branch
+What happened: The C++ domain parser had a TODO comment for user-defined literals (UDL) but no implementation. After parsing number, string, and char literals, it never checked for a UDL suffix (`_suffix` style identifiers following the literal).
+Lesson: When a parser handles literal types, immediately check for and implement all valid suffixes (including UDL suffixes) after each literal is parsed. Never leave TODO stubs in parsers — they silently drop valid syntax instead of failing loudly.

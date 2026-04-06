@@ -1,0 +1,112 @@
+[
+  {
+    "group": "pilot",
+    "task_count": 3,
+    "frozen": [
+      {
+        "instance_id": "django__django-11163",
+        "lane": "frozen",
+        "timestamp_start": "2026-04-05T22:54:36.398948+00:00",
+        "timestamp_end": "2026-04-05T22:56:09.785403+00:00",
+        "wall_clock_sec": 91.3,
+        "agent_exit_code": 0,
+        "agent_declared_success": true,
+        "local_test_pass": true,
+        "patch_size_bytes": 570,
+        "patch_generated": true,
+        "timeout": false,
+        "lessons_injected": 0,
+        "task_order": 1,
+        "group": "pilot",
+        "lesson": null
+      },
+      {
+        "instance_id": "django__django-11451",
+        "lane": "frozen",
+        "timestamp_start": "2026-04-05T22:56:59.332024+00:00",
+        "timestamp_end": "2026-04-05T22:58:57.049240+00:00",
+        "wall_clock_sec": 115.5,
+        "agent_exit_code": 0,
+        "agent_declared_success": true,
+        "local_test_pass": true,
+        "patch_size_bytes": 1569,
+        "patch_generated": true,
+        "timeout": false,
+        "lessons_injected": 0,
+        "task_order": 2,
+        "group": "pilot",
+        "lesson": null
+      },
+      {
+        "instance_id": "django__django-10999",
+        "lane": "frozen",
+        "timestamp_start": "2026-04-05T22:59:46.485367+00:00",
+        "timestamp_end": "2026-04-05T23:00:45.554151+00:00",
+        "wall_clock_sec": 57.0,
+        "agent_exit_code": 0,
+        "agent_declared_success": true,
+        "local_test_pass": true,
+        "patch_size_bytes": 497,
+        "patch_generated": true,
+        "timeout": false,
+        "lessons_injected": 0,
+        "task_order": 3,
+        "group": "pilot",
+        "lesson": null
+      }
+    ],
+    "learning": [
+      {
+        "instance_id": "django__django-11163",
+        "lane": "learning",
+        "timestamp_start": "2026-04-05T23:01:33.418426+00:00",
+        "timestamp_end": "2026-04-05T23:02:53.519011+00:00",
+        "wall_clock_sec": 78.0,
+        "agent_exit_code": 0,
+        "agent_declared_success": true,
+        "local_test_pass": true,
+        "patch_size_bytes": 570,
+        "patch_generated": true,
+        "timeout": false,
+        "lessons_injected": 0,
+        "task_order": 1,
+        "group": "pilot",
+        "lesson": "Category: logic/wrong-condition\nWhat happened: `model_to_dict` used `if fields` to check whether a fields filter was provided, but an empty list `[]` is falsy in Python, causing all fields to be included when `fields=[]` was intended to mean \"no fields\".\nLesson: When checking whether an optional collection argument was provided by the caller, use `if fields is not None` instead of `if fields` to correctly distinguish between \"not provided\" and \"provided but empty\"."
+      },
+      {
+        "instance_id": "django__django-11451",
+        "lane": "learning",
+        "timestamp_start": "2026-04-05T23:03:50.467973+00:00",
+        "timestamp_end": "2026-04-05T23:05:43.111093+00:00",
+        "wall_clock_sec": 110.8,
+        "agent_exit_code": 0,
+        "agent_declared_success": true,
+        "local_test_pass": true,
+        "patch_size_bytes": 1729,
+        "patch_generated": true,
+        "timeout": false,
+        "lessons_injected": 1,
+        "task_order": 2,
+        "group": "pilot",
+        "lesson": "Category: input-validation/missing-branch\nWhat happened: `ModelBackend.authenticate()` performed a DB query even when `username` or `password` was `None`, wasting resources and potentially causing unexpected behavior.\nLesson: In authentication backends, add an early-return guard for `None` credentials before any DB access; test with all combinations of missing credentials to confirm zero queries are executed."
+      },
+      {
+        "instance_id": "django__django-10999",
+        "lane": "learning",
+        "timestamp_start": "2026-04-05T23:06:38.160535+00:00",
+        "timestamp_end": "2026-04-05T23:07:27.523953+00:00",
+        "wall_clock_sec": 47.3,
+        "agent_exit_code": 0,
+        "agent_declared_success": true,
+        "local_test_pass": true,
+        "patch_size_bytes": 497,
+        "patch_generated": true,
+        "timeout": false,
+        "lessons_injected": 2,
+        "task_order": 3,
+        "group": "pilot",
+        "lesson": "Category: input-validation/format\nWhat happened: The lookahead `(?=\\d+:\\d+)` in the duration regex didn't account for negative signs (`-`) before digits, causing negative hour/minute values to fail parsing.\nLesson: When writing lookahead assertions in duration/time regexes, always include optional `-?` before digit patterns to handle negative components consistently."
+      }
+    ]
+  }
+]

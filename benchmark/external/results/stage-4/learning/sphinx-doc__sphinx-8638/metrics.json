@@ -1,0 +1,16 @@
+{
+  "instance_id": "sphinx-doc__sphinx-8638",
+  "lane": "learning",
+  "timestamp_start": "2026-04-05T16:02:20.037141+00:00",
+  "timestamp_end": "2026-04-05T16:08:50.087799+00:00",
+  "wall_clock_sec": 386.3,
+  "agent_exit_code": 0,
+  "agent_declared_success": true,
+  "local_test_pass": true,
+  "patch_size_bytes": 3146,
+  "patch_generated": true,
+  "timeout": false,
+  "lessons_injected": 4,
+  "task_order": null,
+  "group": null
+}

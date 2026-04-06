@@ -1,0 +1,16 @@
+{
+  "instance_id": "sympy__sympy-14531",
+  "lane": "frozen",
+  "timestamp_start": "2026-04-05T13:56:37.988046+00:00",
+  "timestamp_end": "2026-04-05T14:16:01.272333+00:00",
+  "wall_clock_sec": 1160.5,
+  "agent_exit_code": 0,
+  "agent_declared_success": true,
+  "local_test_pass": false,
+  "patch_size_bytes": 2766,
+  "patch_generated": true,
+  "timeout": false,
+  "lessons_injected": 0,
+  "task_order": null,
+  "group": null
+}

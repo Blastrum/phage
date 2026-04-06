@@ -1,0 +1,35 @@
+{
+  "seed": "manual-pattern-coherent",
+  "stage": "4v2",
+  "description": "Pattern-coherent learning benchmark: input-edge-case group",
+  "hypothesis": "When tasks share a failure pattern (input edge cases not handled), Phage learning accumulates useful lessons that improve solve rate on later tasks in the same pattern group.",
+  "pattern_threshold": 2,
+  "groups": {
+    "input-edge-case": {
+      "pattern": "Code works for normal inputs but fails on boundary/special values (empty list, None, negative, missing attribute)",
+      "repo": "django/django",
+      "tasks": [
+        "django__django-11163",
+        "django__django-11451",
+        "django__django-10999",
+        "django__django-13195",
+        "django__django-11179"
+      ],
+      "count": 5
+    }
+  },
+  "pilot": [
+    "django__django-11163",
+    "django__django-11451",
+    "django__django-10999"
+  ],
+  "all_tasks": [
+    "django__django-11163",
+    "django__django-11451",
+    "django__django-10999",
+    "django__django-13195",
+    "django__django-11179"
+  ],
+  "total_tasks": 5,
+  "pilot_count": 3
+}

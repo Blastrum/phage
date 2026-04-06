@@ -1,0 +1,16 @@
+{
+  "instance_id": "django__django-11400",
+  "lane": "frozen",
+  "timestamp_start": "2026-04-05T12:14:21.253633+00:00",
+  "timestamp_end": "2026-04-05T12:46:32.637147+00:00",
+  "wall_clock_sec": 1927.7,
+  "agent_exit_code": -1,
+  "agent_declared_success": false,
+  "local_test_pass": false,
+  "patch_size_bytes": 9471,
+  "patch_generated": true,
+  "timeout": true,
+  "lessons_injected": 0,
+  "task_order": null,
+  "group": null
+}

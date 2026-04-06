@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400"
+     style="background:#0d1117; border-radius:8px">
+  <style>
+    text { font-family: -apple-system, 'Segoe UI', sans-serif; }
+  </style>
+
+  <!-- Title -->
+  <text x="400" y="24" text-anchor="middle" fill="#f0f6fc"
+        font-size="16" font-weight="700">Learning Accumulation Curve</text>
+
+  <!-- Grid -->
+  <line x1="60" y1="350" x2="770" y2="350" stroke="#21262d" stroke-width="1"/>
+<text x="52" y="354" text-anchor="end" fill="#8b949e" font-size="12">0%</text>
+<line x1="60" y1="288" x2="770" y2="288" stroke="#21262d" stroke-width="1"/>
+<text x="52" y="292" text-anchor="end" fill="#8b949e" font-size="12">20%</text>
+<line x1="60" y1="226" x2="770" y2="226" stroke="#21262d" stroke-width="1"/>
+<text x="52" y="230" text-anchor="end" fill="#8b949e" font-size="12">40%</text>
+<line x1="60" y1="164" x2="770" y2="164" stroke="#21262d" stroke-width="1"/>
+<text x="52" y="168" text-anchor="end" fill="#8b949e" font-size="12">60%</text>
+<line x1="60" y1="102" x2="770" y2="102" stroke="#21262d" stroke-width="1"/>
+<text x="52" y="106" text-anchor="end" fill="#8b949e" font-size="12">80%</text>
+<line x1="60" y1="40" x2="770" y2="40" stroke="#21262d" stroke-width="1"/>
+<text x="52" y="44" text-anchor="end" fill="#8b949e" font-size="12">100%</text>
+
+
+  <!-- X axis labels -->
+  <text x="60" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T1</text>
+<text x="111" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T2</text>
+<text x="161" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T3</text>
+<text x="212" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T4</text>
+<text x="263" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T5</text>
+<text x="314" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T6</text>
+<text x="364" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T7</text>
+<text x="415" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T8</text>
+<text x="466" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T9</text>
+<text x="516" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T10</text>
+<text x="567" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T11</text>
+<text x="618" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T12</text>
+<text x="669" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T13</text>
+<text x="719" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T14</text>
+<text x="770" y="370" text-anchor="middle" fill="#8b949e" font-size="12">T15</text>
+
+
+  <!-- Axis labels -->
+  <text x="15" y="195" fill="#8b949e"
+        font-size="12" transform="rotate(-90,15,195)"
+        text-anchor="middle">Cumulative Solve Rate</text>
+  <text x="415" y="395" fill="#8b949e"
+        font-size="12" text-anchor="middle">Task Order</text>
+
+  <!-- Frozen line -->
+  <polyline points="60.0,40.0 110.7,195.0 161.4,143.3 212.1,117.5 262.9,102.0 313.6,143.3 364.3,172.9 415.0,195.0 465.7,212.2 516.4,226.0 567.1,209.1 617.9,195.0 668.6,183.1 719.3,172.9 770.0,164.0" fill="none"
+            stroke="#8b949e" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="60.0" cy="40.0" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="110.7" cy="195.0" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="161.4" cy="143.3" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="212.1" cy="117.5" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="262.9" cy="102.0" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="313.6" cy="143.3" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="364.3" cy="172.9" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="415.0" cy="195.0" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="465.7" cy="212.2" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="516.4" cy="226.0" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="567.1" cy="209.1" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="617.9" cy="195.0" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="668.6" cy="183.1" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="719.3" cy="172.9" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="770.0" cy="164.0" r="4" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+
+
+  <!-- Learning line -->
+  <polyline points="60.0,40.0 110.7,195.0 161.4,143.3 212.1,117.5 262.9,102.0 313.6,143.3 364.3,172.9 415.0,195.0 465.7,212.2 516.4,226.0 567.1,209.1 617.9,195.0 668.6,183.1 719.3,172.9 770.0,164.0" fill="none"
+            stroke="#3fb950" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="60.0" cy="40.0" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="110.7" cy="195.0" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="161.4" cy="143.3" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="212.1" cy="117.5" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="262.9" cy="102.0" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="313.6" cy="143.3" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="364.3" cy="172.9" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="415.0" cy="195.0" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="465.7" cy="212.2" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="516.4" cy="226.0" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="567.1" cy="209.1" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="617.9" cy="195.0" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="668.6" cy="183.1" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="719.3" cy="172.9" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="770.0" cy="164.0" r="4" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"/>
+
+
+  <!-- Delta annotation -->
+  <text x="780" y="156" fill="#8b949e" font-size="14" font-weight="700">0pp</text>
+
+  <!-- Legend -->
+  <rect x="580" y="45" width="12" height="12" rx="2" fill="#8b949e"/>
+  <text x="596" y="55" fill="#c9d1d9" font-size="12">
+    Frozen (60%)</text>
+  <rect x="580" y="65" width="12" height="12" rx="2" fill="#3fb950"/>
+  <text x="596" y="75" fill="#c9d1d9" font-size="12">
+    Learning (60%)</text>
+</svg>

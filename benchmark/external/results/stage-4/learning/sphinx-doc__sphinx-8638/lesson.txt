@@ -1,0 +1,3 @@
+Category: api/wrong-default
+What happened: `PyTypedField('variable', ...)` had `rolename='obj'` set, which caused cross-reference lookups for `:ivar` / `:vartype` fields to use `obj` role instead of the correct `class` role (specified in `typerolename='class'`). Removing the extraneous `rolename` parameter fixed the type resolution.
+Lesson: When a `TypedField` has both `rolename` and `typerolename`, verify they don't conflict; the type annotation cross-refs use `typerolename`, so setting `rolename` to a different domain role can silently break type lookups.

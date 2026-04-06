@@ -1,0 +1,3 @@
+Category: api/wrong-default
+What happened: `content_type.save()` omitted `using=db`, causing saves to default to the wrong database in multi-database setups. The fix passes `using=db` explicitly and adds `databases = {'default', 'other'}` to the test class so the secondary database is accessible.
+Lesson: When a function receives a `db`/`using` parameter, always pass it explicitly to all ORM operations (save, delete, get, etc.) inside that function. Never rely on the default database in multi-database-aware code paths.

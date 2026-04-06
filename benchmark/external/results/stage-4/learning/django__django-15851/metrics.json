@@ -1,0 +1,16 @@
+{
+  "instance_id": "django__django-15851",
+  "lane": "learning",
+  "timestamp_start": "2026-04-05T13:24:53.040566+00:00",
+  "timestamp_end": "2026-04-05T13:27:20.666246+00:00",
+  "wall_clock_sec": 146.3,
+  "agent_exit_code": 0,
+  "agent_declared_success": true,
+  "local_test_pass": true,
+  "patch_size_bytes": 1139,
+  "patch_generated": true,
+  "timeout": false,
+  "lessons_injected": 2,
+  "task_order": null,
+  "group": null
+}

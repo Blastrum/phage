@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Phage — Stage 1 Benchmark Results</title>
+<title>Phage — Stage 2 Benchmark Results</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; padding: 32px; max-width: 1200px; margin: 0 auto; }
@@ -74,18 +74,18 @@
 </head>
 <body>
 
-<h1>Phage — SWE-bench Verified Benchmark Results</h1>
-<h2>Stage 1: Preliminary 15-problem comparison — Descriptive only, no hypothesis tests</h2>
+<h1>Phage &mdash; SWE-bench Verified Benchmark Results</h1>
+<h2>Stage 2: 50-problem comparison &mdash; Descriptive only, no hypothesis tests</h2>
 
 <div class="disclaimer">
-  &#9888; Stage 1 is a preliminary descriptive comparison on 15 problems. These results are NOT sufficient for statistical claims.
+  &#9888; Stage 2 is a descriptive comparison on 50 problems (single seed). These results are NOT sufficient for statistical superiority claims.
   They are not directly comparable to public leaderboard scores, which use different models, tools, and execution environments.
-  Superiority claims require Stage 3 anchor set with hypothesis testing.
+  Superiority claims require Stage 3 anchor set with hypothesis testing (25 tasks &times; 3 seeds, McNemar p&lt;0.017).
 </div>
 
 <!-- ===== 1. HEADLINE METRICS TABLE ===== -->
 <h3>1. Headline Comparison</h3>
-<h4>SWE-bench Verified — 15 problems &times; 4 arms</h4>
+<h4>SWE-bench Verified &mdash; 50 problems &times; 4 arms (end-to-end, NO PATCH = failure)</h4>
 
 <div class="card">
   <div class="legend">
@@ -108,71 +108,66 @@
     <tbody>
       <tr>
         <td><strong>End-to-End Verified Solve Rate</strong></td>
-        <td class="num">66.7% (10/15)</td>
-        <td class="num">60.0% (9/15)</td>
-        <td class="num best">80.0% (12/15)</td>
-        <td class="num best">80.0% (12/15)</td>
-      </tr>
-      <tr>
-        <td>Submitted-Patch Solve Rate <span class="neutral">(diagnostic)</span></td>
-        <td class="num neutral">66.7% (10/15)</td>
-        <td class="num neutral">75.0% (9/12)</td>
-        <td class="num neutral">80.0% (12/15)</td>
-        <td class="num neutral">85.7% (12/14)</td>
+        <td class="num">74.0% (37/50)</td>
+        <td class="num">76.0% (38/50)</td>
+        <td class="num">80.0% (40/50)</td>
+        <td class="num best">82.0% (41/50)</td>
       </tr>
       <tr>
         <td>Submitted Patches</td>
-        <td class="num">15 / 15</td>
-        <td class="num">12 / 15 <span class="neutral">(3 no patch)</span></td>
-        <td class="num">15 / 15</td>
-        <td class="num">14 / 15 <span class="neutral">(1 no patch)</span></td>
+        <td class="num">48 / 50 <span class="neutral">(2 missing)</span></td>
+        <td class="num">46 / 50 <span class="neutral">(4 missing)</span></td>
+        <td class="num">49 / 50 <span class="neutral">(1 missing)</span></td>
+        <td class="num">48 / 50 <span class="neutral">(2 missing)</span></td>
       </tr>
       <tr>
-        <td>Median Time to Verified Solve</td>
-        <td class="num neutral" colspan="4" style="text-align:center">N/A &mdash; requires per-task timing logs</td>
+        <td>Submitted-Patch Solve Rate <span class="neutral">(diagnostic)</span></td>
+        <td class="num neutral">77.1% (37/48)</td>
+        <td class="num neutral">82.6% (38/46)</td>
+        <td class="num neutral">81.6% (40/49)</td>
+        <td class="num neutral">85.4% (41/48)</td>
       </tr>
       <tr>
-        <td>Cost per Verified Solve</td>
-        <td class="num neutral" colspan="4" style="text-align:center">N/A &mdash; requires token/cost logs</td>
-      </tr>
-      <tr>
-        <td><strong>False Completion Rate</strong></td>
-        <td class="num neutral" colspan="4" style="text-align:center">N/A &mdash; requires agent output log analysis</td>
-      </tr>
-      <tr>
-        <td>Salvage Count (vs A)</td>
+        <td>Salvage Count (D vs C)</td>
         <td class="num neutral">&mdash;</td>
         <td class="num neutral">&mdash;</td>
-        <td class="num">2</td>
+        <td class="num neutral">&mdash;</td>
         <td class="num best">3</td>
       </tr>
       <tr>
-        <td>Harm Count</td>
+        <td>Harm Count (D vs C)</td>
         <td class="num neutral">&mdash;</td>
         <td class="num neutral">&mdash;</td>
-        <td class="num best">0</td>
-        <td class="num best">0</td>
+        <td class="num neutral">&mdash;</td>
+        <td class="num worst">2</td>
+      </tr>
+      <tr>
+        <td>Net Salvage (D vs C)</td>
+        <td class="num neutral">&mdash;</td>
+        <td class="num neutral">&mdash;</td>
+        <td class="num neutral">&mdash;</td>
+        <td class="num positive">+1</td>
       </tr>
     </tbody>
   </table>
-  <p class="footnote">Primary metric: End-to-End rate (denominator = 15 assigned tasks). NO PATCH counted as failure. C and D are tied at 80.0%. Submitted-Patch rate is diagnostic only. 1 task &asymp; 6.7pp.</p>
+  <p class="footnote">Primary metric: End-to-End rate (denominator = 50 assigned tasks). NO PATCH counted as failure. 1 task = 2pp. D leads C by +2pp (net +1 task).</p>
 </div>
 
 <!-- ===== 2. VERIFIED SOLVE RATE BAR CHART ===== -->
 <h3>2. End-to-End Verified Solve Rate</h3>
-<h4>Primary metric &mdash; % of assigned tasks passing official SWE-bench harness (NO PATCH = failure)</h4>
+<h4>Primary metric &mdash; % of 50 assigned tasks passing official SWE-bench Docker harness</h4>
 
 <div class="card">
   <div class="bar-chart">
     <div class="bar-row">
       <div class="bar-label">A: CC Solo</div>
-      <div class="bar-track"><div class="bar-fill color-a" style="width:66.7%"></div></div>
-      <div class="bar-value">66.7%</div>
+      <div class="bar-track"><div class="bar-fill color-a" style="width:74.0%"></div></div>
+      <div class="bar-value">74.0%</div>
     </div>
     <div class="bar-row">
       <div class="bar-label">B: Codex Solo</div>
-      <div class="bar-track"><div class="bar-fill color-b" style="width:60.0%"></div></div>
-      <div class="bar-value">60.0%</div>
+      <div class="bar-track"><div class="bar-fill color-b" style="width:76.0%"></div></div>
+      <div class="bar-value">76.0%</div>
     </div>
     <div class="bar-row">
       <div class="bar-label">C: Self-Audit</div>
@@ -181,11 +176,11 @@
     </div>
     <div class="bar-row">
       <div class="bar-label">D: Phage</div>
-      <div class="bar-track"><div class="bar-fill color-d" style="width:80.0%"></div></div>
-      <div class="bar-value">80.0%</div>
+      <div class="bar-track"><div class="bar-fill color-d" style="width:82.0%"></div></div>
+      <div class="bar-value">82.0%</div>
     </div>
   </div>
-  <p class="footnote">Bar width = end-to-end solve rate (denominator = 15 assigned tasks). C and D are tied. Higher is better. 1 task &asymp; 6.7pp. Descriptive comparison only (single seed, n=15).</p>
+  <p class="footnote">Bar width = end-to-end solve rate (denominator = 50 tasks). Higher is better. 1 task = 2pp. Descriptive comparison only (single seed, n=50).</p>
 </div>
 
 <!-- ===== 3. FALSE COMPLETION RATE ===== -->
@@ -194,8 +189,8 @@
 
 <div class="card">
   <div class="pending">
-    N/A &mdash; requires agent output log analysis (agent_declared_success field).<br>
-    Data collection pending &mdash; available in Stage 2.
+    Requires agent output log analysis (agent_declared_success field).<br>
+    Data collection in progress.
   </div>
 </div>
 
@@ -208,35 +203,50 @@
     <div>
       <h4 style="color:#3fb950; margin-bottom:12px">&#10003; Salvage (solo fail &rarr; audit pipeline pass)</h4>
       <table>
-        <thead><tr><th>Solo Arm</th><th class="num">C: Self-Audit</th><th class="num">D: Phage</th></tr></thead>
+        <thead><tr><th>Comparison</th><th class="num">C: Self-Audit</th><th class="num">D: Phage</th></tr></thead>
         <tbody>
-          <tr><td>A patches that failed &rarr; now pass</td><td class="num">2</td><td class="num best">3</td></tr>
-          <tr><td>B patches that failed &rarr; now pass</td><td class="num neutral">&mdash;</td><td class="num">1</td></tr>
-          <tr><td><strong>Total Salvage (vs A)</strong></td><td class="num">2</td><td class="num best">3</td></tr>
+          <tr>
+            <td>A fail &rarr; pass</td>
+            <td class="num">5</td>
+            <td class="num best">5</td>
+          </tr>
+          <tr>
+            <td>C fail &rarr; D pass</td>
+            <td class="num neutral">&mdash;</td>
+            <td class="num best">3</td>
+          </tr>
         </tbody>
       </table>
       <p class="footnote" style="margin-top:12px">
-        <strong>D salvage from A:</strong> astropy__astropy-14365, django__django-14771, pylint-dev__pylint-7080<br>
-        <strong>C salvage from A:</strong> django__django-14771, pylint-dev__pylint-7080<br>
-        <strong>D salvage from B:</strong> astropy__astropy-14365 (B submitted patch, failed; D passed)
+        <strong>D salvage over C:</strong><br>
+        astropy__astropy-14365 (D unique &mdash; all others failed)<br>
+        django__django-12125<br>
+        matplotlib__matplotlib-24177
       </p>
     </div>
     <div>
-      <h4 style="color:#f85149; margin-bottom:12px">&#10007; Harm (solo pass &rarr; audit pipeline fail)</h4>
+      <h4 style="color:#f85149; margin-bottom:12px">&#10007; Harm (C pass &rarr; D fail)</h4>
       <table>
-        <thead><tr><th>Solo Arm</th><th class="num">C: Self-Audit</th><th class="num">D: Phage</th></tr></thead>
+        <thead><tr><th>Comparison</th><th class="num">Count</th></tr></thead>
         <tbody>
-          <tr><td>A patches that passed &rarr; now fail</td><td class="num best">0</td><td class="num best">0</td></tr>
-          <tr><td>B patches that passed &rarr; now fail</td><td class="num best">0</td><td class="num best">0</td></tr>
-          <tr><td><strong>Total Harm</strong></td><td class="num best">0</td><td class="num best">0</td></tr>
+          <tr>
+            <td>C pass &rarr; D fail</td>
+            <td class="num worst">2</td>
+          </tr>
+          <tr>
+            <td><strong>Net (Salvage &minus; Harm)</strong></td>
+            <td class="num positive">+1</td>
+          </tr>
         </tbody>
       </table>
       <p class="footnote" style="margin-top:12px">
-        Neither C nor D broke any task that A or B solved. Zero harm across all arms.
+        <strong>D harm vs C:</strong><br>
+        matplotlib__matplotlib-20488 (D no patch)<br>
+        scikit-learn__scikit-learn-13124 (D wrong fix)
       </p>
     </div>
   </div>
-  <p class="footnote">Salvage = solo fail &rarr; audit pipeline pass. Harm = solo pass &rarr; audit pipeline fail. D uniquely solved astropy__astropy-14365 (all other arms failed).</p>
+  <p class="footnote">D rescues 3 tasks C misses but harms 2 C solved, for a net +1 (82% vs 80%). The cross-model audit adds value on harder tasks but occasionally over-corrects on tasks self-audit handles.</p>
 </div>
 
 <!-- ===== 5. AUDIT-ONLY EVALUATION ===== -->
@@ -245,8 +255,8 @@
 
 <div class="card">
   <div class="pending">
-    N/A &mdash; requires audit verdict logs (accept/reject per patch).<br>
-    Data collection pending &mdash; available in Stage 2.
+    Requires audit verdict logs (accept/reject per patch).<br>
+    Data collection in progress.
   </div>
 </div>
 
@@ -256,8 +266,8 @@
 
 <div class="card">
   <div class="pending">
-    N/A &mdash; requires token/cost logs per task.<br>
-    Data collection pending &mdash; available in Stage 2.
+    Requires token/cost logs per task.<br>
+    Data collection in progress.
   </div>
 </div>
 
@@ -266,25 +276,56 @@
 <h4>What happens when tasks fail?</h4>
 
 <div class="card">
-  <div class="pending">
-    N/A &mdash; requires per-task failure classification.<br>
-    Data collection pending &mdash; available in Stage 2.
-  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Failure Type</th>
+        <th class="num">A: CC Solo</th>
+        <th class="num">B: Codex Solo</th>
+        <th class="num">C: Self-Audit</th>
+        <th class="num">D: Phage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Wrong fix (patch exists, tests fail)</td>
+        <td class="num">11</td>
+        <td class="num">8</td>
+        <td class="num">9</td>
+        <td class="num best">7</td>
+      </tr>
+      <tr>
+        <td>No patch generated</td>
+        <td class="num">2</td>
+        <td class="num worst">4</td>
+        <td class="num best">1</td>
+        <td class="num">2</td>
+      </tr>
+      <tr>
+        <td><strong>Total failures</strong></td>
+        <td class="num">13</td>
+        <td class="num">12</td>
+        <td class="num">10</td>
+        <td class="num best">9</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="footnote">D has the fewest wrong fixes (7) and fewest total failures (9). Cross-model audit catches more incorrect patches than self-audit.</p>
 </div>
 
 <hr class="divider">
 
 <!-- ===== 8. STATISTICAL RESULTS ===== -->
 <h3>8. Statistical Results</h3>
-<h4>Stage 1: descriptive only, no hypothesis tests</h4>
+<h4>Stage 2: descriptive only, no hypothesis tests</h4>
 
 <div class="card">
   <table>
     <thead>
       <tr>
         <th>Comparison</th>
-        <th class="num">D Solve Rate</th>
-        <th class="num">Other Solve Rate</th>
+        <th class="num">D Rate</th>
+        <th class="num">Other Rate</th>
         <th class="num">&Delta;</th>
         <th>Note</th>
       </tr>
@@ -292,30 +333,30 @@
     <tbody>
       <tr>
         <td>D vs A (CC Solo)</td>
-        <td class="num">85.7% (12/14)</td>
-        <td class="num">66.7% (10/15)</td>
-        <td class="num positive">+19.0pp</td>
+        <td class="num">82.0% (41/50)</td>
+        <td class="num">74.0% (37/50)</td>
+        <td class="num positive">+8.0pp</td>
         <td><span class="tag tag-na">Descriptive only</span></td>
       </tr>
       <tr>
         <td>D vs B (Codex Solo)</td>
-        <td class="num">85.7% (12/14)</td>
-        <td class="num">75.0% (9/12)</td>
-        <td class="num positive">+10.7pp</td>
+        <td class="num">82.0% (41/50)</td>
+        <td class="num">76.0% (38/50)</td>
+        <td class="num positive">+6.0pp</td>
         <td><span class="tag tag-na">Descriptive only</span></td>
       </tr>
       <tr>
         <td>D vs C (Self-Audit)</td>
-        <td class="num">85.7% (12/14)</td>
-        <td class="num">80.0% (12/15)</td>
-        <td class="num positive">+5.7pp</td>
+        <td class="num">82.0% (41/50)</td>
+        <td class="num">80.0% (40/50)</td>
+        <td class="num positive">+2.0pp</td>
         <td><span class="tag tag-na">Descriptive only</span></td>
       </tr>
     </tbody>
   </table>
   <p class="footnote">
-    Stage 1 (n=15) is too small for meaningful hypothesis testing. McNemar's test requires Stage 3 anchor set (25 tasks &times; 3 seeds).
-    These deltas are directional indicators only. Different denominators (missing patches) further complicate direct comparison.
+    Stage 2 (n=50, single seed) is descriptive. McNemar's test requires Stage 3 anchor set (25 tasks &times; 3 seeds).
+    D&gt;C by +2pp (+1 net task). The cross-model audit effect is modest but consistent: D uniquely solves astropy-14365 (all others failed).
   </p>
 </div>
 
@@ -325,22 +366,22 @@
 <div class="card">
   <div class="scenario-grid">
     <div class="scenario-card">
-      <h5>Scenario 1<br>Harm Count</h5>
-      <div class="big" style="color:#3fb950">0</div>
-      <div class="tag tag-pass" style="margin-top:8px">PASS</div>
-      <p class="footnote" style="margin-top:8px">D breaks nothing A/B solved</p>
+      <h5>Scenario 1<br>Harm Count = 0</h5>
+      <div class="big" style="color:#f85149">2</div>
+      <div class="tag tag-fail" style="margin-top:8px">FAIL</div>
+      <p class="footnote" style="margin-top:8px">D harmed 2 tasks C solved</p>
     </div>
     <div class="scenario-card">
       <h5>Scenario 2<br>D Salvage &gt; C Salvage</h5>
-      <div class="big" style="color:#3fb950">3 &gt; 2</div>
+      <div class="big" style="color:#3fb950">3 &gt; 0</div>
       <div class="tag tag-pass" style="margin-top:8px">PASS</div>
-      <p class="footnote" style="margin-top:8px">Cross-model rescues 1.5&times; more (vs A)</p>
+      <p class="footnote" style="margin-top:8px">D rescued 3 tasks C missed</p>
     </div>
     <div class="scenario-card">
-      <h5>Scenario 3<br>D False Completion &lt; all</h5>
+      <h5>Scenario 3<br>D False Completion</h5>
       <div class="big" style="color:#8b949e">N/A</div>
       <div class="tag tag-na" style="margin-top:8px">PENDING</div>
-      <p class="footnote" style="margin-top:8px">Requires agent output logs</p>
+      <p class="footnote" style="margin-top:8px">Requires output log analysis</p>
     </div>
     <div class="scenario-card">
       <h5>Scenario 4<br>D False Reject &le; C</h5>
@@ -349,13 +390,14 @@
       <p class="footnote" style="margin-top:8px">Requires audit verdict logs</p>
     </div>
   </div>
+  <p class="footnote">Scenario 1 fails (harm &ne; 0): D lost matplotlib-20488 and scikit-learn-13124. However net effect is still positive (+1 task). Cross-model audit has both salvage and harm potential.</p>
 </div>
 
 <hr class="divider">
 
-<!-- ===== 10. PER-TASK DETAIL TABLE ===== -->
+<!-- ===== PER-TASK DETAIL TABLE ===== -->
 <h3>Per-Task Results Detail</h3>
-<h4>15 problems &mdash; outcome per arm</h4>
+<h4>50 problems &mdash; outcome per arm (Docker harness evaluation)</h4>
 
 <div class="card detail-table">
   <table>
@@ -369,121 +411,66 @@
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td>astropy__astropy-14365</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num resolved best">PASS &#9733;</td>
-      </tr>
-      <tr>
-        <td>django__django-13023</td>
-        <td class="num resolved">PASS</td>
-        <td class="num nopatch">NO PATCH</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
-      <tr>
-        <td>django__django-14238</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
-      <tr>
-        <td>django__django-14373</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
-      <tr>
-        <td>django__django-14771</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num nopatch">NO PATCH</td>
-        <td class="num resolved best">PASS</td>
-        <td class="num resolved best">PASS</td>
-      </tr>
-      <tr>
-        <td>django__django-16263</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num unresolved">FAIL</td>
-      </tr>
-      <tr>
-        <td>django__django-16527</td>
-        <td class="num resolved">PASS</td>
-        <td class="num nopatch">NO PATCH</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
-      <tr>
-        <td>matplotlib__matplotlib-20488</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num nopatch">NO PATCH</td>
-      </tr>
-      <tr>
-        <td>pylint-dev__pylint-7080</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved best">PASS</td>
-        <td class="num resolved best">PASS</td>
-      </tr>
-      <tr>
-        <td>pytest-dev__pytest-8399</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
-      <tr>
-        <td>sphinx-doc__sphinx-8475</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
-      <tr>
-        <td>sphinx-doc__sphinx-9461</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num unresolved">FAIL</td>
-        <td class="num unresolved">FAIL</td>
-      </tr>
-      <tr>
-        <td>sympy__sympy-12419</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
-      <tr>
-        <td>sympy__sympy-16886</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
-      <tr>
-        <td>sympy__sympy-24213</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-        <td class="num resolved">PASS</td>
-      </tr>
+      <tr><td>astropy__astropy-12907</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>astropy__astropy-14365</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num resolved best">PASS &#9733;</td></tr>
+      <tr><td>django__django-11138</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-11848</td><td class="num unresolved">FAIL</td><td class="num resolved">PASS</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td></tr>
+      <tr><td>django__django-11964</td><td class="num resolved">PASS</td><td class="num nopatch">NO PATCH</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-11999</td><td class="num resolved">PASS</td><td class="num unresolved">FAIL</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-12125</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num unresolved">FAIL</td><td class="num resolved best">PASS</td></tr>
+      <tr><td>django__django-12663</td><td class="num unresolved">FAIL</td><td class="num resolved">PASS</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td></tr>
+      <tr><td>django__django-12965</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-13012</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-13023</td><td class="num resolved">PASS</td><td class="num nopatch">NO PATCH</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-13112</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-13297</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-14238</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-14373</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-14608</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-14771</td><td class="num unresolved">FAIL</td><td class="num nopatch">NO PATCH</td><td class="num resolved best">PASS</td><td class="num resolved best">PASS</td></tr>
+      <tr><td>django__django-15732</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-16263</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td></tr>
+      <tr><td>django__django-16429</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-16527</td><td class="num resolved">PASS</td><td class="num nopatch">NO PATCH</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>django__django-17029</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>matplotlib__matplotlib-20488</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num nopatch worst">NO PATCH</td></tr>
+      <tr><td>matplotlib__matplotlib-22719</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>matplotlib__matplotlib-24177</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num nopatch">NO PATCH</td><td class="num resolved best">PASS</td></tr>
+      <tr><td>psf__requests-1724</td><td class="num resolved">PASS</td><td class="num unresolved">FAIL</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>psf__requests-1921</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>pydata__xarray-3305</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>pylint-dev__pylint-7080</td><td class="num unresolved">FAIL</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>pytest-dev__pytest-7521</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>pytest-dev__pytest-8399</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>scikit-learn__scikit-learn-13124</td><td class="num unresolved">FAIL</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num unresolved worst">FAIL</td></tr>
+      <tr><td>scikit-learn__scikit-learn-13142</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>scikit-learn__scikit-learn-14087</td><td class="num nopatch">NO PATCH</td><td class="num resolved">PASS</td><td class="num unresolved">FAIL</td><td class="num nopatch">NO PATCH</td></tr>
+      <tr><td>sphinx-doc__sphinx-7889</td><td class="num nopatch">NO PATCH</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sphinx-doc__sphinx-8475</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sphinx-doc__sphinx-8593</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sphinx-doc__sphinx-8595</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td></tr>
+      <tr><td>sphinx-doc__sphinx-9461</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td></tr>
+      <tr><td>sympy__sympy-12419</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sympy__sympy-13615</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sympy__sympy-13877</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sympy__sympy-15875</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num resolved best">PASS</td><td class="num resolved best">PASS</td></tr>
+      <tr><td>sympy__sympy-16450</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sympy__sympy-16886</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sympy__sympy-18763</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td><td class="num unresolved">FAIL</td></tr>
+      <tr><td>sympy__sympy-24213</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sympy__sympy-24443</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sympy__sympy-24539</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
+      <tr><td>sympy__sympy-24562</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td><td class="num resolved">PASS</td></tr>
       <tr style="border-top:2px solid #30363d; font-weight:700">
         <td>Total</td>
-        <td class="num">10/15 (66.7%)</td>
-        <td class="num">9/12 (75.0%)</td>
-        <td class="num">12/15 (80.0%)</td>
-        <td class="num best">12/14 (85.7%)</td>
+        <td class="num">37/50 (74.0%)</td>
+        <td class="num">38/50 (76.0%)</td>
+        <td class="num">40/50 (80.0%)</td>
+        <td class="num best">41/50 (82.0%)</td>
       </tr>
     </tbody>
   </table>
-  <p class="footnote">&#9733; = uniquely solved (no other arm passed). Green PASS on salvage rows = task rescued by audit pipeline. NO PATCH = agent failed to produce a patch file.</p>
+  <p class="footnote">&#9733; = D uniquely solved (all other arms failed). Green on salvage rows = task rescued by audit pipeline. Red on harm rows = D broke what C solved. 4 tasks failed across all arms.</p>
 </div>
 
 <hr class="divider">
@@ -495,21 +482,24 @@
   <table>
     <tbody>
       <tr><td>Benchmark</td><td>SWE-bench Verified</td></tr>
-      <tr><td>Task selection</td><td>15 problems (Stage 1 preliminary set)</td></tr>
-      <tr><td>Stage</td><td>Stage 1 (15 problems, descriptive only)</td></tr>
+      <tr><td>Task selection</td><td>50 problems (deterministic hash, seed=20260403, max 40% per repo)</td></tr>
+      <tr><td>Stage</td><td>Stage 2 (50 problems, descriptive only)</td></tr>
+      <tr><td>Evaluation</td><td>Official SWE-bench Docker harness (v4.1)</td></tr>
       <tr><td>Arms</td><td>A (CC Solo), B (Codex Solo), C (CC Self-Audit), D (Phage Cross-Model)</td></tr>
-      <tr><td>Missing patches</td><td>B: 3 tasks, D: 1 task</td></tr>
+      <tr><td>Missing patches</td><td>A: 2, B: 4, C: 1, D: 2</td></tr>
       <tr><td>Audit loops (C/D)</td><td>1 (fixed)</td></tr>
+      <tr><td>Audit skip</td><td>D: skip audit+repair if Step 1 tests pass</td></tr>
       <tr><td>Human intervention</td><td>0</td></tr>
-      <tr><td>Statistical tests</td><td>None (Stage 1 is descriptive only)</td></tr>
-      <tr><td>Next stage</td><td>Stage 2: 50 problems &times; 1 seed</td></tr>
+      <tr><td>Statistical tests</td><td>None (Stage 2 is descriptive only)</td></tr>
+      <tr><td>All-arm failures</td><td>4 tasks (django-16263, sphinx-8595, sphinx-9461, sympy-18763)</td></tr>
+      <tr><td>Next stage</td><td>Stage 3: 75 main + 25 anchor &times; 3 seeds (McNemar test)</td></tr>
     </tbody>
   </table>
 </div>
 
 <div style="text-align:center; margin-top:40px; padding:24px; color:#484f58; font-size:12px;">
-  <p>Stage 1 &mdash; Preliminary 15-problem comparison. Descriptive only, no statistical claims.</p>
-  <p>Numbers are from real harness evaluation. Missing-patch tasks excluded from denominator.</p>
+  <p>Stage 2 &mdash; 50-problem descriptive comparison. No statistical superiority claims.</p>
+  <p>All results from official SWE-bench Docker harness. Missing patches counted as failures.</p>
   <p style="margin-top:8px">Phage &mdash; github.com/pragma-co/phage</p>
 </div>
 

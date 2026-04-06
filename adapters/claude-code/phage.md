@@ -355,10 +355,12 @@ closest match and append a brief qualifier after a colon.**
 
 After writing lessons, check `PHAGE_STATE_DIR/shared/learnings.md`:
 
-**3+ same category → Pattern compression:**
+**2+ same category → Pattern compression (default):**
 - Compress into `PHAGE_STATE_DIR/shared/learnings_patterns.md`
+- Threshold is configurable: set `PHAGE_PATTERN_THRESHOLD=3` to require
+  3 occurrences instead of 2
 
-**5+ same category → Rule promotion proposal:**
+**4+ same category → Rule promotion proposal:**
 - Present to user: "Pattern '{category}' has occurred {N} times.
   Promote to permanent rule?"
 - **Only write if user approves. Never auto-promote.**
