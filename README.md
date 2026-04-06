@@ -1,19 +1,22 @@
 # Phage
 
-**AI dev engine with cross-model auditing. Learns from every run.**
+**AI dev engine with cross-model auditing and persistent learning.**
 
 Throw an idea. Claude Code plans. Codex audits. Claude Code builds.
-Codex audits again. Lessons carry forward. Ships. Every cycle gets
-sharper.
+Codex audits again. Lessons carry forward. Ships.
 
 ---
 
 ## What is Phage?
 
-Phage is an AI development engine that drives coding agents to a
-**finished product, autonomously** — and gets smarter with every run.
+Phage is an AI development engine designed to drive coding agents
+toward a finished product with minimal manual intervention. Lessons
+from each run persist and carry forward to subsequent runs.
 
-You do one thing: say what you want built. Phage takes it from there.
+You describe what you want built. Phage manages the pipeline:
+requirements, planning, implementation, auditing, and learning.
+It pauses for human input when external access or credentials are
+needed (see Limitations).
 
 ```
 Requirement → Design → [Codex audit] → Build → [Codex final audit] → Learn → Ship
@@ -22,14 +25,29 @@ Requirement → Design → [Codex audit] → Build → [Codex final audit] → L
                                                           Inherit lessons to next gen
 ```
 
-Every cycle, lessons accumulate and propagate. Across projects. Across
-sessions. Memory and learning are passed down.
+When multiple runs share the same state directory, lessons accumulate
+and propagate across projects and sessions.
 
 ### Why "Phage"?
 
 Named after bacteriophages — biological agents that detect and
 eliminate specific targets. Phage does the same to code defects, and
 learns from every cycle.
+
+---
+
+## Who is this for?
+
+Phage is for developers who already use Claude Code or Codex CLI and
+want to add structured auditing and learning to their AI-assisted
+workflow.
+
+**Prerequisites:**
+- [Claude Code](https://claude.com/claude-code) (Anthropic) — active subscription
+- [Codex CLI](https://github.com/openai/codex) (OpenAI) — active subscription
+- A Unix-like shell (macOS, Linux, or WSL on Windows)
+
+No additional dependencies. No API keys beyond your existing subscriptions.
 
 ---
 
@@ -40,12 +58,15 @@ Codex CLI**. This is an opinionated choice.
 
 - **Claude Code** excels at planning and building. It writes code,
   manages files, runs tests, and drives projects to completion.
-- **Codex CLI** is a sharp auditor. A different model catches what the
-  first one misses.
-- Of everything we've tested, these two complement each other best.
+- **Codex CLI** serves as the auditor. Using a different model for
+  review means different blind spots, which is the premise behind
+  cross-model auditing.
+- In our SWE-bench evaluation (50 problems), the cross-model setup
+  solved 3 problems that same-model audit missed, while breaking 2
+  others (net +1). See the benchmark section for details.
 
 **No API billing.** Both Claude Code and Codex CLI run on your
-existing subscriptions. No per-token costs. No usage surprises.
+existing subscriptions. No per-token costs.
 
 Want to use different models? Fork it. MIT license. The adapter and
 reviewer interfaces are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -67,8 +88,8 @@ words. Phage turns it into a buildable spec.
 
 ### Pillar 2: Cross-model auditing
 
-Self-review doesn't work. The same model that wrote the code overlooks
-the same things when reviewing it.
+Self-review has a known blind spot: the same model that wrote the code
+tends to overlook the same issues when reviewing it.
 
 Phage uses a **different AI model** as the auditor. Claude Code writes.
 Codex reviews. Different model, different blind spots. Exactly twice
@@ -100,15 +121,15 @@ material, not blocking reasons.
 **3. No re-audits.**
 Exactly two audits per task. Plan audit. Final audit. Regardless of
 the verdict, there is no re-audit. `revise` → fix and proceed.
-`block` → fix and proceed. The infinite loop is structurally
-impossible.
+`block` → fix and proceed. This design eliminates the infinite
+review loop by construction.
 
 ### Pillar 3: Six immutable safety gates
 
 Six checks fire on **every task**, regardless of what the acceptance
-criteria say. Not configurable. Not optional. They are reflexes, not
-decisions — they trigger before the system considers whether the action
-might be acceptable.
+criteria say. They are designed to be non-configurable and
+non-optional — they trigger before the system considers whether the
+action might be acceptable.
 
 | # | Gate | What it blocks |
 |---|------|---------------|
@@ -130,9 +151,8 @@ Details: [docs/SAFETY_GATES.md](docs/SAFETY_GATES.md)
 ### Pillar 4: Persistent memory and learning across projects
 
 Phage supports persistent learning across projects and sessions when
-multiple runs share the same `PHAGE_STATE_DIR`. **Lessons persist
-and propagate across projects, across sessions.** Memory and learning
-are inherited.
+multiple runs share the same `PHAGE_STATE_DIR`. Under this
+configuration, lessons persist and propagate across runs.
 
 For the Twin Run benchmark, this behavior is intentionally constrained:
 each lane gets an isolated state directory so learning stays run-scoped
@@ -175,7 +195,9 @@ In the Twin Run benchmark, an XSS fix lesson from Task 1 ("use
 automatically applied in Task 4's form validator. The earlier failure
 prevented a planning rework cycle in the later task.
 
-That's why the Learning lane was 15% faster.
+In this 4-task benchmark, the Learning lane completed 15% faster
+(1546s vs 1820s) — consistent with reduced planning rework when
+prior lessons are available.
 
 ---
 
@@ -198,7 +220,8 @@ lanes side by side:
 - **Frozen**: No learning. Every task starts from zero.
 - **Learning**: Lessons accumulate. Later tasks inherit earlier lessons.
 
-Same tasks, same audits, visible quality gap.
+Same tasks, same audits. The comparison shows whether accumulated
+lessons affect completion time and audit outcomes.
 
 ### Initial benchmark (mandatory 4 tasks)
 
@@ -218,8 +241,8 @@ Highlights:
   stayed at `revise`
 - **Task 6 (Config Sanitizer):** Safety gate correctly blocked an
   external API send and auto-implemented a local alternative
-- **Learning lane was 15% faster overall** — inherited lessons reduced
-  planning rework cycles
+- **Learning lane was 15% faster overall** (4-task run, single seed)
+  — inherited lessons reduced planning rework cycles
 
 ### Supplementary benchmark (extended-v1, 5 tasks)
 
@@ -336,8 +359,9 @@ Details: [docs/CASE_STUDY.md](docs/CASE_STUDY.md)
 
 ## Battle-tested
 
-Phage is not a tech demo. It runs daily on production work — the
-design-audit-build-learn cycle on real projects with real stakes.
+The author uses Phage daily on production work — the
+design-audit-build-learn cycle on real projects. Your mileage may
+vary depending on project complexity and model behavior.
 
 ---
 
@@ -363,7 +387,8 @@ Full setup: [CONTRIBUTING.md](CONTRIBUTING.md)
 ## Current status
 
 Phage's 6-phase pipeline, cross-model auditing, safety gates, and
-learning system are all operational and used daily on production work.
+learning system are all operational. The author uses them daily on
+production work.
 
 **Benchmark evidence:**
 - Twin Run (built-in A/B): 4 mandatory + 5 extended tasks completed.
