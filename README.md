@@ -1,10 +1,43 @@
 # Phage
 
+[English](README.md) | [日本語](README.ja.md)
+
 **AI dev engine with cross-model auditing. Learns from every run.**
 
 Throw an idea. Claude Code plans. Codex audits. Claude Code builds.
 Codex audits again. Lessons carry forward. Ships. Every cycle gets
 sharper.
+
+---
+
+## At a glance
+
+The first full internal growth campaign has already completed:
+
+- **100 episodes completed**
+- **Average findings: -62.5%**
+- **Average rework: -80.0%**
+- **Average duration: -18.8%**
+
+This figure is **not** showing only five total runs. It shows
+**five observation points sampled every 20 completed episodes**
+across one `100`-episode campaign.
+
+![100-episode internal benchmark summary](docs/assets/growth-100run-summary.svg)
+
+Current honest verdict:
+
+- `growth_positive: true`
+- `growth_monotonic: false`
+- `growth_strong: false`
+
+In plain English: **the system improved materially, but the curve still
+has variance.**
+
+- [Growth aggregate](results/evidence/100-run-growth.json)
+- [BigCodeBench final anchor](results/evidence/bigcodebench-final-anchor.json)
+- [Japanese presentation summary](docs/GROWTH_PRESENTATION_JA.md)
+- [Full evidence notes](docs/EVIDENCE.md)
 
 ---
 
@@ -242,6 +275,45 @@ Extended run with additional tasks for stability and safety evidence.
 | Learning transfer | Lessons from earlier tasks applied in later ones |
 | Pattern compression | Automatic compression of recurring lessons |
 
+## 100-run growth benchmark (completed)
+
+The first full growth campaign, `growth-v1`, has now completed
+`100/100` episodes across `5` checkpoints.
+
+Headline deltas vs the first `20`-episode observation point:
+
+- Held-out findings: **-62.5%**
+- Held-out rework: **-80.0%**
+- Held-out duration: **-18.8%**
+- Held-out GO rate: **25.0% → 100.0%** (`+75.0 points`, supplementary)
+
+Current verdict:
+
+- `growth_positive: true`
+- `growth_monotonic: false`
+- `growth_strong: false`
+
+That means the campaign showed **real improvement**, but not a clean
+right-upward curve. Performance improved overall with visible variance
+across intermediate checkpoints.
+
+The current external anchor is a frozen one-task BigCodeBench check:
+
+- baseline: `1/1 pass`
+- final: `1/1 pass`
+- external delta: `0`
+
+So the strongest honest claim right now is:
+**Phage improved materially across the 100-run campaign, but the
+evidence is not yet strong enough for a stable-compounding-growth claim.**
+
+Evidence:
+
+- [Growth aggregate](results/evidence/100-run-growth.json)
+- [BigCodeBench final anchor](results/evidence/bigcodebench-final-anchor.json)
+- [Japanese presentation summary](docs/GROWTH_PRESENTATION_JA.md)
+- [Full evidence notes](docs/EVIDENCE.md)
+
 ---
 
 ## Six-phase pipeline
@@ -318,11 +390,11 @@ Full setup: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Current status
 
-Phage has completed its first end-to-end benchmark run. The 6-phase
-pipeline, cross-model auditing, safety gates, and cross-project
-learning are all operational. The Twin Run benchmark has been validated
-with 4 mandatory tasks on both Frozen and Learning lanes (8 total runs,
-all successful).
+Phage has completed its first full `100`-run growth campaign. The
+6-phase pipeline, cross-model auditing, safety gates, and inherited
+learning system are all operational. The current internal verdict is
+`growth_positive: true` with `growth_monotonic: false`, which means
+measurable improvement with variance rather than a clean monotonic curve.
 
 ### Known issues
 

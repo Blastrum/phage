@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920" role="img" aria-labelledby="title desc">
+  <title id="title">Phage 100-episode internal benchmark summary</title>
+  <desc id="desc">Summary chart for the completed 100-episode internal benchmark. Main headline metrics are findings minus 62.5 percent, rework minus 80 percent, and duration minus 18.8 percent. Five checkpoints are sampled every 20 completed episodes.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <style>
+      .bg { fill: url(#bg); }
+      .panel { fill: url(#panel); stroke: #dbe4f0; stroke-width: 1; filter: url(#shadow); }
+      .title { font: 700 34px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 500 16px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+      .chip { fill: #e2e8f0; }
+      .chip-text { font: 600 14px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+      .callout { fill: #fff7ed; stroke: #fdba74; stroke-width: 1; }
+      .callout-text { font: 600 15px 'Segoe UI', Arial, sans-serif; fill: #9a3412; }
+      .card-title { font: 600 15px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+      .card-big { font: 800 32px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .card-note { font: 600 14px 'Segoe UI', Arial, sans-serif; fill: #64748b; }
+      .section-title { font: 700 20px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .axis { font: 600 12px 'Segoe UI', Arial, sans-serif; fill: #64748b; }
+      .small { font: 600 12px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+      .point { font: 700 12px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .footer { font: 600 13px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1400" height="920" rx="28"/>
+  <text class="title" x="54" y="62">Phage 100-episode internal benchmark</text>
+  <text class="subtitle" x="54" y="90">Completed campaign. Metrics are sampled every 20 completed episodes, not from only five total runs.</text>
+  <rect class="chip" x="54" y="110" width="120" height="34" rx="17"/><text class="chip-text" x="114" y="132" text-anchor="middle">100 episodes</text>
+  <rect class="chip" x="188" y="110" width="108" height="34" rx="17"/><text class="chip-text" x="242" y="132" text-anchor="middle">80 training</text>
+  <rect class="chip" x="310" y="110" width="112" height="34" rx="17"/><text class="chip-text" x="366" y="132" text-anchor="middle">20 held-out</text>
+  <rect class="chip" x="436" y="110" width="122" height="34" rx="17"/><text class="chip-text" x="497" y="132" text-anchor="middle">200 audits</text>
+  <rect class="callout" x="54" y="164" width="1292" height="54" rx="18"/>
+  <text class="callout-text" x="76" y="197">How to read this: the line charts below show checkpoint snapshots at 20, 40, 60, 80, and 100 completed episodes.</text>
+  <rect class="panel" x="54" y="242" width="300" height="126" rx="24"/>
+  <text class="card-title" x="82" y="278">Average findings</text><text class="card-big" x="82" y="322">-62.5%</text><text class="card-note" x="82" y="348">4.0 → 1.5 issues per held-out task</text>
+  <rect class="panel" x="374" y="242" width="300" height="126" rx="24"/>
+  <text class="card-title" x="402" y="278">Average rework</text><text class="card-big" x="402" y="322">-80.0%</text><text class="card-note" x="402" y="348">1.0 → 0.2 rework cycles</text>
+  <rect class="panel" x="694" y="242" width="300" height="126" rx="24"/>
+  <text class="card-title" x="722" y="278">Average duration</text><text class="card-big" x="722" y="322">-18.8%</text><text class="card-note" x="722" y="348">676.5s → 549.6s per held-out task</text>
+  <rect class="panel" x="1014" y="242" width="332" height="126" rx="24"/>
+  <text class="card-title" x="1042" y="278">Supplementary metric</text><text class="card-big" x="1042" y="322">GO +75 pts</text><text class="card-note" x="1042" y="348">Held-out GO rate: 25% → 100%</text>
+  <rect class="panel" x="54" y="398" width="628" height="220" rx="24"/>
+  <text class="section-title" x="82" y="434">Findings trend</text><text class="small" x="82" y="458">Lower is better. Review findings fell sharply by the final observation point.</text>
+  <line x1="96" y1="574" x2="640" y2="574" stroke="#cbd5e1" stroke-width="1.5"/><line x1="96" y1="454" x2="96" y2="574" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="96" y1="478" x2="640" y2="478" stroke="#e2e8f0" stroke-width="1"/><line x1="96" y1="526" x2="640" y2="526" stroke="#e2e8f0" stroke-width="1"/>
+  <polyline points="120,478 245,478 370,497 495,483 620,538" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="120" cy="478" r="5" fill="#ea580c"/><circle cx="245" cy="478" r="5" fill="#ea580c"/><circle cx="370" cy="497" r="5" fill="#ea580c"/><circle cx="495" cy="483" r="5" fill="#ea580c"/><circle cx="620" cy="538" r="5" fill="#ea580c"/>
+  <text class="point" x="110" y="466">4.0</text><text class="point" x="235" y="466">4.0</text><text class="point" x="360" y="485">3.2</text><text class="point" x="485" y="471">3.8</text><text class="point" x="610" y="526">1.5</text>
+  <text class="axis" x="120" y="596" text-anchor="middle">20</text><text class="axis" x="245" y="596" text-anchor="middle">40</text><text class="axis" x="370" y="596" text-anchor="middle">60</text><text class="axis" x="495" y="596" text-anchor="middle">80</text><text class="axis" x="620" y="596" text-anchor="middle">100</text>
+  <text class="axis" x="44" y="458">5</text><text class="axis" x="44" y="482">4</text><text class="axis" x="44" y="530">2</text><text class="axis" x="44" y="578">0</text>
+  <rect class="panel" x="718" y="398" width="628" height="220" rx="24"/>
+  <text class="section-title" x="746" y="434">Rework trend</text><text class="small" x="746" y="458">Lower is better. Rework fluctuated mid-run, then collapsed by the final observation point.</text>
+  <line x1="760" y1="574" x2="1304" y2="574" stroke="#cbd5e1" stroke-width="1.5"/><line x1="760" y1="454" x2="760" y2="574" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="760" y1="494" x2="1304" y2="494" stroke="#e2e8f0" stroke-width="1"/><line x1="760" y1="534" x2="1304" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <polyline points="784,494 909,510 1034,478 1159,494 1284,558" fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="784" cy="494" r="5" fill="#0f766e"/><circle cx="909" cy="510" r="5" fill="#0f766e"/><circle cx="1034" cy="478" r="5" fill="#0f766e"/><circle cx="1159" cy="494" r="5" fill="#0f766e"/><circle cx="1284" cy="558" r="5" fill="#0f766e"/>
+  <text class="point" x="772" y="482">1.0</text><text class="point" x="897" y="498">0.8</text><text class="point" x="1022" y="466">1.2</text><text class="point" x="1147" y="482">1.0</text><text class="point" x="1272" y="546">0.2</text>
+  <text class="axis" x="784" y="596" text-anchor="middle">20</text><text class="axis" x="909" y="596" text-anchor="middle">40</text><text class="axis" x="1034" y="596" text-anchor="middle">60</text><text class="axis" x="1159" y="596" text-anchor="middle">80</text><text class="axis" x="1284" y="596" text-anchor="middle">100</text>
+  <text class="axis" x="728" y="458">1.5</text><text class="axis" x="732" y="498">1.0</text><text class="axis" x="736" y="538">0.5</text><text class="axis" x="744" y="578">0.0</text>
+  <rect class="panel" x="54" y="646" width="886" height="222" rx="24"/>
+  <text class="section-title" x="82" y="682">Duration trend</text><text class="small" x="82" y="706">Lower is better. Average held-out runtime ended 18.8% faster than the first observation point.</text>
+  <line x1="96" y1="820" x2="898" y2="820" stroke="#cbd5e1" stroke-width="1.5"/><line x1="96" y1="650" x2="96" y2="820" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="96" y1="786" x2="898" y2="786" stroke="#e2e8f0" stroke-width="1"/><line x1="96" y1="718" x2="898" y2="718" stroke="#e2e8f0" stroke-width="1"/>
+  <polyline points="130,700 320,688 510,701 700,725 890,615" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="130" cy="700" r="5" fill="#2563eb"/><circle cx="320" cy="688" r="5" fill="#2563eb"/><circle cx="510" cy="701" r="5" fill="#2563eb"/><circle cx="700" cy="725" r="5" fill="#2563eb"/><circle cx="890" cy="615" r="5" fill="#2563eb"/>
+  <text class="point" x="108" y="688">676.5s</text><text class="point" x="298" y="676">659.4s</text><text class="point" x="488" y="689">677.9s</text><text class="point" x="678" y="713">713.7s</text><text class="point" x="868" y="603">549.6s</text>
+  <text class="axis" x="130" y="842" text-anchor="middle">20</text><text class="axis" x="320" y="842" text-anchor="middle">40</text><text class="axis" x="510" y="842" text-anchor="middle">60</text><text class="axis" x="700" y="842" text-anchor="middle">80</text><text class="axis" x="890" y="842" text-anchor="middle">100</text>
+  <text class="axis" x="50" y="654">750s</text><text class="axis" x="50" y="722">650s</text><text class="axis" x="50" y="790">550s</text><text class="axis" x="50" y="824">500s</text>
+  <rect class="panel" x="970" y="646" width="376" height="222" rx="24"/>
+  <text class="section-title" x="998" y="682">Public readout</text>
+  <text class="footer" x="998" y="724">100 episodes completed</text>
+  <text class="footer" x="998" y="752">Improvement is real, but not monotonic.</text>
+  <text class="footer" x="998" y="780">Best honest label: improving with variance.</text>
+  <text class="footer" x="998" y="820">External anchor: BigCodeBench/19</text>
+  <text class="footer" x="998" y="844">Baseline 1/1 pass → Final 1/1 pass</text>
+</svg>
