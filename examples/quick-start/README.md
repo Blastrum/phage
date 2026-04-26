@@ -1,34 +1,25 @@
-# Quick Start: Run One Task
+# Research Quick Start: Run One Benchmark Task
 
-> **Status: Coming soon.** The runner script (`run-one-task.py`) is being
-> implemented. For now, browse `results/latest/` to see sample benchmark
-> output.
+This folder is part of the internal research track.
+
+It runs one benchmark task through the legacy benchmark flow so you can inspect
+the generated `.phage/` artifacts.
+
+It is **not** the public product onboarding path. For the public product, use
+the root [README](../../README.md) and the public Claude Code command.
 
 ## What this does
 
-Run Task 1 (Landing Page Fix) with `/phage`. This is the fastest way
-to see Phage in action on your own machine.
+Run one benchmark task with the internal learning-enabled benchmark command.
 
 ## Prerequisites
 
 - Python 3.10+
 - Claude Code installed and configured
-- Codex CLI installed with a valid API key
+- Codex CLI installed if you want the legacy benchmark reviewer path
 
 ## Steps
 
-1. Run `python run-one-task.py`
-   (the script auto-installs the `/phage` skill if needed)
-2. Watch the 6-phase pipeline execute Task 1
-3. Inspect the `.phage/` artifacts for audit results and quality scores
-
-## Time estimate
-
-Approximately 15 minutes (2 Codex review calls).
-
-## What to look for
-
-- The Codex audit cards (`plan_audit.json`, `final_audit.json`) show
-  what the reviewer caught
-- `quality_checklist.json` lists pass/fail for each acceptance criterion
-- `safety_events.json` records any safety gates triggered during execution
+```bash
+python run-one-task.py
+```

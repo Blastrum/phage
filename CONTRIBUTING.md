@@ -1,100 +1,111 @@
 # Contributing to Phage
 
-## Running the benchmark
+## Product Direction
+
+Phage is now a **completion engine** for Claude Code.
+
+The public product is centered on:
+
+- hands-free execution toward a finished result
+- clear stop boundaries
+- concise finish artifacts
+
+Cross-model audit and benchmark assets still live in this repository, but they
+are now research/internal tracks rather than the main product story.
+
+## Public Development
 
 ### Prerequisites
 
-- Python 3.10+
-- [Claude Code](https://claude.ai/code) (for the worker adapter)
-- [Codex CLI](https://github.com/openai/codex) (for the reviewer)
+- Python 3.10+ for benchmark and utility scripts
+- [Claude Code](https://claude.ai/code) for the public worker adapter
 
-### Quick start: single-task preflight
+The public `/phage` flow does **not** require Codex CLI.
 
-> **Note:** Runner scripts are in active development. The commands below
-> will be available once `benchmark/run.py` and `examples/quick-start/run-one-task.py`
-> are implemented. For now, see `results/latest/` for sample output from
-> completed benchmark runs.
+### Public adapter
 
-```bash
-# Coming soon:
-cd examples/quick-start
-python run-one-task.py
+The public adapter lives in:
+
+```text
+adapters/claude-code/phage.md
 ```
 
-### Full benchmark
+It should implement the completion-first behavior described in
+[docs/OPERATING_SPEC.md](docs/OPERATING_SPEC.md).
 
-```bash
-# Coming soon:
-cd benchmark
-python preflight.py    # Validate setup (4 Codex calls)
-python run.py           # Full Twin Run (up to 24 Codex calls)
+Public run artifacts should center on:
+
+- `.phage/plan.md`
+- `.phage/execution_log.md`
+- `.phage/finish_report.md`
+- `.phage/safety_events.json`
+
+## Internal Research Track
+
+Benchmark and reviewer assets are retained for research and historical
+comparison.
+
+Research-specific entry points:
+
+```text
+adapters/claude-code/phage-learning.md
+adapters/claude-code/phage-frozen.md
+benchmark/
+reviewers/codex/
 ```
 
-Results appear in `results/runs/<timestamp>/`.
-To update the public snapshot: copy selected outputs to `results/latest/`.
+These assets may depend on Codex CLI and legacy benchmark assumptions. Do not
+reintroduce them as public prerequisites.
 
-## Adding an adapter
+## Adding an Adapter
 
-An adapter connects Phage to a worker AI (the agent that builds code).
+An adapter connects Phage to a worker AI.
 
-### Minimal contract
+### Public adapter contract
 
 An adapter directory must contain:
 
-```
+```text
 adapters/<name>/
-  README.md            # Setup instructions
-  phage.md             # Public user-facing adapter (learning enabled)
+  README.md
+  phage.md
 ```
 
-The public adapter (`phage.md`) must:
-- Read from `PHAGE_STATE_DIR/shared/learnings.md` before planning
-- Write new lessons to the same path after execution
-- Support pattern compression at 3 same-category occurrences
+The public adapter should:
 
-#### Benchmark-only frozen variant (optional)
+- accept a natural-language goal
+- support `watcher` mode
+- drive the 4-stage completion flow
+- emit completion artifacts instead of benchmark audit artifacts
 
-For benchmark comparison, adapters may also include a frozen variant
-(`phage-frozen.md`) that disables all learning reads and writes.
-This is an internal testing adapter and is not installed as a public command.
+### Research-only benchmark variants
 
-### Current adapters
+Adapters may also include internal benchmark commands such as:
 
-- `claude-code` — Claude Code (Anthropic)
+- `phage-learning.md`
+- `phage-frozen.md`
 
-## Adding a reviewer
+These are not public commands.
 
-A reviewer connects Phage to an auditor AI (the model that reviews
-the worker's output).
+## Adding a Reviewer
 
-### Minimal contract
+Reviewer implementations are now considered **research assets** unless the
+product direction changes again.
 
-A reviewer directory must contain:
+If you add one, keep it isolated under:
 
-```
+```text
 reviewers/<name>/
-  README.md            # Setup instructions
-  review-prompt.md     # The prompt template sent to the reviewer
 ```
 
-The review prompt must accept:
-- A plan or completed output to review
-- A rubric (quality checklist for the task)
+Do not make a reviewer a public prerequisite without updating the product spec
+and README.
 
-The reviewer must return:
-- `verdict`: `go` or `block`
-- `findings`: list of issues found
-- `confidence`: assessment confidence level
+## Code Style
 
-### Current reviewers
-
-- `codex` — Codex CLI (OpenAI)
-
-## Code style
-
-- Python: standard library only (no external dependencies in v1)
+- Python: standard library only where practical
 - Documentation: English
-- Commits: conventional commits preferred
+- Public docs should describe completion-first behavior
 
 ## Questions?
 

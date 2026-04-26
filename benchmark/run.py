@@ -5,8 +5,8 @@ Phage Twin Run Benchmark Runner
 Executes the same tasks on two lanes (Frozen and Learning) in paired order:
   Frozen T1 -> Learning T1 -> Frozen T2 -> Learning T2 -> ...
 
-The runner invokes Phage adapter skills (phage-frozen / phage)
-which implement the full 6-phase pipeline including cross-model auditing.
+The runner invokes internal research adapter skills (`phage-frozen` /
+`phage-learning`) which implement the legacy benchmark pipeline.
 
 Usage:
   python run.py                    # Mandatory 4 tasks (default)
@@ -59,7 +59,7 @@ def ensure_adapter_installed():
     commands_dir = Path.home() / ".claude" / "commands"
     commands_dir.mkdir(parents=True, exist_ok=True)
 
-    for skill_file in ["phage-frozen.md", "phage.md"]:
+    for skill_file in ["phage-frozen.md", "phage-learning.md"]:
         src = ADAPTERS_DIR / skill_file
         dst = commands_dir / skill_file
         if not dst.exists() or dst.read_text(encoding="utf-8") != src.read_text(encoding="utf-8"):
@@ -114,7 +114,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     """
     Execute a single task on one lane via the Phage adapter skill.
 
-    The adapter skill (phage-frozen or phage) implements the
+    The adapter skill (phage-frozen or phage-learning) implements the
     full 6-phase pipeline including cross-model auditing and safety gates.
     In benchmark mode, the adapter detects the spec.md path and skips
     interactive Phase 0/1, proceeding directly to Plan+Audit.
@@ -126,8 +126,8 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
     # Copy base code into working directory
     copy_base_code(task_num, lane_dir)
 
-    # Select adapter skill name
-    skill_name = "phage-frozen" if lane == "frozen" else "phage"
+    # Select internal benchmark adapter skill name
+    skill_name = "phage-frozen" if lane == "frozen" else "phage-learning"
 
     # Spec path triggers benchmark mode in the adapter
     spec_path = get_spec_path(task_num)
@@ -169,7 +169,7 @@ def run_task(task_num: int, lane: str, run_dir: Path, timeout_min: int = 90) -> 
         env["PHAGE_STATE_DIR"] = str(run_dir / lane)
         env["PHAGE_LEARNING_MODE"] = "off" if lane == "frozen" else "on"
 
-        # Invoke Claude Code with the Phage adapter skill
+        # Invoke Claude Code with the internal benchmark adapter skill
         # The skill is invoked as a slash command, passing the spec.md path
         # as the argument. The adapter detects benchmark mode from the path
         # pattern and skips interactive phases.

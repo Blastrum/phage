@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Phage Quick Start: Run One Task
+Phage Research Quick Start: Run One Benchmark Task
 
-Runs Task 1 (Landing Page Fix) with /phage.
-This is the fastest way to see Phage in action.
+Runs Task 1 (Landing Page Fix) through the internal benchmark flow.
+This is the fastest way to inspect legacy benchmark artifacts.
 
 Prerequisites:
   - Claude Code CLI installed
@@ -25,23 +25,23 @@ from datetime import datetime
 
 
 def main():
-    print("Phage Quick Start")
+    print("Phage Research Quick Start")
     print("=" * 40)
-    print("Running Task 1 (Landing Page Fix) with /phage.\n")
+    print("Running Task 1 (Landing Page Fix) through internal benchmark flow.\n")
 
     # Check adapter file is installed
     commands_dir = Path.home() / ".claude" / "commands"
-    skill = commands_dir / "phage.md"
+    skill = commands_dir / "phage-learning.md"
 
     if not skill.exists():
-        print("Skill not found. Installing /phage...")
-        adapter_src = REPO_ROOT / "adapters" / "claude-code" / "phage.md"
+        print("Skill not found. Installing /phage-learning...")
+        adapter_src = REPO_ROOT / "adapters" / "claude-code" / "phage-learning.md"
 
         commands_dir.mkdir(parents=True, exist_ok=True)
 
         import shutil
         shutil.copy2(adapter_src, skill)
-        print(f"  Copied phage.md to {commands_dir}")
+        print(f"  Copied phage-learning.md to {commands_dir}")
 
     # Create run directory
     run_id = f"quickstart-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
@@ -49,9 +49,9 @@ def main():
 
     print(f"\nRun ID: {run_id}")
     print(f"Results: {run_dir}")
-    print(f"\nThis will make ~2 Codex API calls and take ~15 minutes.\n")
+    print(f"\nThis will use the internal benchmark flow and may make Codex review calls.\n")
 
-    # Run Task 1 with /phage (learning enabled)
+    # Run Task 1 with the learning-enabled internal benchmark command
     result = run_task(1, "learning", run_dir, timeout_min=30)
 
     # Summary

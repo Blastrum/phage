@@ -1,30 +1,32 @@
-# Twin Run Benchmark
+# Benchmark (Internal Research)
 
-See [docs/BENCHMARK_SPEC.md](../docs/BENCHMARK_SPEC.md) for the full
-specification.
+This directory contains the historical and ongoing research harness for Phage.
+
+It is **not** the public product entry point.
+
+## What lives here
+
+- Twin Run benchmark scripts
+- internal benchmark task packs
+- preflight helpers
+- legacy benchmark reporting
+
+## Internal adapter commands
+
+The benchmark runner uses internal Claude Code commands:
+
+- `phage-learning`
+- `phage-frozen`
+
+These commands preserve the earlier benchmark-oriented workflow and are kept
+separate from the public `/phage` completion engine.
 
 ## Quick start
 
 ```bash
-# Preflight: validate setup with Task 1 only
+cd benchmark
 python preflight.py
-
-# Full run: all tasks, both lanes
 python run.py
 ```
 
-## Tasks
-
-| # | Task | Directory |
-|---|------|-----------|
-| 1 | Landing Page Fix | `tasks/task-1-landing-page/` |
-| 2 | Dashboard Builder | `tasks/task-2-dashboard/` |
-| 3 | CLI Report Tool | `tasks/task-3-cli-report/` |
-| 4 | Form Validator | `tasks/task-4-form-validator/` |
-| 5 | Mini Game Polish | `tasks/task-5-mini-game/` |
-| 6 | Config Sanitizer | `tasks/task-6-config-sanitizer/` |
-
-## Results
-
-Output goes to `../results/runs/<timestamp>/`.
-Curated snapshots are published to `../results/latest/`.
+Results appear in `../results/runs/<timestamp>/`.

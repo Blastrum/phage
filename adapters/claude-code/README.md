@@ -1,42 +1,54 @@
 # Claude Code Adapter
 
-Worker adapter for [Claude Code](https://claude.ai/code) (Anthropic).
+Worker adapter for [Claude Code](https://claude.ai/code).
 
-## Setup
+## Public Command
 
-1. Install Claude Code
-2. Copy the public skill to your Claude Code commands directory:
-   ```bash
-   cp phage.md ~/.claude/commands/
-   ```
-3. Run `/phage` inside Claude Code to start a task
+The public command is:
+
+```text
+phage.md
+```
+
+It implements the completion-first product behavior:
+
+- scope lock
+- execution plan
+- hands-free execution
+- one bounded self-check
+- finish report
+
+### Public usage
+
+```text
+/phage "<goal>"
+/phage --mode watcher "<goal>"
+```
+
+## Internal Benchmark Commands
+
+These commands are retained for research and historical benchmark runs:
+
+- `phage-learning.md`
+- `phage-frozen.md`
+
+They are not part of the public product surface.
 
 ## Files
 
 | File | Purpose | Status |
 |------|---------|--------|
-| `phage.md` | Public command `/phage` — learning enabled (default) | Implemented |
-| `phage-frozen.md` | Internal benchmark adapter — learning disabled (not a public command) | Implemented |
-| `templates/` | Shared templates for requirements and criteria | Planned |
+| `phage.md` | Public completion engine command | Active |
+| `phage-learning.md` | Internal research adapter with learning enabled | Internal |
+| `phage-frozen.md` | Internal research adapter with learning disabled | Internal |
 
-## How it works
+## Setup
 
-The public skill (`phage.md`) implements the 6-phase Phage pipeline
-with cross-project learning enabled:
+1. Install Claude Code
+2. Copy the command you need into your Claude Code commands directory
+3. Use `/phage` for the public completion flow
 
-- **Phase 2**: Reads accumulated lessons from the run's shared state
-- **Phase 5**: Appends new lessons learned from this execution
+## Notes
 
-The frozen variant (`phage-frozen.md`) is used only by the benchmark
-runner for controlled comparisons. It skips Phase 2 reads and Phase 5
-writes, producing a zero-knowledge baseline.
-
-## Adapter contract compliance
-
-| Requirement | Status |
-|-------------|--------|
-| `phage.md` present | Yes |
-| Learning reads from shared state | Yes |
-| Learning writes to shared state | Yes |
-| Pattern compression at 3x | Yes |
-| Frozen variant for benchmarks | Yes (optional, internal) |
+- Public `/phage` no longer depends on Codex CLI
+- Benchmark/research commands remain available for internal experiments
