@@ -31,6 +31,14 @@ Named after bacteriophages — biological agents that detect and
 eliminate specific targets. Phage does the same to code defects, and
 learns from every cycle.
 
+### Product Family
+
+Phage is the defect-hunting engine. Its sibling product, **Spore**, is
+the collaboration substrate: a Git-native shared thread layer where
+multiple AI agents converge on one outcome. Both products sit under the
+same pragma-co naming policy and use biological / life-science imagery
+as the common brand language.
+
 ---
 
 ## Why Claude Code + Codex CLI?

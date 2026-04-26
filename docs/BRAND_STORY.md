@@ -51,14 +51,20 @@ This is not a tool you babysit. This is a tool you unleash.
 - **Tagline**: *AI dev engine with cross-model auditing. Learns from every run.*
 - **Four pillars**: Socratic requirements / Cross-model auditing / Safety gates / Persistent memory and learning
 
-## Parent Brand Update (2026-04-01)
+## Product Family (2026-04-01)
 
 - Product brand stays `Phage`
-- Umbrella brand decision is `Blastrum`
-- `Spore` remains the sibling product-in-development under that umbrella
-- The GitHub org now uses `Blastrum`; any remaining `phage-dev` references
-  should be treated as legacy naming from the pre-cutover state
-- Canonical decision record is maintained in the internal observatory
+- Sibling product: `Spore`
+- `Phage` is the defect-hunting / cleansing engine
+- `Spore` is the collaboration / growth substrate
+- Both products are part of the same pragma-co family and should be
+  understood as a biological pair: destruction and creation, hunting and
+  propagation
+- All pragma-co product names must use biological, symbiotic, organism,
+  or life-science metaphors
+- Industrial, musical, and place metaphors are out of scope for future
+  product naming
+- Any legacy pre-cutover naming should be treated as historical only
 
 ## Origin Story
 
